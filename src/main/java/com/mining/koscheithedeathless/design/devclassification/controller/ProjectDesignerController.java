@@ -112,7 +112,7 @@ public class ProjectDesignerController {
             dto.setPropertyStabilityId(p.getPropertyStabilityId());
             dto.setPropertyStabilityNameRu(p.getPropertyStabilityNameRu());
             dto.setUnit(p.getUnit());
-            dto.setRequired(link.isRequired());   // ← флаг обязательности
+            dto.setRequired(link.isRequired());
             return dto;
         }).toList());
 
