@@ -46,7 +46,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 if (user != null && user.isEnabled()) {
                     // Собираем роли из базы данных
                     List<SimpleGrantedAuthority> authorities = user.getRoles().stream()
-                            .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getCode()))
+                            .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getRoleCode()))
                             .toList();
 
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

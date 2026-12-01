@@ -23,15 +23,15 @@
 <form id="registerForm" novalidate>
     <div class="form-group">
         <label for="username">Логин:</label>
-        <input type="text" id="username" name="username"/>
+        <input type="text" id="username" name="username" required/>
     </div>
     <div class="form-group">
         <label for="familiya">Фамилия:</label>
-        <input type="text" id="familiya" name="familiya"/>
+        <input type="text" id="familiya" name="familiya" required/>
     </div>
     <div class="form-group">
         <label for="name">Имя:</label>
-        <input type="text" id="name" name="name"/>
+        <input type="text" id="name" name="name" required/>
     </div>
     <div class="form-group">
         <label for="otchestvo">Отчество:</label>
@@ -39,15 +39,15 @@
     </div>
     <div class="form-group">
         <label for="email">Email:</label>
-        <input type="email" id="email" name="email"/>
+        <input type="email" id="email" name="email" required/>
     </div>
     <div class="form-group">
         <label for="password">Пароль:</label>
-        <input type="password" id="password" name="password"/>
+        <input type="password" id="password" name="password" required/>
     </div>
     <div class="form-group">
         <label for="roleId">Должность:</label>
-        <select id="roleId" name="roleId">
+        <select id="roleId" name="roleId" required>
             <option value="">— Выберите роль —</option>
         </select>
     </div>
@@ -69,13 +69,12 @@
     // Загрузка справочников
     async function loadDictionaries() {
         try {
-            // ВАЖНО: Предполагается, что вы создали RoleController для /api/v1/roles
             const roles = await API.get('/api/v1/roles');
             const roleSelect = document.getElementById('roleId');
             roles.forEach(r => {
                 const opt = document.createElement('option');
-                opt.value = r.id;
-                opt.textContent = r.title;
+                opt.value = r.roleId;          // было r.id
+                opt.textContent = r.roleName;  // было r.title
                 roleSelect.appendChild(opt);
             });
 
@@ -83,8 +82,8 @@
             const mineSelect = document.getElementById('mineId');
             mines.forEach(m => {
                 const opt = document.createElement('option');
-                opt.value = m.mine_id;
-                opt.textContent = m.mine_name;
+                opt.value = m.mineId;          // было m.mine_id
+                opt.textContent = m.mineName;  // было m.mine_name
                 mineSelect.appendChild(opt);
             });
         } catch (e) { console.error("Ошибка загрузки справочников", e); }
@@ -95,6 +94,16 @@
         const msgBox = document.getElementById('msgBox');
         msgBox.style.display = 'none';
 
+        const roleIdRaw = document.getElementById('roleId').value;
+        if (!roleIdRaw) {
+            msgBox.className = 'msg error';
+            msgBox.textContent = 'Выберите должность';
+            msgBox.style.display = 'block';
+            return;
+        }
+
+        const mineIdRaw = document.getElementById('mineId').value;
+
         const payload = {
             username: document.getElementById('username').value.trim(),
             familiya: document.getElementById('familiya').value.trim(),
@@ -102,8 +111,8 @@
             otchestvo: document.getElementById('otchestvo').value.trim(),
             email: document.getElementById('email').value.trim(),
             password: document.getElementById('password').value,
-            roleId: document.getElementById('roleId').value ? Number(document.getElementById('roleId').value) : null,
-            mineId: document.getElementById('mineId').value ? Number(document.getElementById('mineId').value) : null
+            roleId: Number(roleIdRaw),
+            mineId: mineIdRaw ? Number(mineIdRaw) : null
         };
 
         try {

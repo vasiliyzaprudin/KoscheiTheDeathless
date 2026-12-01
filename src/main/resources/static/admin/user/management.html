@@ -153,11 +153,13 @@
         try {
             const roles = await API.get('/api/v1/roles');
             const roleSelect = document.getElementById('roleId');
-            roles.forEach(r => roleSelect.insertAdjacentHTML('beforeend', `<option value="${r.id}">${r.title}</option>`));
+            roles.forEach(r => roleSelect.insertAdjacentHTML('beforeend',
+                `<option value="${r.roleId}">${r.roleName}</option>`));
 
             const mines = await API.get('/api/admin/mines');
             const mineSelect = document.getElementById('mineId');
-            mines.forEach(m => mineSelect.insertAdjacentHTML('beforeend', `<option value="${m.mineId}">${m.mineName}</option>`));
+            mines.forEach(m => mineSelect.insertAdjacentHTML('beforeend',
+                `<option value="${m.mineId}">${m.mineName}</option>`));
         } catch (e) {
             showMsg('Ошибка загрузки справочников: ' + e.message, true);
         }
@@ -178,9 +180,16 @@
                 const statusColor = u.enabled ? 'green' : 'orange';
                 const statusText = u.enabled ? 'Активен' : 'Ожидает';
 
-                // Кнопки: Утвердить (если неактивен), Редактировать, Блокировать (если активен)
-                const approveBtn = !u.enabled ? `<button class="btn btn-sm btn-success" onclick="approveUser(${u.id})">✅ Утвердить</button>` : '';
-                const blockBtn = u.enabled ? `<button class="btn btn-sm btn-danger" onclick="blockUser(${u.id})">🚫 Блок</button>` : '';
+                const approveBtn = !u.enabled
+                    ? `<button class="btn btn-sm btn-success" onclick="approveUser(${u.id})">✅ Утвердить</button>`
+                    : '';
+                const blockBtn = u.enabled
+                    ? `<button class="btn btn-sm btn-danger" onclick="blockUser(${u.id})">🚫 Блок</button>`
+                    : '';
+
+                const roleBadge = u.roleName
+                    ? `<span class="role-badge">${u.roleName}</span>`
+                    : '<span class="role-badge">—</span>';
 
                 tbody.insertAdjacentHTML('beforeend', `
                     <tr>
@@ -190,7 +199,7 @@
                             <small style="color: #666;">@${u.username}</small>
                         </td>
                         <td>
-                            ${Array.from(u.roleTitles).map(r => `<span class="role-badge">${r}</span>`).join(' ')}
+                            ${roleBadge}
                             <br><small style="color: #666;">${u.mineName}</small>
                         </td>
                         <td><span style="color: ${statusColor}; font-weight: bold;">${statusText}</span></td>
@@ -213,14 +222,22 @@
         clearErrors();
 
         const id = document.getElementById('userId').value;
+        const roleIdRaw = document.getElementById('roleId').value;
+        const mineIdRaw = document.getElementById('mineId').value;
+
+        if (!roleIdRaw) {
+            showFieldErrors({ roleId: 'Выберите должность' });
+            return;
+        }
+
         const payload = {
             username: document.getElementById('username').value.trim(),
             familiya: document.getElementById('familiya').value.trim(),
             name: document.getElementById('name').value.trim(),
             otchestvo: document.getElementById('otchestvo').value.trim(),
             email: document.getElementById('email').value.trim(),
-            roleId: Number(document.getElementById('roleId').value),
-            mineId: document.getElementById('mineId').value ? Number(document.getElementById('mineId').value) : null
+            roleId: Number(roleIdRaw),
+            mineId: mineIdRaw ? Number(mineIdRaw) : null
         };
 
         if (!isEditMode) {
@@ -266,18 +283,9 @@
             document.getElementById('passwordGroup').style.display = 'none';
             document.getElementById('password').required = false;
 
-            // Выбор роли (ищем по title, так как UserResponse отдает titles)
-            const roleTitle = Array.from(u.roleTitles)[0];
-            const roleSelect = document.getElementById('roleId');
-            for(let opt of roleSelect.options) {
-                if(opt.text === roleTitle) { roleSelect.value = opt.value; break; }
-            }
-
-            // Выбор рудника (ищем по name)
-            const mineSelect = document.getElementById('mineId');
-            for(let opt of mineSelect.options) {
-                if(opt.text === u.mineName) { mineSelect.value = opt.value; break; }
-            }
+            // Выбор роли и рудника — по id, а не по названию
+            document.getElementById('roleId').value = u.roleId ?? '';
+            document.getElementById('mineId').value = u.mineId ?? '';
 
             // Меняем UI
             isEditMode = true;

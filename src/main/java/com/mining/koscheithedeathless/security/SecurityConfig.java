@@ -94,7 +94,7 @@ public class SecurityConfig {
                         .username(user.getUsername())
                         .password(user.getPassword())
                         .authorities(user.getRoles().stream()
-                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getCode()))
+                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleCode()))
                                 .collect(Collectors.<GrantedAuthority>toList()))
                         .disabled(!user.isEnabled())
                         .build())
