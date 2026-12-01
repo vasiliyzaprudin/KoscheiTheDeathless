@@ -5,9 +5,6 @@ import com.mining.koscheithedeathless.user.User;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Set;
-import java.util.stream.Collectors;
-
 @Getter
 @Setter
 public class UserResponse {
@@ -18,9 +15,9 @@ public class UserResponse {
     private final String otchestvo;
     private final String email;
     private final String mineName;
-    private final Long mineId;          // для выбора рудника в форме
-    private final Long roleId;          // id основной роли для выбора в форме
-    private final Set<String> roleTitles; // для отображения бейджей в таблице
+    private final Long mineId;
+    private final Long roleId;
+    private final String roleName;
     private final boolean enabled;
 
     public UserResponse(User user) {
@@ -34,15 +31,12 @@ public class UserResponse {
         this.mineName = user.getMine() != null ? user.getMine().getMineName() : "Управляющая компания";
         this.mineId = user.getMine() != null ? user.getMine().getMineId() : null;
 
-        // id основной роли (первой в наборе) — для выбора в форме
-        this.roleId = user.getRoles().stream()
+        // Основная роль (первая в наборе) — и для формы, и для таблицы
+        Role mainRole = user.getRoles().stream()
                 .findFirst()
-                .map(Role::getRoleId)
                 .orElse(null);
-
-        this.roleTitles = user.getRoles().stream()
-                .map(Role::getRoleName)
-                .collect(Collectors.toSet());
+        this.roleId   = mainRole != null ? mainRole.getRoleId()   : null;
+        this.roleName = mainRole != null ? mainRole.getRoleName() : null;
 
         this.enabled = user.isEnabled();
     }

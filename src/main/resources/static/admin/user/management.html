@@ -142,6 +142,23 @@
     const USER_API = '/api/v1/users';
     let isEditMode = false;
 
+    // === ЭКРАНИРОВАНИЕ ===
+    function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    // === ВЫБОР ОПЦИИ В SELECT (с проверкой, что она существует) ===
+    function selectOption(selectId, value) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        sel.value = value ?? '';
+        if (value != null && sel.value !== String(value)) {
+            console.warn(`Опция "${value}" не найдена в #${selectId}. Возможно, справочник не загрузился.`);
+        }
+    }
+
     // === ИНИЦИАЛИЗАЦИЯ ===
     document.addEventListener('DOMContentLoaded', async () => {
         await loadDictionaries();
@@ -154,15 +171,29 @@
             const roles = await API.get('/api/v1/roles');
             const roleSelect = document.getElementById('roleId');
             roles.forEach(r => roleSelect.insertAdjacentHTML('beforeend',
-                `<option value="${r.roleId}">${r.roleName}</option>`));
+                `<option value="${esc(r.roleId)}">${esc(r.roleName)}</option>`));
 
             const mines = await API.get('/api/admin/mines');
             const mineSelect = document.getElementById('mineId');
             mines.forEach(m => mineSelect.insertAdjacentHTML('beforeend',
-                `<option value="${m.mineId}">${m.mineName}</option>`));
+                `<option value="${esc(m.mineId)}">${esc(m.mineName)}</option>`));
         } catch (e) {
             showMsg('Ошибка загрузки справочников: ' + e.message, true);
         }
+    }
+
+    // Рендер бейджей ролей (совместимо с roleName и roleNames)
+    function renderRoleBadges(u) {
+        let names = [];
+        if (Array.isArray(u.roleNames) && u.roleNames.length) {
+            names = u.roleNames;
+        } else if (u.roleName) {
+            names = [u.roleName];
+        }
+        if (!names.length) {
+            return '<span class="role-badge">—</span>';
+        }
+        return names.map(r => `<span class="role-badge">${esc(r)}</span>`).join(' ');
     }
 
     // Загрузка списка пользователей
@@ -181,38 +212,34 @@
                 const statusText = u.enabled ? 'Активен' : 'Ожидает';
 
                 const approveBtn = !u.enabled
-                    ? `<button class="btn btn-sm btn-success" onclick="approveUser(${u.id})">✅ Утвердить</button>`
+                    ? `<button class="btn btn-sm btn-success" onclick="approveUser('${esc(u.id)}')">✅ Утвердить</button>`
                     : '';
                 const blockBtn = u.enabled
-                    ? `<button class="btn btn-sm btn-danger" onclick="blockUser(${u.id})">🚫 Блок</button>`
+                    ? `<button class="btn btn-sm btn-danger" onclick="blockUser('${esc(u.id)}')">🚫 Блок</button>`
                     : '';
-
-                const roleBadge = u.roleName
-                    ? `<span class="role-badge">${u.roleName}</span>`
-                    : '<span class="role-badge">—</span>';
 
                 tbody.insertAdjacentHTML('beforeend', `
                     <tr>
-                        <td>${u.id}</td>
+                        <td>${esc(u.id)}</td>
                         <td>
-                            <b>${u.familiya} ${u.name}</b><br>
-                            <small style="color: #666;">@${u.username}</small>
+                            <b>${esc(u.familiya)} ${esc(u.name)}</b><br>
+                            <small style="color: #666;">@${esc(u.username)}</small>
                         </td>
                         <td>
-                            ${roleBadge}
-                            <br><small style="color: #666;">${u.mineName}</small>
+                            ${renderRoleBadges(u)}
+                            <br><small style="color: #666;">${esc(u.mineName) || 'Управляющая компания'}</small>
                         </td>
                         <td><span style="color: ${statusColor}; font-weight: bold;">${statusText}</span></td>
                         <td style="white-space: nowrap;">
                             ${approveBtn}
-                            <button class="btn btn-sm" onclick="editUser(${u.id})">✏️ Ред.</button>
+                            <button class="btn btn-sm" onclick="editUser('${esc(u.id)}')">✏️ Ред.</button>
                             ${blockBtn}
                         </td>
                     </tr>
                 `);
             });
         } catch (e) {
-            tbody.innerHTML = `<tr><td colspan="5" style="color: red;">Ошибка: ${e.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="color: red;">Ошибка: ${esc(e.message)}</td></tr>`;
         }
     }
 
@@ -225,8 +252,20 @@
         const roleIdRaw = document.getElementById('roleId').value;
         const mineIdRaw = document.getElementById('mineId').value;
 
-        if (!roleIdRaw) {
-            showFieldErrors({ roleId: 'Выберите должность' });
+        // Проверка обязательных полей (форма novalidate)
+        const requiredFields = ['username', 'familiya', 'name', 'email'];
+        if (!isEditMode) requiredFields.push('password', 'roleId');
+
+        const missing = {};
+        requiredFields.forEach(field => {
+            const el = document.getElementById(field);
+            if (!el) return;
+            if (field === 'roleId' ? !el.value : !el.value.trim()) {
+                missing[field] = 'Обязательное поле';
+            }
+        });
+        if (Object.keys(missing).length) {
+            showFieldErrors(missing);
             return;
         }
 
@@ -283,9 +322,9 @@
             document.getElementById('passwordGroup').style.display = 'none';
             document.getElementById('password').required = false;
 
-            // Выбор роли и рудника — по id, а не по названию
-            document.getElementById('roleId').value = u.roleId ?? '';
-            document.getElementById('mineId').value = u.mineId ?? '';
+            // Выбор роли и рудника — по id, с проверкой наличия опции
+            selectOption('roleId', u.roleId);
+            selectOption('mineId', u.mineId);
 
             // Меняем UI
             isEditMode = true;
