@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1000" preserveAspectRatio="xMidYMid meet">
+    <defs>
+        <!-- ================= ТЕКСТУРЫ КЛАССОВ ================= -->
+
+        <!-- 1х: Монолитные, прочные (гладкий фон с редкими трещинами) -->
+        <pattern id="tex-1x" width="200" height="200" patternUnits="userSpaceOnUse">
+            <rect width="200" height="200" fill="#c3cdd4"/>
+            <path d="M-10 120 L60 90 L130 110 L210 80 M80 -10 L110 70 L90 150 L120 210 M150 20 L170 90 L140 160" stroke="#8c9ba6" stroke-width="1.5" fill="none" opacity="0.7"/>
+        </pattern>
+
+        <!-- 2х: Блочные, угловатые (геометрические многоугольники) -->
+        <pattern id="tex-2x" width="150" height="150" patternUnits="userSpaceOnUse">
+            <rect width="150" height="150" fill="#c3cdd4"/>
+            <path d="M20 10 L80 20 L90 70 L40 90 L10 60 Z M90 70 L140 50 L160 120 L110 140 L90 100 Z M10 60 L40 90 L20 140 L-10 100 Z M40 90 L90 100 L70 150 L20 140 Z" stroke="#8c9ba6" stroke-width="1.5" fill="none" opacity="0.8"/>
+        </pattern>
+
+        <!-- 3х: Блочные, округлые, мягкий заполнитель -->
+        <pattern id="tex-3x" width="160" height="160" patternUnits="userSpaceOnUse">
+            <rect width="160" height="160" fill="#c3cdd4"/>
+            <!-- Мягкий заполнитель (широкая линия) -->
+            <path d="M0 50 L50 40 L100 70 L160 60 M50 40 L40 100 L80 150 M100 70 L120 120 L160 130" stroke="#a0b0ba" stroke-width="6" fill="none" opacity="0.6"/>
+            <!-- Трещины блоков -->
+            <path d="M10 0 L30 40 L15 90 M110 10 L80 60 L130 100 M30 120 L70 110 M140 20 L150 70" stroke="#8c9ba6" stroke-width="1.5" fill="none" opacity="0.8"/>
+        </pattern>
+
+        <!-- 4х: Дробленые, сцепленные (сетка трещин) -->
+        <pattern id="tex-4x" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="#c3cdd4"/>
+            <path d="M0 30 L40 20 L70 50 L100 40 M40 20 L30 60 L60 100 M70 50 L90 80 L100 70 M30 60 L0 70 M90 80 L70 100 M50 0 L60 30" stroke="#8c9ba6" stroke-width="1.5" fill="none" opacity="0.8"/>
+        </pattern>
+
+        <!-- 5х: Блочные, округлые, крупные -->
+        <pattern id="tex-5x" width="180" height="180" patternUnits="userSpaceOnUse">
+            <rect width="180" height="180" fill="#c3cdd4"/>
+            <path d="M20 20 Q60 10 80 40 Q70 80 30 70 Q10 50 20 20 Z M100 30 Q140 20 160 60 Q150 100 110 90 Q80 70 100 30 Z M40 100 Q80 80 110 110 Q100 160 50 150 Q20 130 40 100 Z" stroke="#8c9ba6" stroke-width="2" fill="none" opacity="0.8"/>
+        </pattern>
+
+        <!-- 1п: Связанные, мягкие (волнистые линии) -->
+        <pattern id="tex-1p" width="120" height="120" patternUnits="userSpaceOnUse">
+            <rect width="120" height="120" fill="#b5c2c7"/>
+            <path d="M0 20 Q30 40 60 20 T120 20 M0 50 Q30 70 60 50 T120 50 M0 80 Q30 100 60 80 T120 80 M0 110 Q30 130 60 110 T120 110" stroke="#8a9ba3" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M20 0 Q40 30 20 60 T20 120 M70 0 Q90 30 70 60 T70 120" stroke="#8a9ba3" stroke-width="1.5" fill="none" opacity="0.4"/>
+        </pattern>
+
+        <!-- 2п: Перемятые, чешуйчатые (сильно искривленные линии) -->
+        <pattern id="tex-2p" width="140" height="140" patternUnits="userSpaceOnUse">
+            <rect width="140" height="140" fill="#b5c2c7"/>
+            <path d="M0 20 C30 0, 50 50, 70 20 S110 50, 140 20 M0 60 C30 40, 50 90, 70 60 S110 90, 140 60 M0 100 C30 80, 50 130, 70 100 S110 130, 140 100 M20 0 C0 30, 50 50, 20 70 S50 110, 20 140 M80 0 C60 30, 110 50, 80 70 S110 110, 80 140" stroke="#8a9ba3" stroke-width="2.5" fill="none" opacity="0.7"/>
+        </pattern>
+
+        <!-- 3п: Вязкие, ползучие (переплетение + точки) -->
+        <pattern id="tex-3p" width="150" height="150" patternUnits="userSpaceOnUse">
+            <rect width="150" height="150" fill="#b5c2c7"/>
+            <path d="M10 10 Q40 50 10 90 T20 150 M50 20 Q80 60 50 100 T60 160 M90 10 Q120 50 90 90 T100 150 M130 0 Q160 40 130 80 T140 140 M20 50 Q60 30 100 50 T150 40 M0 120 Q40 100 80 120 T150 110" stroke="#8a9ba3" stroke-width="1.5" fill="none" opacity="0.6"/>
+            <circle cx="30" cy="30" r="1.5" fill="#8a9ba3" opacity="0.8"/>
+            <circle cx="80" cy="80" r="2" fill="#8a9ba3" opacity="0.8"/>
+            <circle cx="120" cy="60" r="1.5" fill="#8a9ba3" opacity="0.8"/>
+            <circle cx="60" cy="130" r="1.5" fill="#8a9ba3" opacity="0.8"/>
+            <circle cx="140" cy="120" r="2" fill="#8a9ba3" opacity="0.8"/>
+        </pattern>
+
+        <!-- 4п: Слоистые, непрочные (параллельные волны) -->
+        <pattern id="tex-4p" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="#b5c2c7"/>
+            <path d="M0 10 Q25 20 50 10 T100 10 M0 30 Q25 40 50 30 T100 30 M0 50 Q25 60 50 50 T100 50 M0 70 Q25 80 50 70 T100 70 M0 90 Q25 100 50 90 T100 90" stroke="#8a9ba3" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M10 0 Q20 25 10 50 T10 100 M40 0 Q50 25 40 50 T40 100 M70 0 Q80 25 70 50 T70 100" stroke="#8a9ba3" stroke-width="1" fill="none" opacity="0.4"/>
+        </pattern>
+
+        <!-- 5п: Смешанные, пятнистые (круги и волны) -->
+        <pattern id="tex-5p" width="160" height="160" patternUnits="userSpaceOnUse">
+            <rect width="160" height="160" fill="#b5c2c7"/>
+            <path d="M0 40 Q40 20 80 40 T160 40 M0 100 Q40 80 80 100 T160 100" stroke="#8a9ba3" stroke-width="2" fill="none" opacity="0.5"/>
+            <circle cx="30" cy="30" r="10" fill="none" stroke="#8a9ba3" stroke-width="2" opacity="0.7"/>
+            <circle cx="80" cy="70" r="15" fill="none" stroke="#8a9ba3" stroke-width="2" opacity="0.7"/>
+            <circle cx="130" cy="120" r="8" fill="none" stroke="#8a9ba3" stroke-width="2" opacity="0.7"/>
+            <circle cx="40" cy="130" r="6" fill="none" stroke="#8a9ba3" stroke-width="2" opacity="0.7"/>
+            <circle cx="140" cy="30" r="12" fill="none" stroke="#8a9ba3" stroke-width="2" opacity="0.7"/>
+        </pattern>
+
+        <!-- 1с: Рыхлые, несвязанные (мелкие точки/штрихи) -->
+        <pattern id="tex-1s" width="80" height="80" patternUnits="userSpaceOnUse">
+            <rect width="80" height="80" fill="#e3e1d4"/>
+            <path d="M10 10 L15 12 M30 20 L35 18 M50 15 L55 22 M70 30 L72 35 M20 40 L25 45 M40 50 L45 48 M60 60 L65 55 M15 70 L20 75 M45 70 L50 72 M75 70 L78 75" stroke="#a8a38f" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+            <circle cx="25" cy="60" r="1" fill="#a8a38f" opacity="0.6"/>
+            <circle cx="65" cy="20" r="1.5" fill="#a8a38f" opacity="0.6"/>
+            <circle cx="40" cy="30" r="1" fill="#a8a38f" opacity="0.6"/>
+            <circle cx="10" cy="50" r="1.5" fill="#a8a38f" opacity="0.6"/>
+        </pattern>
+
+        <!-- 2с: Плотные, слеживаемые (густая мелкая рябь) -->
+        <pattern id="tex-2s" width="60" height="60" patternUnits="userSpaceOnUse">
+            <rect width="60" height="60" fill="#e3e1d4"/>
+            <path d="M5 5 Q10 8 15 5 M25 15 Q30 10 35 15 M45 5 Q50 12 55 8 M10 25 Q15 22 20 28 M30 35 Q35 30 40 35 M50 25 Q55 20 58 25 M5 45 Q10 40 15 45 M25 50 Q30 55 35 50 M45 45 Q50 48 55 42" stroke="#a8a38f" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <circle cx="12" cy="15" r="1" fill="#a8a38f"/>
+            <circle cx="40" cy="20" r="1" fill="#a8a38f"/>
+            <circle cx="20" cy="40" r="1.5" fill="#a8a38f"/>
+            <circle cx="55" cy="40" r="1" fill="#a8a38f"/>
+        </pattern>
+
+        <!-- 3с: Слабо связанные, окатанные (крупные окатыши + мелкая рябь) -->
+        <pattern id="tex-3s" width="140" height="140" patternUnits="userSpaceOnUse">
+            <rect width="140" height="140" fill="#e3e1d4"/>
+            <!-- Крупные окатыши -->
+            <path d="M20 20 Q50 10 60 40 Q50 70 20 60 Q0 40 20 20 Z M80 30 Q110 20 120 50 Q110 80 80 70 Q60 50 80 30 Z M30 90 Q60 80 70 110 Q60 130 30 120 Q10 110 30 90 Z" stroke="#a8a38f" stroke-width="2" fill="none" opacity="0.8"/>
+            <!-- Рябь -->
+            <path d="M70 90 L75 95 M100 100 L105 95 M110 100 L115 105 M10 100 L15 95 M50 20 L55 25 M120 100 L125 95" stroke="#a8a38f" stroke-width="1" fill="none" opacity="0.6"/>
+        </pattern>
+
+        <!-- 4с: Текучие, пучинистые (хаотичные вкрапления и волны) -->
+        <pattern id="tex-4s" width="120" height="120" patternUnits="userSpaceOnUse">
+            <rect width="120" height="120" fill="#e3e1d4"/>
+            <path d="M0 30 Q30 10 60 30 T120 30 M0 80 Q30 60 60 80 T120 80" stroke="#a8a38f" stroke-width="1.5" fill="none" opacity="0.6"/>
+            <path d="M20 50 L25 55 M40 70 L45 65 M80 40 L85 45 M100 90 L105 85 M30 100 L35 105 M90 100 L95 95 M10 10 L15 15" stroke="#a8a38f" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="50" cy="20" r="2" fill="#a8a38f" opacity="0.6"/>
+            <circle cx="90" cy="60" r="1.5" fill="#a8a38f" opacity="0.6"/>
+            <circle cx="20" cy="80" r="2" fill="#a8a38f" opacity="0.6"/>
+        </pattern>
+
+        <!-- 5с: Плотные, слеживаемые (как 3с, но гуще и меньше) -->
+        <pattern id="tex-5s" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="#e3e1d4"/>
+            <path d="M15 15 Q35 10 40 30 Q35 50 15 45 Q5 30 15 15 Z M60 20 Q80 15 85 35 Q80 55 60 50 Q50 35 60 20 Z M25 65 Q45 60 50 80 Q45 100 25 95 Q15 80 25 65 Z M75 60 Q95 55 100 75 Q95 95 75 90 Q65 75 75 60 Z" stroke="#a8a38f" stroke-width="1.5" fill="none" opacity="0.7"/>
+            <path d="M10 40 L15 35 M50 40 L55 45 M90 40 L95 45 M10 90 L15 95 M50 90 L55 85 M90 90 L95 85" stroke="#a8a38f" stroke-width="1" fill="none" opacity="0.6"/>
+        </pattern>
+    </defs>
+
+    <!-- Фон треугольника (общая подложка) -->
+    <polygon points="524.3124, 0.0, 1048.625, 908.1358, 0.0, 908.1358" fill="#eef2f3" stroke="#eef2f3" stroke-width="2" />
+
+    <!-- ================= ФИГУРЫ КЛАССОВ ================= -->
+
+    <!-- 1х -->
+    <g id="tile-01" class="class-tile" data-class-id="1" data-code="1b">
+        <polygon class="bg" fill="url(#tex-1x)" points="98.75, 744.3128, 283.75, 744.3128, 191.25, 904.5274, 6.25, 904.5274" stroke="black" stroke-width="1.1" />
+        <text class="label" x="140" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">1х</text>
+    </g>
+
+    <!-- 2х -->
+    <g id="tile-02" class="class-tile" data-class-id="2" data-code="2b">
+        <polygon class="bg" fill="url(#tex-2x)" points="293.0, 744.3128, 478.0, 744.3128, 385.5, 904.5274, 200.5, 904.5274" stroke="black" stroke-width="1.1" />
+        <text class="label" x="339" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2х</text>
+    </g>
+
+    <!-- 3х -->
+    <g id="tile-03" class="class-tile" data-class-id="3" data-code="3b">
+        <polygon class="bg" fill="url(#tex-3x)" points="195.875, 576.0874, 380.875, 576.0874, 288.375, 736.302, 103.375, 736.302" stroke="black" stroke-width="1.1" />
+        <text class="label" x="242" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3х</text>
+    </g>
+
+    <!-- 4х -->
+    <g id="tile-04" class="class-tile" data-class-id="4" data-code="4b">
+        <polygon class="bg" fill="url(#tex-4x)" points="486.8124, 744.3128, 561.8124, 744.3128, 654.3124, 904.5274, 394.3124, 904.5274" stroke="black" stroke-width="1.1" />
+        <text class="label" x="520" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4х</text>
+    </g>
+
+    <!-- 5х -->
+    <g id="tile-05" class="class-tile" data-class-id="5" data-code="5b">
+        <polygon class="bg" fill="url(#tex-5x)" points="407.5, 544.4052, 518.75, 608.6354, 518.75, 737.0958, 296.25, 737.0958" stroke="black" stroke-width="1.1" />
+        <text class="label" x="410" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5х</text>
+    </g>
+
+    <!-- 1п -->
+    <g id="tile-06" class="class-tile" data-class-id="6" data-code="1p">
+        <polygon class="bg" fill="url(#tex-1p)" points="330.2812, 343.2888, 422.7812, 503.5036, 385.2812, 568.4554, 200.2812, 568.4554" stroke="black" stroke-width="1.1" />
+        <text class="label" x="330" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">1п</text>
+    </g>
+
+    <!-- 2п -->
+    <g id="tile-07" class="class-tile" data-class-id="7" data-code="2p">
+        <polygon class="bg" fill="url(#tex-2p)" points="524.3124, 342.08, 635.5624, 534.7706, 524.3124, 599.001, 413.0624, 534.7706" stroke="black" stroke-width="1.1" />
+        <text class="label" x="524" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2п</text>
+    </g>
+
+    <!-- 3п -->
+    <g id="tile-08" class="class-tile" data-class-id="8" data-code="3p">
+        <polygon class="bg" fill="url(#tex-3p)" points="427.1874, 175.4424, 519.6874, 335.657, 427.1874, 495.8718, 334.6874, 335.657" stroke="black" stroke-width="1.1" />
+        <text class="label" x="427" y="350" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3п</text>
+    </g>
+
+    <!-- 4п -->
+    <g id="tile-09" class="class-tile" data-class-id="9" data-code="4p">
+        <polygon class="bg" fill="url(#tex-4p)" points="621.4374, 175.4424, 713.9374, 335.657, 621.4374, 495.8718, 528.9374, 335.657" stroke="black" stroke-width="1.1" />
+        <text class="label" x="621" y="350" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4п</text>
+    </g>
+
+    <!-- 5п -->
+    <g id="tile-10" class="class-tile" data-class-id="10" data-code="5p">
+        <polygon class="bg" fill="url(#tex-5p)" points="524.3124, 7.2168, 616.8124, 167.4316, 524.3124, 327.6462, 431.8124, 167.4316" stroke="black" stroke-width="1.1" />
+        <text class="label" x="524" y="180" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5п</text>
+    </g>
+
+    <!-- 1с -->
+    <g id="tile-11" class="class-tile" data-class-id="11" data-code="1s">
+        <polygon class="bg" fill="url(#tex-1s)" points="570.625, 744.3128, 755.625, 744.3128, 848.125, 904.5274, 663.125, 904.5274" stroke="black" stroke-width="1.1" />
+        <text class="label" x="709" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">1с</text>
+    </g>
+
+    <!-- 2с -->
+    <g id="tile-12" class="class-tile" data-class-id="12" data-code="2s">
+        <polygon class="bg" fill="url(#tex-2s)" points="764.875, 744.3128, 949.875, 744.3128, 1042.375, 904.5274, 857.375, 904.5274" stroke="black" stroke-width="1.1" />
+        <text class="label" x="900" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2с</text>
+    </g>
+
+    <!-- 3с -->
+    <g id="tile-13" class="class-tile" data-class-id="13" data-code="3s">
+        <polygon class="bg" fill="url(#tex-3s)" points="641.125, 544.4052, 752.375, 737.0958, 529.875, 737.0958, 529.875, 608.6354" stroke="black" stroke-width="1.1" />
+        <text class="label" x="640" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3с</text>
+    </g>
+
+    <!-- 4с -->
+    <g id="tile-14" class="class-tile" data-class-id="14" data-code="4s">
+        <polygon class="bg" fill="url(#tex-4s)" points="667.75, 576.0874, 852.75, 576.0874, 945.25, 736.302, 760.25, 736.302" stroke="black" stroke-width="1.1" />
+        <text class="label" x="806" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4с</text>
+    </g>
+
+    <!-- 5с -->
+    <g id="tile-15" class="class-tile" data-class-id="15" data-code="5s">
+        <polygon class="bg" fill="url(#tex-5s)" points="718.3438, 343.2888, 848.3438, 568.4554, 663.3438, 568.4554, 625.8438, 503.5036" stroke="black" stroke-width="1.1" />
+        <text class="label" x="740" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5с</text>
+    </g>
+
+    <!-- ================= ПОДПИСИ ОСЕЙ ================= -->
+    <text x="524" y="30" text-anchor="middle" font-family="Segoe UI, Arial" font-size="32" font-weight="bold" fill="#1f2d3d">ПЛАСТИЧНЫЕ</text>
+    <text x="20" y="960" text-anchor="start" font-family="Segoe UI, Arial" font-size="32" font-weight="bold" fill="#1f2d3d">ХРУПКИЕ</text>
+    <text x="1080" y="960" text-anchor="end" font-family="Segoe UI, Arial" font-size="32" font-weight="bold" fill="#1f2d3d">СЫПУЧИЕ</text>
+
+</svg>
