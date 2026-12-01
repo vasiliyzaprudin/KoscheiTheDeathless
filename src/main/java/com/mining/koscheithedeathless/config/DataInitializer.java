@@ -31,10 +31,10 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private Role createRole(String code, String title) {
+    private Role createRole(String roleCode, String roleName) {
         Role r = new Role();
-        r.setCode(code);
-        r.setTitle(title);
+        r.setRoleCode(roleCode);
+        r.setRoleName(roleName);
         return r;
     }
 }

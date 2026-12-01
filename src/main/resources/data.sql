@@ -1,19 +1,19 @@
 -- ==========================================
 -- 1. РОЛИ
 -- ==========================================
-INSERT INTO roles (code, title) VALUES
-                                    ('ADMIN', 'Администратор'),
-                                    ('TUNNELER', 'Проходчик'),
-                                    ('SURVEYOR', 'Маркшейдер'),
-                                    ('GEOLOGIST', 'Геолог'),
-                                    ('MINE_MANAGER', 'Главный инженер'),
-                                    ('ENGINEER', 'Пневмостулонадуватель'),
-                                    ('VIEWER', 'Наблюдатель'),
-                                    ('HOLDING_ANALYST', 'Главный геомеханик компании')
-ON CONFLICT (code) DO NOTHING;
+INSERT INTO roles (role_code, role_name) VALUES
+                                             ('ADMIN', 'Администратор'),
+                                             ('TUNNELER', 'Проходчик'),
+                                             ('SURVEYOR', 'Маркшейдер'),
+                                             ('GEOLOGIST', 'Геолог'),
+                                             ('MINE_MANAGER', 'Главный инженер'),
+                                             ('ENGINEER', 'Пневмостулонадуватель'),
+                                             ('VIEWER', 'Наблюдатель'),
+                                             ('HOLDING_ANALYST', 'Главный геомеханик компании')
+    ON CONFLICT (role_code) DO NOTHING;
 
 -- ==========================================
--- 2. РУДНИКИ (snake_case!)
+-- 2. РУДНИКИ
 -- ==========================================
 INSERT INTO mines (mine_code, mine_name, mine_address, mine_description, mine_enabled) VALUES
                                                                                            ('eKtsE2ABLpY1', 'АО «Урупский ГОК»', 'Карачаево-Черкесская Республика', 'Урупский ГОК — горно-обогатительный комбинат в Урупском районе Карачаево-Черкесии...', true),
@@ -23,7 +23,7 @@ INSERT INTO mines (mine_code, mine_name, mine_address, mine_description, mine_en
                                                                                            ('MINE-04', 'Бурибаевский ГОК', 'Республика Башкортостан', 'Бурибаевский ГОК — небольшой горно-обогатительный комбинат в селе Бурибай...', true),
                                                                                            ('MINE-05', 'АО «Сибирь-полиметаллы»', 'Алтайский край, г. Змеиногорск', 'АО «Сибирь-полиметаллы» — горнодобывающее предприятие в Алтайском крае...', true),
                                                                                            ('MINE-06', 'АО «Сафьяновская медь»', 'Свердловская область, г. Реж.', 'Медно-цинковый горно-обогатительный комбинат.', true)
-ON CONFLICT (mine_code) DO NOTHING;
+    ON CONFLICT (mine_code) DO NOTHING;
 
 -- ==========================================
 -- 3. ПОЛЬЗОВАТЕЛИ
@@ -38,60 +38,60 @@ INSERT INTO users (familiya, name, otchestvo, username, email, password, enabled
                                                                                                ('Тарасов', 'Тарас', 'Тарасович', 'taras', 'taras09@mail.cum', '$2a$10$2RVicKY7rTSOQN/VEXQgueIRmIh2VBVFjjIKrlmVG1B7URNmsDXy2', true, NULL),
                                                                                                ('Пупкин', 'Пупик', 'Пупикович', 'pupkin', 'pupkin@mail.ru', '$2a$10$iYMIlTF52gdxCrHSGuvrh.uxmtseT/nmk7gDuJek7bSrPlSrIupEO', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
                                                                                                ('Калачев', 'Калач', 'Калачевич', 'Kalachov', 'Kalachov@mail.ua', '$2a$10$n6M/XAytYUB7Pw9L8wqsQuHYtHD8/1ahn11380WTwKUUCexcVaHLu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-06'))
-ON CONFLICT (username) DO NOTHING;
+    ON CONFLICT (username) DO NOTHING;
 
 -- ==========================================
 -- 4. ВЫДАЧА РОЛЕЙ
 -- ==========================================
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'admin' AND r.code = 'ADMIN'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'admin' AND r.role_code = 'ADMIN'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'player' AND r.code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'player' AND r.role_code = 'TUNNELER'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'Kuzmichev' AND r.code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'Kuzmichev' AND r.role_code = 'SURVEYOR'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'Pudge' AND r.code = 'MINE_MANAGER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'Pudge' AND r.role_code = 'MINE_MANAGER'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'user' AND r.code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'user' AND r.role_code = 'GEOLOGIST'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'scam' AND r.code = 'ENGINEER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'scam' AND r.role_code = 'ENGINEER'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'user1' AND r.code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'user1' AND r.role_code = 'GEOLOGIST'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'taras' AND r.code = 'HOLDING_ANALYST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'taras' AND r.role_code = 'HOLDING_ANALYST'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'pupkin' AND r.code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'pupkin' AND r.role_code = 'TUNNELER'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.id FROM users u, roles r
-WHERE u.username = 'Kalachov' AND r.code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
+SELECT u.id, r.role_id FROM users u, roles r
+WHERE u.username = 'Kalachov' AND r.role_code = 'SURVEYOR'
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
 
 -- ==========================================
 -- 5. ГЕОЛОГИЧЕСКИЕ КЛАССЫ
@@ -100,7 +100,7 @@ INSERT INTO geological_stability_classes (geological_stability_class_code) VALUE
                                                                                ('1b'), ('2b'), ('3b'), ('4b'), ('5b'),
                                                                                ('1p'), ('2p'), ('3p'), ('4p'), ('5p'),
                                                                                ('1s'), ('2s'), ('3s'), ('4s'), ('5s')
-ON CONFLICT (geological_stability_class_code) DO NOTHING;
+    ON CONFLICT (geological_stability_class_code) DO NOTHING;
 
 -- ==========================================
 -- 6. СВОЙСТВА
@@ -128,7 +128,7 @@ INSERT INTO property_stabilities (property_stability_name, property_stability_na
                                                                                                             ('stickiness', 'Липкость', '-', 'текст'),
                                                                                                             ('volume_increase_upon_wetting', 'Увеличение объема при намокании', '-', 'текст'),
                                                                                                             ('creep', 'Ползучесть', '-', '-')
-ON CONFLICT (property_stability_name) DO NOTHING;
+    ON CONFLICT (property_stability_name) DO NOTHING;
 
 -- ==========================================
 -- 7. ДИАПАЗОНЫ ЗНАЧЕНИЙ
@@ -193,7 +193,7 @@ FROM (VALUES
           ('volume_stable', 'Не изменяется в объеме', null, null, 'volume_increase_upon_wetting')
      ) AS v(name, name_ru, min_val, max_val, prop_name)
          JOIN property_stabilities p ON p.property_stability_name = v.prop_name
-ON CONFLICT (property_stability_id, range_value_property_stability_name) DO NOTHING;
+    ON CONFLICT (property_stability_id, range_value_property_stability_name) DO NOTHING;
 
 -- ==========================================
 -- 8. СВЯЗЬ КЛАССОВ И СВОЙСТВ (class_property_stability)
@@ -331,4 +331,4 @@ INSERT INTO class_property_stability (geological_stability_class_id, property_st
 (15, 4, false),
 (15, 15, false),
 (15, 16, false)
-ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;
+    ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;

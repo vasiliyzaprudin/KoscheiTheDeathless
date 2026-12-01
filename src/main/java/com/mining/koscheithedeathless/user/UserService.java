@@ -156,7 +156,7 @@ public class UserService {
             user.setMine(mine);
         } else {
             if (!role.isHoldingRole()) {
-                throw new IllegalArgumentException("Для должности '" + role.getTitle() + "' необходимо выбрать рудник");
+                throw new IllegalArgumentException("Для должности '" + role.getRoleName() + "' необходимо выбрать рудник");
             }
             user.setMine(null);
         }

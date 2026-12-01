@@ -11,20 +11,20 @@ import lombok.Setter;
 public class Role {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long roleId;
 
     // Технический код для Java (например, "ADMIN")
     @Column(nullable = false, unique = true, length = 50)
-    private String code;
+    private String roleCode;
 
     // Русское название для интерфейса (например, "Администратор")
     @Column(nullable = false, length = 100)
-    private String title;
+    private String roleName;
 
     // МЕТОД ПРОВЕРКИ: Может ли эта роль быть без рудника?
     public boolean isHoldingRole() {
-        return "ADMIN".equals(this.code) ||
-                "HOLDING_ANALYST".equals(this.code) ||
-                "VIEWER".equals(this.code);
+        return "ADMIN".equals(this.roleCode) ||
+                "HOLDING_ANALYST".equals(this.roleCode) ||
+                "VIEWER".equals(this.roleCode);
     }
 }
