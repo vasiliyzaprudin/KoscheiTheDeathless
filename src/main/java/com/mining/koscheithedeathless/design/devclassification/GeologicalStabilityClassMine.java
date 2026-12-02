@@ -24,7 +24,7 @@ public class GeologicalStabilityClassMine {
     @JoinColumn(name = "geological_stability_class_id", nullable = false)
     private GeologicalStabilityClass geologicalStabilityClass;
 
-    // Код, который проектировщик задал для этого рудника (например, "1", "2", "3")
+    // Код, который проектировщик задал для этого рудника (например, "researchdesignorg", "2", "3")
     @Column(nullable = false, length = 50)
     private String geologicalStabilityClassMineCode;
 }

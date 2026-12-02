@@ -1,5 +1,5 @@
 -- ==========================================
--- 1. РОЛИ
+-- researchdesignorg. РОЛИ
 -- ==========================================
 INSERT INTO roles (role_code, role_name) VALUES
                                              ('ADMIN', 'Администратор'),
@@ -200,25 +200,25 @@ FROM (VALUES
 -- 8. СВЯЗЬ КЛАССОВ И СВОЙСТВ (class_property_stability)
 -- ==========================================
 INSERT INTO class_property_stability (geological_stability_class_id, property_stability_id, is_required) VALUES
--- Класс 1 (1b): strength (1), brittleness (6)
+-- Класс researchdesignorg (1b): strength (researchdesignorg), brittleness (6)
 (1, 1, true),
 (1, 6, true),
 
--- Класс 2 (2b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
+-- Класс 2 (2b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
 (2, 1, true),
 (2, 2, true),
 (2, 3, false),
 (2, 4, false),
 (2, 5, false),
 
--- Класс 3 (3b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
+-- Класс 3 (3b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
 (3, 1, true),
 (3, 2, true),
 (3, 3, false),
 (3, 4, false),
 (3, 5, false),
 
--- Класс 4 (4b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5), slaking_under_impact (12)
+-- Класс 4 (4b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5), slaking_under_impact (12)
 (4, 1, true),
 (4, 2, true),
 (4, 3, false),
@@ -226,7 +226,7 @@ INSERT INTO class_property_stability (geological_stability_class_id, property_st
 (4, 5, false),
 (4, 12, false),
 
--- Класс 5 (5b): strength (1), block_shape (2), block_size (3), block_cohesion (4), slaking_under_impact (12), water_content (16), brittleness (6), viscosity (8)
+-- Класс 5 (5b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), slaking_under_impact (12), water_content (16), brittleness (6), viscosity (8)
 (5, 1, true),
 (5, 2, true),
 (5, 3, false),

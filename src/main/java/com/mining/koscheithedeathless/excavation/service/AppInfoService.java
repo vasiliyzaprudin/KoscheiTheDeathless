@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 @Service
 public class AppInfoService {
 
-    private static final String APP_VERSION = "1.0.0";
+    private static final String APP_VERSION = "researchdesignorg.0.0";
     private static final String DEVELOPER_NAME = "Ваше Имя"; // ← напиши свое имя
 
     public String getAppInfo() {

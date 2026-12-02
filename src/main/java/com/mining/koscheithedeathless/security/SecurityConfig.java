@@ -40,7 +40,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Логин и регистрация — открыты всем
+                        // researchdesignorg. Логин и регистрация — открыты всем
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // 2. Статика (стили, скрипты, страницы входа/регистрации)
@@ -60,9 +60,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/roles").hasRole("ADMIN")
 
-                                .requestMatchers("/researchdesignorg/**").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/api/designer/**").permitAll()   // для просмотра
-                                .requestMatchers("/api/designer/**").authenticated()
+                        .requestMatchers("/researchdesignorg/**").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/designer/**").permitAll()
 
                         // 6. Любой другой API — только для аутентифицированных
                         .requestMatchers("/api/**").authenticated()

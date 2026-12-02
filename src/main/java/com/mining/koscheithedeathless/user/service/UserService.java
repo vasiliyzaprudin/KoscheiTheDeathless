@@ -44,7 +44,7 @@ public class UserService {
         return new UserResponse(user);
     }
 
-    // 1. Создание пользователя администратором (пользователь сразу активен)
+    // researchdesignorg. Создание пользователя администратором (пользователь сразу активен)
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         // Валидация уникальности логина

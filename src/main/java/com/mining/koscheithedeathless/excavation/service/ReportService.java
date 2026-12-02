@@ -19,7 +19,7 @@ public class ReportService {
     public byte[] generatePdf(ReportRequest request) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-        // 1. Создаем документ (A4)
+        // researchdesignorg. Создаем документ (A4)
         Document document = new Document(PageSize.A4, 50, 50, 50, 50);
         PdfWriter.getInstance(document, baos);
         document.open();
