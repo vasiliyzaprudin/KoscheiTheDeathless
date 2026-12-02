@@ -1,7 +1,7 @@
 package com.mining.koscheithedeathless.security;
 
-import com.mining.koscheithedeathless.user.User;
-import com.mining.koscheithedeathless.user.UserRepository;
+import com.mining.koscheithedeathless.user.model.User;
+import com.mining.koscheithedeathless.user.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,5 @@
 package com.mining.koscheithedeathless.user.dto;
 
-import com.mining.koscheithedeathless.user.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +15,7 @@ public class CreateUserRequest {
 
     @NotBlank(message = "Фамилия не может быть пустой")
     @Size(min = 2, max = 100)
-    private String familiya;
+    private String surname;
 
     @NotBlank(message = "Имя не может быть пустым")
     @Size(min = 2, max = 100)
@@ -24,11 +23,11 @@ public class CreateUserRequest {
 
     @NotBlank(message = "Вы живете в стране где уважают Отца")
     @Size(min = 2, max = 100)
-    private String otchestvo;
+    private String patronymic;
 
     @NotBlank(message = "Email не может быть пустым")
-    @Email(message = "Некорректный формат email")
-    private String email;
+    @Email(message = "Некорректный формат userEmail")
+    private String userEmail;
 
     @NotBlank(message = "Пароль не может быть пустым")
     @Size(min = 6, message = "Пароль должен быть не менее 6 символов")

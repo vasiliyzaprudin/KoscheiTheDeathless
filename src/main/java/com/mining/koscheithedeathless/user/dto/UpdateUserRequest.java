@@ -13,16 +13,16 @@ public class UpdateUserRequest {
     private String username;
 
     @NotBlank(message = "Фамилия не может быть пустой")
-    private String familiya;
+    private String surname;
 
     @NotBlank(message = "Имя не может быть пустым")
     private String name;
 
-    private String otchestvo;
+    private String patronymic;
 
     @NotBlank(message = "Email не может быть пустым")
-    @Email(message = "Некорректный формат email")
-    private String email;
+    @Email(message = "Некорректный формат userEmail")
+    private String userEmail;
 
     @NotNull(message = "Выберите роль")
     private Long roleId;

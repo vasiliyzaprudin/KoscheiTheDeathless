@@ -1,5 +1,6 @@
-package com.mining.koscheithedeathless.user;
+package com.mining.koscheithedeathless.user.repository;
 
+import com.mining.koscheithedeathless.user.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
@@ -7,5 +8,5 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
-    Optional<User> findByUsername(String username); // <-- Добавлено
+    Optional<User> findByUsername(String username);
 }

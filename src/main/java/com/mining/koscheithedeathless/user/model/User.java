@@ -1,8 +1,8 @@
-package com.mining.koscheithedeathless.user;
+package com.mining.koscheithedeathless.user.model;
 
 import com.mining.koscheithedeathless.role.Role;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mining.koscheithedeathless.organization.Mine;
+import com.mining.koscheithedeathless.mine.model.Mine;
 import java.util.Set;
 import java.util.HashSet;
 import jakarta.persistence.*;
@@ -17,7 +17,7 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long userId;
 
     @Column(nullable = false, unique = true, length = 100)
     private String username;
@@ -26,13 +26,13 @@ public class User {
     private String name;
 
     @Column(nullable = false, length = 100)
-    private String familiya;
+    private String surname;
 
     @Column(nullable = false, length = 100)
-    private String otchestvo;
+    private String patronymic;
 
     @Column(nullable = false, length = 150)
-    private String email;
+    private String userEmail;
 
     @JsonIgnore
     @Column(nullable = false)
@@ -46,7 +46,6 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
-    // Привязка к руднику.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mineId")
     private Mine mine;
@@ -56,15 +55,4 @@ public class User {
 
     public User() {}
 
-
-    public User(String name, String familiya, String otchestvo, String email, String password, Set<Role> roles, Mine mine) {
-        this.name = name;
-        this.familiya = familiya;
-        this.otchestvo = otchestvo;
-        this.email = email;
-        this.password = password;
-        this.roles = roles;
-        this.mine = mine;
-        this.enabled = true;
-    }
 }

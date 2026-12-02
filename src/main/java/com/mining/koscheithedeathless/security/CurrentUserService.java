@@ -1,7 +1,7 @@
 package com.mining.koscheithedeathless.security;
 
-import com.mining.koscheithedeathless.user.User;
-import com.mining.koscheithedeathless.user.UserRepository;
+import com.mining.koscheithedeathless.user.model.User;
+import com.mining.koscheithedeathless.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;

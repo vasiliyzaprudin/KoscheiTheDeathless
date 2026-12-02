@@ -1,5 +1,6 @@
-package com.mining.koscheithedeathless.organization;
+package com.mining.koscheithedeathless.mine.repository;
 
+import com.mining.koscheithedeathless.mine.model.Mine;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

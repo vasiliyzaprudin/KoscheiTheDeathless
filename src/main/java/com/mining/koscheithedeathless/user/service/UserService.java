@@ -1,13 +1,15 @@
-package com.mining.koscheithedeathless.user;
+package com.mining.koscheithedeathless.user.service;
 
-import com.mining.koscheithedeathless.organization.Mine;
-import com.mining.koscheithedeathless.organization.MineRepository;
+import com.mining.koscheithedeathless.mine.model.Mine;
+import com.mining.koscheithedeathless.mine.repository.MineRepository;
 import com.mining.koscheithedeathless.role.Role;
 import com.mining.koscheithedeathless.role.RoleRepository;
+import com.mining.koscheithedeathless.user.repository.UserRepository;
 import com.mining.koscheithedeathless.user.dto.CreateUserRequest;
 import com.mining.koscheithedeathless.user.dto.RegisterRequest;
 import com.mining.koscheithedeathless.user.dto.UpdateUserRequest;
 import com.mining.koscheithedeathless.user.dto.UserResponse;
+import com.mining.koscheithedeathless.user.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,13 +38,13 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserResponse getUserById(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден: " + id));
+    public UserResponse getUserById(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден: " + userId));
         return new UserResponse(user);
     }
 
-    // 1. Создание АДМИНОМ (сразу активен)
+    // 1. Создание пользователя администратором (пользователь сразу активен)
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         // Валидация уникальности логина
@@ -52,15 +54,14 @@ public class UserService {
 
         User user = new User();
         user.setUsername(request.getUsername().trim());
-        user.setFamiliya(request.getFamiliya().trim());
+        user.setSurname(request.getSurname().trim());
         user.setName(request.getName().trim());
-        // Безопасная установка отчества
-        user.setOtchestvo(StringUtils.hasText(request.getOtchestvo()) ? request.getOtchestvo().trim() : null);
-        user.setEmail(request.getEmail().trim());
+        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
+        user.setUserEmail(request.getUserEmail().trim());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setEnabled(true); // Админ создает сразу активного
+        user.setEnabled(true);
 
-        // Установка роли и рудника (вынесено в отдельный метод)
+        // Установка роли и рудника
         assignRoleAndMine(user, request.getRoleId(), request.getMineId());
 
         return new UserResponse(userRepository.save(user));
@@ -75,14 +76,13 @@ public class UserService {
 
         User user = new User();
         user.setUsername(request.getUsername().trim());
-        user.setFamiliya(request.getFamiliya().trim());
+        user.setSurname(request.getSurname().trim());
         user.setName(request.getName().trim());
         // Безопасная установка отчества
-        user.setOtchestvo(StringUtils.hasText(request.getOtchestvo()) ? request.getOtchestvo().trim() : null);
-        user.setEmail(request.getEmail().trim());
+        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
+        user.setUserEmail(request.getUserEmail().trim());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        // ГЛАВНОЕ ОТЛИЧИЕ: Пользователь неактивен до подтверждения!
         user.setEnabled(false);
 
         // Установка роли и рудника
@@ -93,17 +93,17 @@ public class UserService {
 
     // 3. Утверждение пользователя администратором
     @Transactional
-    public void approveUser(Long id) {
-        User user = userRepository.findById(id)
+    public void approveUser(Long userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
         user.setEnabled(true);
         userRepository.save(user);
     }
 
-    // 4. Обновление (АДМИНОМ)
+    // 4. Обновление
     @Transactional
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
-        User user = userRepository.findById(id)
+    public UserResponse updateUser(Long userId, UpdateUserRequest request) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
 
         String newUsername = request.getUsername().trim();
@@ -114,13 +114,11 @@ public class UserService {
             user.setUsername(newUsername);
         }
 
-        user.setFamiliya(request.getFamiliya().trim());
+        user.setSurname(request.getSurname().trim());
         user.setName(request.getName().trim());
-        // Безопасная установка отчества
-        user.setOtchestvo(StringUtils.hasText(request.getOtchestvo()) ? request.getOtchestvo().trim() : null);
-        user.setEmail(request.getEmail().trim());
+        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
+        user.setUserEmail(request.getUserEmail().trim());
 
-        // Установка роли и рудника
         assignRoleAndMine(user, request.getRoleId(), request.getMineId());
 
         return new UserResponse(userRepository.save(user));
@@ -135,17 +133,14 @@ public class UserService {
         userRepository.save(user);
     }
 
-    // =========================================================================
-    // ВСПОМОГАТЕЛЬНЫЙ МЕТОД (DRY)
-    // =========================================================================
+
     /**
-     * Устанавливает роль и рудник пользователю с проверкой бизнес-логики.
+     * Метод устанавливает роль и рудник пользователю с проверкой бизнес-логики.
      */
     private void assignRoleAndMine(User user, Long roleId, Long mineId) {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Роль не найдена"));
 
-        // ИСПРАВЛЕНО: изменяемый HashSet вместо иммутабельного Set.of
         Set<Role> roles = new HashSet<>();
         roles.add(role);
         user.setRoles(roles);
