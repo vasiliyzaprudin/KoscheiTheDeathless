@@ -18,7 +18,7 @@ public class ProjectDesignerController {
 
     private final ProjectDesignerService designerService;
 
-    // 1. Список всех рудников
+    // researchdesignorg. Список всех рудников
     @GetMapping("/mines")
     public List<MineDto> getMines() {
         return designerService.getAllMines().stream().map(m -> {

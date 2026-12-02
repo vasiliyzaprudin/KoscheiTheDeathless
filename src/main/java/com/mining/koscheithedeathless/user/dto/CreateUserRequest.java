@@ -21,7 +21,7 @@ public class CreateUserRequest {
     @Size(min = 2, max = 100)
     private String name;
 
-    @NotBlank(message = "Вы живете в стране где уважают Отца")
+    @NotBlank(message = "Отчество не может быть пустым")
     @Size(min = 2, max = 100)
     private String patronymic;
 

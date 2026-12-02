@@ -13,7 +13,7 @@ public class UserResponse {
     private final String name;
     private final String surname;
     private final String patronymic;
-    private final String email;
+    private final String userEmail;
     private final String mineName;
     private final Long mineId;
     private final Long roleId;
@@ -26,7 +26,7 @@ public class UserResponse {
         this.name = user.getName();
         this.surname = user.getSurname();
         this.patronymic = user.getPatronymic();
-        this.email = user.getUserEmail();
+        this.userEmail = user.getUserEmail();
 
         this.mineName = user.getMine() != null ? user.getMine().getMineName() : "Управляющая компания";
         this.mineId = user.getMine() != null ? user.getMine().getMineId() : null;
