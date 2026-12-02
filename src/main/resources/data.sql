@@ -9,6 +9,7 @@ INSERT INTO roles (role_code, role_name) VALUES
                                              ('MINE_MANAGER', 'Главный инженер'),
                                              ('ENGINEER', 'Пневмостулонадуватель'),
                                              ('VIEWER', 'Наблюдатель'),
+                                             ('DESIGNER', 'Проектировщик'),
                                              ('HOLDING_ANALYST', 'Главный геомеханик компании')
     ON CONFLICT (role_code) DO NOTHING;
 
@@ -28,70 +29,70 @@ INSERT INTO mines (mine_code, mine_name, mine_address, mine_description, mine_en
 -- ==========================================
 -- 3. ПОЛЬЗОВАТЕЛИ
 -- ==========================================
-INSERT INTO users (familiya, name, otchestvo, username, email, password, enabled, mine_id) VALUES
-                                                                                               ('Игроманов', 'Игроман', 'Игроманович', 'player', 'Igromanovich@mail.ru', '$2a$10$aI52maVnskBMKdHqomzATey/UR//17.ySI4vWE4FF5T1vbodowHMC', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Кузьмичев', 'Кузьмич', 'Кузьмичевич', 'Kuzmichev', 'Kuzmichev@mail.ru', '$2a$10$iw2qnLmWFvEH/VdLT067iu6g6YKGAltoCGroG4w8pvxAQZW26wE5O', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Пуджов', 'Пудж', 'Пуджович', 'Pudge', 'Pudg@mail.ua', '$2a$10$dphzWJcfhPDwxb5tR03UdOFZ6kSLKcW71RXGkHj3rbBtrIIt5NIJu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Борисов', 'Борис', 'Борисович', 'user', 'andru@gmail.com', '$2a$10$TltmbSmbY0eqAkR9rwonZeiJMt69zzUSWvdDJdxayBb80qDZTYEwG', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Петров', 'kl', 'Петрович', 'scam', 'scam1@gmail.com', '$2a$10$Iv1MbrAWs01iuhEBlRfjpOXa51pwIULhr6JQWAv6L0OfwK7OzuVXa', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Борисов', 'cumshot', 'Борисович', 'user1', 'Borov12@gmail.com', '$2a$10$lCI7SjADG4PpfhFg0LXAr.M5xV48EoW1aufwfDf4xjSVRb.orfGQ.', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Тарасов', 'Тарас', 'Тарасович', 'taras', 'taras09@mail.cum', '$2a$10$2RVicKY7rTSOQN/VEXQgueIRmIh2VBVFjjIKrlmVG1B7URNmsDXy2', true, NULL),
-                                                                                               ('Пупкин', 'Пупик', 'Пупикович', 'pupkin', 'pupkin@mail.ru', '$2a$10$iYMIlTF52gdxCrHSGuvrh.uxmtseT/nmk7gDuJek7bSrPlSrIupEO', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                               ('Калачев', 'Калач', 'Калачевич', 'Kalachov', 'Kalachov@mail.ua', '$2a$10$n6M/XAytYUB7Pw9L8wqsQuHYtHD8/1ahn11380WTwKUUCexcVaHLu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-06'))
+INSERT INTO users (surname, name, patronymic, username, user_email, password, enabled, mine_id) VALUES
+                                                                                                    ('Игроманов', 'Игроман', 'Игроманович', 'player', 'Igromanovich@mail.ru', '$2a$10$aI52maVnskBMKdHqomzATey/UR//17.ySI4vWE4FF5T1vbodowHMC', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Кузьмичев', 'Кузьмич', 'Кузьмичевич', 'Kuzmichev', 'Kuzmichev@mail.ru', '$2a$10$iw2qnLmWFvEH/VdLT067iu6g6YKGAltoCGroG4w8pvxAQZW26wE5O', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Пуджов', 'Пудж', 'Пуджович', 'Pudge', 'Pudg@mail.ua', '$2a$10$dphzWJcfhPDwxb5tR03UdOFZ6kSLKcW71RXGkHj3rbBtrIIt5NIJu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Борисов', 'Борис', 'Борисович', 'user', 'andru@gmail.com', '$2a$10$TltmbSmbY0eqAkR9rwonZeiJMt69zzUSWvdDJdxayBb80qDZTYEwG', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Петров', 'kl', 'Петрович', 'scam', 'scam1@gmail.com', '$2a$10$Iv1MbrAWs01iuhEBlRfjpOXa51pwIULhr6JQWAv6L0OfwK7OzuVXa', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Борисов', 'cumshot', 'Борисович', 'user1', 'Borov12@gmail.com', '$2a$10$lCI7SjADG4PpfhFg0LXAr.M5xV48EoW1aufwfDf4xjSVRb.orfGQ.', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Тарасов', 'Тарас', 'Тарасович', 'taras', 'taras09@mail.cum', '$2a$10$2RVicKY7rTSOQN/VEXQgueIRmIh2VBVFjjIKrlmVG1B7URNmsDXy2', true, NULL),
+                                                                                                    ('Пупкин', 'Пупик', 'Пупикович', 'pupkin', 'pupkin@mail.ru', '$2a$10$iYMIlTF52gdxCrHSGuvrh.uxmtseT/nmk7gDuJek7bSrPlSrIupEO', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
+                                                                                                    ('Калачев', 'Калач', 'Калачевич', 'Kalachov', 'Kalachov@mail.ua', '$2a$10$n6M/XAytYUB7Pw9L8wqsQuHYtHD8/1ahn11380WTwKUUCexcVaHLu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-06'))
     ON CONFLICT (username) DO NOTHING;
 
 -- ==========================================
 -- 4. ВЫДАЧА РОЛЕЙ
 -- ==========================================
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'admin' AND r.role_code = 'ADMIN'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'player' AND r.role_code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'Kuzmichev' AND r.role_code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'Pudge' AND r.role_code = 'MINE_MANAGER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'user' AND r.role_code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'scam' AND r.role_code = 'ENGINEER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'user1' AND r.role_code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'taras' AND r.role_code = 'HOLDING_ANALYST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'pupkin' AND r.role_code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 INSERT INTO user_roles (user_id, role_id)
-SELECT u.id, r.role_id FROM users u, roles r
+SELECT u.user_id, r.role_id FROM users u, roles r
 WHERE u.username = 'Kalachov' AND r.role_code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.role_id);
+  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
 
 -- ==========================================
 -- 5. ГЕОЛОГИЧЕСКИЕ КЛАССЫ

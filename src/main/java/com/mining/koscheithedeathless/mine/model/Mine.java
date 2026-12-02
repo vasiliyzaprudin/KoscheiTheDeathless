@@ -1,4 +1,4 @@
-package com.mining.koscheithedeathless.organization;
+package com.mining.koscheithedeathless.mine.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;

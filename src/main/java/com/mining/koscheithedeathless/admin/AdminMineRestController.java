@@ -1,9 +1,9 @@
 package com.mining.koscheithedeathless.admin;
 
-import com.mining.koscheithedeathless.organization.Mine;
-import com.mining.koscheithedeathless.organization.MineService;
-import com.mining.koscheithedeathless.organization.dto.MineRequest;
-import com.mining.koscheithedeathless.organization.dto.MineResponse;
+import com.mining.koscheithedeathless.mine.model.Mine;
+import com.mining.koscheithedeathless.mine.service.MineService;
+import com.mining.koscheithedeathless.mine.dto.MineRequest;
+import com.mining.koscheithedeathless.mine.dto.MineResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

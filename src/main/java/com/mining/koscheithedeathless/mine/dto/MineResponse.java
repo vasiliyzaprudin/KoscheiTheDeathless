@@ -1,6 +1,6 @@
-package com.mining.koscheithedeathless.organization.dto;
+package com.mining.koscheithedeathless.mine.dto;
 
-import com.mining.koscheithedeathless.organization.Mine;
+import com.mining.koscheithedeathless.mine.model.Mine;
 import lombok.Data;
 
 @Data

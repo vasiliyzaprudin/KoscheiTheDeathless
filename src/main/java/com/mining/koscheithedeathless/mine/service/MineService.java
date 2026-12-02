@@ -1,6 +1,8 @@
-package com.mining.koscheithedeathless.organization;
+package com.mining.koscheithedeathless.mine.service;
 
-import com.mining.koscheithedeathless.organization.dto.MineRequest;
+import com.mining.koscheithedeathless.mine.dto.MineRequest;
+import com.mining.koscheithedeathless.mine.model.Mine;
+import com.mining.koscheithedeathless.mine.repository.MineRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

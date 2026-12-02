@@ -1,5 +1,6 @@
-package com.mining.koscheithedeathless.user;
+package com.mining.koscheithedeathless.user.controller;
 
+import com.mining.koscheithedeathless.user.service.UserService;
 import com.mining.koscheithedeathless.user.dto.CreateUserRequest;
 import com.mining.koscheithedeathless.user.dto.UpdateUserRequest;
 import com.mining.koscheithedeathless.user.dto.UserResponse;

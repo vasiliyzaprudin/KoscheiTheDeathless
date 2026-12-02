@@ -1,6 +1,6 @@
 package com.mining.koscheithedeathless.design.devclassification;
 
-import com.mining.koscheithedeathless.organization.Mine;
+import com.mining.koscheithedeathless.mine.model.Mine;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
