@@ -1,22 +1,661 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Конструктор крепи</title>
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f4f6f9; margin: 0; }
-        .box { background: #fff; padding: 40px 50px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); text-align: center; }
-        h1 { color: #2a7ae2; margin-bottom: 10px; }
-        p { color: #666; }
-        a { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #6c757d; color: #fff; text-decoration: none; border-radius: 6px; }
-        a:hover { background: #5a6268; }
+        :root {
+            --bg: #f6f7fb;
+            --card: #ffffff;
+            --line: #d9dde7;
+            --text: #1f2430;
+            --muted: #6b7280;
+            --accent: #2f6fed;
+            --accent-soft: #e8efff;
+            --danger: #c62828;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+            font-size: 14px; // Размер текста для всего приложения (кроме заголовков)
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+            padding: 18px 22px;
+        }
+
+        header h1 { margin: 0; font-size: 20px; } // Размер заголовка страницы
+                                                     main {
+                                                         max-width: 1100px;
+                                                         margin: 18px auto 60px;
+                                                         padding: 0 16px;
+                                                         display: grid;
+                                                         gap: 16px;
+                                                     }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted);
+        }
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 8px;
+        }
+        .type-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: .15s;
+            font-size: inherit;
+        }
+        .type-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+        /* Заблокированный чекбокс */
+        .type-item.disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            background: #f1f3f8;
+        }
+        .type-item input { margin-top: 3px; }
+        .variety-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        /* Название типа слева — обычный текст */
+        .variety-type-name { font-size: inherit; }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            font: inherit;
+            font-size: inherit;
+            background: #fff;
+        }
+        input.invalid, select.invalid { border-color: var(--danger); background: #fff5f5; }
+
+        /* Группировка параметров по видам крепи */
+        .param-group {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #fbfcff;
+        }
+        .param-group-title {
+            font-weight: 700;
+            font-size: inherit;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        .param-group .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        .param {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fff;
+        }
+        /* Название параметра + единица через запятую */
+        .param .param-name {
+            font-size: inherit;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        /* Поле ввода в параметре */
+        .param input {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            font: inherit;
+            font-size: inherit;
+            background: #fff;
+        }
+        .param input.invalid { border-color: var(--danger); background: #fff5f5; }
+
+        .hint { color: var(--muted); font-size: inherit; margin: 4px 0 0; }
+        .empty { color: var(--muted); font-size: inherit; padding: 6px 0; }
     </style>
 </head>
 <body>
-<div class="box">
+
+<header>
     <h1>Конструктор крепи</h1>
-    <p>Раздел в разработке.</p>
-    <a href="/researchdesignorg/designer/index.html">← Назад</a>
-</div>
+</header>
+
+<main>
+    <section class="card">
+        <h2>1. Тип крепи</h2>
+        <div id="typesGrid" class="types-grid"></div>
+        <!-- Подсказка «Выбрано типов» убрана -->
+    </section>
+
+    <section class="card" id="varietySection" hidden>
+        <h2>2. Вид крепи</h2>
+        <div id="varietyRows"></div>
+    </section>
+
+    <section class="card" id="paramsSection" hidden>
+        <h2>3. Параметры крепи</h2>
+        <div id="paramsGrid" class="params-grid"></div>
+    </section>
+</main>
+
+<script>
+    /* ============================================================
+       СПРАВОЧНИК ТИПОВ КРЕПИ
+       ============================================================ */
+    const SUPPORT_TYPES = [
+        { id: 1, nameRu: 'Анкер' },                         // анкерная
+        { id: 2, nameRu: 'Опорная шайба (плита)' },         // опорная шайба
+        { id: 3, nameRu: 'Сетка' },                         // сетка
+        { id: 4, nameRu: 'Армокаркас' },                    // армокаркас
+        { id: 5, nameRu: 'Подхват' },                       // подхват
+        { id: 6, nameRu: 'Набрызгбетон (торкретбетон)' },   // набрызгетонная
+        { id: 7, nameRu: 'Фибронабрызгбетон' },             // фибронабрызгетонная
+        { id: 8, nameRu: 'Рама' },                          // рамная
+        { id: 9, nameRu: 'Бетон' },                         // бетонная
+    ];
+
+    /* ============================================================
+       СПРАВОЧНИК ВИДОВ КРЕПИ (support_varieties)
+       ============================================================ */
+    const SUPPORT_VARIETIES = [
+        { id: 1,    supportTypeId: 1, nameRu: 'железобетонный' },
+        { id: 2,    supportTypeId: 1, nameRu: 'сталеполимерный' },
+        { id: 3,    supportTypeId: 1, nameRu: 'сталеминеральный' },
+        { id: 44,   supportTypeId: 1, nameRu: 'гидрораспорный' },
+        { id: 55,   supportTypeId: 1, nameRu: 'фрикционный' },
+        { id: 66,   supportTypeId: 1, nameRu: 'тросовый' },
+        { id: 77,   supportTypeId: 2, nameRu: 'металлическая' },
+        { id: 88,   supportTypeId: 2, nameRu: 'композитная' },
+        { id: 99,   supportTypeId: 3, nameRu: 'металлическая' },
+        { id: 1010, supportTypeId: 3, nameRu: 'композитная' },
+        { id: 1111, supportTypeId: 4, nameRu: 'металлический' },
+        { id: 1212, supportTypeId: 5, nameRu: 'полосовой' },
+        { id: 1313, supportTypeId: 5, nameRu: 'канатный' },
+        { id: 1414, supportTypeId: 6, nameRu: 'мелкозернистый бетон' },
+        { id: 1515, supportTypeId: 7, nameRu: 'мелкозернистый бетон со стальной фиброй' },
+        { id: 1616, supportTypeId: 7, nameRu: 'мелкозернистый бетон с полимерной фиброй' },
+        { id: 1717, supportTypeId: 8, nameRu: 'деревянная' },
+        { id: 1818, supportTypeId: 8, nameRu: 'металлическая податливая СВП' },
+        { id: 1919, supportTypeId: 8, nameRu: 'металлическая податливая СВГП' },
+        { id: 2020, supportTypeId: 8, nameRu: 'металлическая жесткая' },
+        { id: 2121, supportTypeId: 9, nameRu: 'тяжелый бетон' },
+    ];
+
+    /* ============================================================
+       СПРАВОЧНИК ПАРАМЕТРОВ КРЕПИ
+       decimals — количество знаков после запятой
+       min/max  — допустимый диапазон
+       ============================================================ */
+    const SUPPORT_PARAMETERS = [
+        { id: 1,  nameRu: 'шаг в ряду',            unit: 'м',    dataType: 'number', decimals: 2, min: 0.60,  max: 2.00 },
+        { id: 2,  nameRu: 'шаг между рядами',      unit: 'м',    dataType: 'number', decimals: 2, min: 0.60,  max: 2.00 },
+        { id: 3,  nameRu: 'длина анкера',          unit: 'м',    dataType: 'number', decimals: 1, min: 1.2,   max: 12.0 },
+        { id: 4,  nameRu: 'диаметр',               unit: 'мм',   dataType: 'number', decimals: 0, min: 16,    max: 48 },
+        { id: 5,  nameRu: 'длина заделки',         unit: 'м',    dataType: 'number', decimals: 2, min: 0.4,   max: 12.0 },
+        { id: 6,  nameRu: 'несущая способность',   unit: 'кН',   dataType: 'number', decimals: 0, min: 50,    max: 300 },
+        { id: 7,  nameRu: 'размер шайбы',          unit: 'мм',   dataType: 'number', decimals: 0, min: 100,   max: 300 },
+        { id: 8,  nameRu: 'размер ячейки',         unit: 'мм',   dataType: 'number', decimals: 0, min: 30,    max: 250 },
+        { id: 9,  nameRu: 'диаметр прутка',        unit: 'мм',   dataType: 'number', decimals: 0, min: 4,     max: 16 },
+        { id: 10, nameRu: 'тип подхвата',          unit: '-',    dataType: 'text',   example: 'штрипс, швелер...' },
+        { id: 11, nameRu: 'толщина',               unit: 'мм',   dataType: 'number', decimals: 0, min: 20,    max: 250 },
+        { id: 12, nameRu: 'расход фибры',          unit: 'кг/м³',dataType: 'number', decimals: 2, min: 3.50,  max: 15.00 },
+        { id: 13, nameRu: 'диаметр стоек',         unit: 'мм',   dataType: 'number', decimals: 0, min: 180,   max: 350 },
+        { id: 14, nameRu: 'типоразмер рамы',       unit: '-',    dataType: 'text',   example: '17, 19, 22, 27, 33' },
+        { id: 15, nameRu: 'количество секций',     unit: 'шт.',  dataType: 'number', decimals: 0, min: 3,     max: 7 },
+        { id: 16, nameRu: 'тип профиля',           unit: '-',    dataType: 'text',   example: 'двутавр' },
+        { id: 17, nameRu: 'тип забутовки',         unit: '-',    dataType: 'text',   example: 'порода, лес, пена' },
+        { id: 18, nameRu: 'класс бетона',          unit: '-',    dataType: 'text',   example: 'B25' },
+    ];
+
+    /* ============================================================
+       СВЯЗЬ «ВИД КРЕПИ → ПАРАМЕТР» (variety_parameters)
+       ============================================================ */
+    const VARIETY_PARAMETERS = [
+        { varietyId: 1,    parameterId: 1,  isRequired: true },
+        { varietyId: 1,    parameterId: 2,  isRequired: true },
+        { varietyId: 1,    parameterId: 3,  isRequired: true },
+        { varietyId: 1,    parameterId: 4,  isRequired: true },
+        { varietyId: 1,    parameterId: 5,  isRequired: true },
+        { varietyId: 1,    parameterId: 6,  isRequired: true },
+        { varietyId: 2,    parameterId: 1,  isRequired: true },
+        { varietyId: 2,    parameterId: 2,  isRequired: true },
+        { varietyId: 2,    parameterId: 3,  isRequired: true },
+        { varietyId: 2,    parameterId: 4,  isRequired: true },
+        { varietyId: 2,    parameterId: 5,  isRequired: true },
+        { varietyId: 2,    parameterId: 6,  isRequired: true },
+        { varietyId: 3,    parameterId: 1,  isRequired: true },
+        { varietyId: 3,    parameterId: 2,  isRequired: true },
+        { varietyId: 3,    parameterId: 3,  isRequired: true },
+        { varietyId: 3,    parameterId: 4,  isRequired: true },
+        { varietyId: 3,    parameterId: 5,  isRequired: true },
+        { varietyId: 3,    parameterId: 6,  isRequired: true },
+        { varietyId: 44,   parameterId: 1,  isRequired: true },
+        { varietyId: 44,   parameterId: 2,  isRequired: true },
+        { varietyId: 44,   parameterId: 3,  isRequired: true },
+        { varietyId: 44,   parameterId: 4,  isRequired: true },
+        { varietyId: 44,   parameterId: 6,  isRequired: true },
+        { varietyId: 55,   parameterId: 1,  isRequired: true },
+        { varietyId: 55,   parameterId: 2,  isRequired: true },
+        { varietyId: 55,   parameterId: 3,  isRequired: true },
+        { varietyId: 55,   parameterId: 4,  isRequired: true },
+        { varietyId: 55,   parameterId: 6,  isRequired: true },
+        { varietyId: 66,   parameterId: 1,  isRequired: true },
+        { varietyId: 66,   parameterId: 2,  isRequired: true },
+        { varietyId: 66,   parameterId: 3,  isRequired: true },
+        { varietyId: 66,   parameterId: 4,  isRequired: true },
+        { varietyId: 66,   parameterId: 5,  isRequired: true },
+        { varietyId: 66,   parameterId: 6,  isRequired: true },
+        { varietyId: 77,   parameterId: 7,  isRequired: true },
+        { varietyId: 77,   parameterId: 11, isRequired: true },
+        { varietyId: 88,   parameterId: 7,  isRequired: true },
+        { varietyId: 88,   parameterId: 11, isRequired: true },
+        { varietyId: 99,   parameterId: 8,  isRequired: true },
+        { varietyId: 99,   parameterId: 9,  isRequired: true },
+        { varietyId: 1010, parameterId: 8,  isRequired: true },
+        { varietyId: 1010, parameterId: 9,  isRequired: false },
+        { varietyId: 1111, parameterId: 9,  isRequired: true },
+        { varietyId: 1212, parameterId: 10, isRequired: true },
+        { varietyId: 1313, parameterId: 10, isRequired: false },
+        { varietyId: 1414, parameterId: 11, isRequired: true },
+        { varietyId: 1414, parameterId: 18, isRequired: true },
+        { varietyId: 1515, parameterId: 11, isRequired: true },
+        { varietyId: 1515, parameterId: 12, isRequired: true },
+        { varietyId: 1515, parameterId: 18, isRequired: true },
+        { varietyId: 1616, parameterId: 11, isRequired: true },
+        { varietyId: 1616, parameterId: 12, isRequired: true },
+        { varietyId: 1616, parameterId: 18, isRequired: true },
+        { varietyId: 1717, parameterId: 2,  isRequired: true },
+        { varietyId: 1717, parameterId: 13, isRequired: true },
+        { varietyId: 1818, parameterId: 2,  isRequired: true },
+        { varietyId: 1818, parameterId: 14, isRequired: true },
+        { varietyId: 1818, parameterId: 15, isRequired: true },
+        { varietyId: 1818, parameterId: 17, isRequired: true },
+        { varietyId: 1919, parameterId: 2,  isRequired: true },
+        { varietyId: 1919, parameterId: 14, isRequired: true },
+        { varietyId: 1919, parameterId: 15, isRequired: true },
+        { varietyId: 1919, parameterId: 17, isRequired: true },
+        { varietyId: 2020, parameterId: 2,  isRequired: true },
+        { varietyId: 2020, parameterId: 16, isRequired: true },
+        { varietyId: 2020, parameterId: 17, isRequired: true },
+        { varietyId: 2121, parameterId: 11, isRequired: true },
+        { varietyId: 2121, parameterId: 18, isRequired: true },
+    ];
+
+    /* ============================================================
+       ПРАВИЛА СОВМЕСТИМОСТИ
+       1) Анкер автоматически включает шайбу; шайба без анкера — нельзя.
+       2) Сетка / Армокаркас / Подхват — только одно.
+       3) Набрызгбетон / Фибронабрызгбетон — только одно.
+       ============================================================ */
+    const COMPATIBILITY = {
+        autoInclude: { 1: [2] },      // анкер → шайба
+        autoExclude: { 2: 1 },        // шайба без анкера — нельзя
+        exclusiveGroups: [
+            [3, 4, 5],                  // сетка / армокаркас / подхват
+            [6, 7],                     // набрызгбетон / фибронабрызгбетон
+        ],
+        manualOnlyFalse: new Set([2]), // шайба только через анкер
+    };
+
+    /* ============================================================
+       КЛАСС SupportCatalog — доступ к справочникам
+       ============================================================ */
+    class SupportCatalog {
+        constructor() {
+            this.types = SUPPORT_TYPES;
+            this.varieties = SUPPORT_VARIETIES;
+            this.parameters = SUPPORT_PARAMETERS;
+            this.varietyParameters = VARIETY_PARAMETERS;
+        }
+
+        getTypes() { return this.types; }
+
+        getVarietiesByType(typeId) {
+            return this.varieties.filter(v => v.supportTypeId === typeId);
+        }
+
+        getParameterById(parameterId) {
+            return this.parameters.find(p => p.id === parameterId);
+        }
+
+        getVarietyParameters(varietyId) {
+            return this.varietyParameters.filter(vp => vp.varietyId === varietyId);
+        }
+
+        // Параметры одного вида (в порядке из справочника)
+        getParametersForVariety(varietyId) {
+            return this.getVarietyParameters(varietyId)
+                .map(vp => this.getParameterById(vp.parameterId))
+                .filter(Boolean);
+        }
+    }
+
+    /* ============================================================
+       КЛАСС SupportFormBuilder — форма и правила
+       ============================================================ */
+    class SupportFormBuilder {
+        constructor(catalog) {
+            this.catalog = catalog;
+
+            this.state = {
+                selectedTypeIds: new Set(),
+                selectedVarietyIds: new Map(),
+                values: new Map(),
+            };
+
+            this.cache = {
+                typesGrid: document.getElementById('typesGrid'),
+                varietySection: document.getElementById('varietySection'),
+                varietyRows: document.getElementById('varietyRows'),
+                paramsSection: document.getElementById('paramsSection'),
+                paramsGrid: document.getElementById('paramsGrid'),
+            };
+        }
+
+        // Проверка, можно ли выбрать тип
+        isTypeAllowed(typeId, selectedIds) {
+            if (selectedIds.has(typeId)) return true;
+            if (COMPATIBILITY.manualOnlyFalse.has(typeId)) return false;
+            for (const group of COMPATIBILITY.exclusiveGroups) {
+                if (!group.includes(typeId)) continue;
+                if (group.find(id => id !== typeId && selectedIds.has(id))) return false;
+            }
+            return true;
+        }
+
+        // Применение правил анкер ↔ шайба
+        applyCompatibility() {
+            const ids = this.state.selectedTypeIds;
+            for (const [source, targets] of Object.entries(COMPATIBILITY.autoInclude)) {
+                if (ids.has(Number(source))) targets.forEach(t => ids.add(t));
+            }
+            for (const [dependent, required] of Object.entries(COMPATIBILITY.autoExclude)) {
+                if (!ids.has(required)) {
+                    ids.delete(Number(dependent));
+                    this.state.selectedVarietyIds.delete(Number(dependent));
+                }
+            }
+        }
+
+        render() {
+            this.renderTypes();
+            this.renderVarieties();
+            this.renderParameters();
+        }
+
+        // ---------- Блок 1 ----------
+        renderTypes() {
+            const grid = this.cache.typesGrid;
+            grid.innerHTML = '';
+
+            this.catalog.getTypes().forEach(type => {
+                const label = document.createElement('label');
+                label.className = 'type-item';
+
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.value = String(type.id);
+                input.checked = this.state.selectedTypeIds.has(type.id);
+
+                const allowed = this.isTypeAllowed(type.id, this.state.selectedTypeIds);
+                if (!allowed && !input.checked) {
+                    input.disabled = true;
+                    label.classList.add('disabled');
+                }
+
+                input.addEventListener('change', () => {
+                    if (input.checked) {
+                        this.state.selectedTypeIds.add(type.id);
+                    } else {
+                        this.state.selectedTypeIds.delete(type.id);
+                        this.state.selectedVarietyIds.delete(type.id);
+                    }
+                    this.applyCompatibility();
+                    this.syncStateFromCatalog();
+                    this.render();
+                });
+
+                const text = document.createElement('span');
+                text.textContent = type.nameRu;
+                label.appendChild(input);
+                label.appendChild(text);
+                grid.appendChild(label);
+            });
+            // Подсказка «Выбрано типов» больше не выводится
+        }
+
+        // ---------- Блок 2 ----------
+        renderVarieties() {
+            const section = this.cache.varietySection;
+            const rows = this.cache.varietyRows;
+            rows.innerHTML = '';
+
+            if (this.state.selectedTypeIds.size === 0) {
+                section.hidden = true;
+                return;
+            }
+            section.hidden = false;
+
+            [...this.state.selectedTypeIds].sort((a, b) => a - b).forEach(typeId => {
+                const type = this.catalog.getTypes().find(t => t.id === typeId);
+                const varieties = this.catalog.getVarietiesByType(typeId);
+
+                const wrap = document.createElement('div');
+                wrap.className = 'variety-row';
+
+                const left = document.createElement('div');
+                left.className = 'variety-type-name';
+                left.textContent = type.nameRu;
+
+                const right = document.createElement('div');
+                const select = document.createElement('select');
+                const current = this.state.selectedVarietyIds.get(typeId);
+
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '— выберите —';
+                select.appendChild(emptyOpt);
+
+                varieties.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = String(v.id);
+                    opt.textContent = v.nameRu;
+                    if (current === v.id) opt.selected = true;
+                    select.appendChild(opt);
+                });
+
+                select.addEventListener('change', () => {
+                    const newId = Number(select.value);
+                    if (newId) this.state.selectedVarietyIds.set(typeId, newId);
+                    else this.state.selectedVarietyIds.delete(typeId);
+                    this.syncStateFromCatalog();
+                    this.render();
+                });
+
+                right.appendChild(select);
+                wrap.appendChild(left);
+                wrap.appendChild(right);
+                rows.appendChild(wrap);
+            });
+        }
+
+        // ---------- Блок 3: параметры с группировкой по видам ----------
+        renderParameters() {
+            const section = this.cache.paramsSection;
+            const grid = this.cache.paramsGrid;
+            grid.innerHTML = '';
+
+            const varietyIds = [...this.state.selectedVarietyIds.values()];
+            if (varietyIds.length === 0) {
+                section.hidden = true;
+                return;
+            }
+            section.hidden = false;
+
+            // Для каждого выбранного вида — своя группа параметров
+            this.state.selectedVarietyIds.forEach((varietyId, typeId) => {
+                const type = this.catalog.getTypes().find(t => t.id === typeId);
+                const variety = this.catalog.varieties.find(v => v.id === varietyId);
+                if (!type || !variety) return;
+
+                // Заголовок группы: «Анкер: железобетонный» и т.п.
+                const groupEl = document.createElement('div');
+                groupEl.className = 'param-group';
+
+                const title = document.createElement('div');
+                title.className = 'param-group-title';
+                title.textContent = `${type.nameRu}: ${variety.nameRu}`;
+                groupEl.appendChild(title);
+
+                const innerGrid = document.createElement('div');
+                innerGrid.className = 'params-grid';
+
+                // Параметры именно этого вида
+                const params = this.catalog.getParametersForVariety(varietyId);
+                if (params.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty';
+                    empty.textContent = 'Параметры не заданы.';
+                    innerGrid.appendChild(empty);
+                }
+
+                params.forEach(parameter => {
+                    const paramEl = document.createElement('div');
+                    paramEl.className = 'param';
+
+                    const name = document.createElement('div');
+                    name.className = 'param-name';
+                    name.textContent = `${parameter.nameRu}, ${parameter.unit || '-'}`;
+                    paramEl.appendChild(name);
+
+                    const input = document.createElement('input');
+                    input.type = 'text';          // всегда text: контролируем формат сами
+                    input.inputMode = parameter.dataType === 'number' ? 'decimal' : 'text';
+
+                    if (parameter.dataType === 'text' && parameter.example) {
+                        input.placeholder = `например: ${parameter.example}`;
+                    }
+
+                    const stored = this.state.values.get(parameter.id);
+                    if (stored !== undefined && stored !== null) input.value = stored;
+
+                    // Обработка ввода и форматирование
+                    // Для чисел:
+                    //  - точка меняется на запятую;
+                    //  - разрешены только цифры и одна запятая;
+                    //  - при blur — форматирование до нужного количества знаков
+                    //  - стрелки ↑/↓ тоже проходят через blur и пересчёт
+                    const formatNumber = () => {
+                        let raw = input.value.trim();
+                        if (raw === '') {
+                            this.state.values.set(parameter.id, '');
+                            input.classList.add('invalid');
+                            return;
+                        }
+                        raw = raw.replace(',', '.');          // запятая → точка для Number
+                        const num = Number(raw);
+                        if (!isFinite(num)) {
+                            input.classList.add('invalid');
+                            return;
+                        }
+                        // Проверка диапазона
+                        const below = parameter.min !== undefined && num < parameter.min;
+                        const above = parameter.max !== undefined && num > parameter.max;
+                        input.classList.toggle('invalid', below || above);
+                        // Форматирование: запятая как разделитель
+                        const fixed = num.toFixed(parameter.decimals).replace('.', ',');
+                        input.value = fixed;
+                        this.state.values.set(parameter.id, fixed);
+                    };
+
+                    input.addEventListener('input', () => {
+                        if (parameter.dataType !== 'number') {
+                            this.state.values.set(parameter.id, input.value);
+                            return;
+                        }
+                        // Разрешаем ввод: цифры и одна запятая/точка
+                        let v = input.value;
+                        // Точку сразу превращаем в запятую
+                        v = v.replace('.', ',');
+                        // Оставляем только цифры и запятую
+                        v = v.replace(/[^\d,]/g, '');
+                        // Только одна запятая
+                        const parts = v.split(',');
+                        if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
+                        input.value = v;
+                        this.state.values.set(parameter.id, v);
+                    });
+
+                    // blur — приводим к нужному формату (в т.ч. после стрелок ↑/↓)
+                    input.addEventListener('blur', () => {
+                        if (parameter.dataType === 'number') formatNumber();
+                    });
+
+                    paramEl.appendChild(input);
+                    innerGrid.appendChild(paramEl);
+                });
+
+                groupEl.appendChild(innerGrid);
+                grid.appendChild(groupEl);
+            });
+        }
+
+        // Удаляем значения параметров, которых больше нет в выборке
+        syncStateFromCatalog() {
+            const varietyIds = [...this.state.selectedVarietyIds.values()];
+            const validParameterIds = new Set();
+            varietyIds.forEach(vid => {
+                this.catalog.getVarietyParameters(vid).forEach(vp => validParameterIds.add(vp.parameterId));
+            });
+            [...this.state.values.keys()].forEach(pid => {
+                if (!validParameterIds.has(pid)) this.state.values.delete(pid);
+            });
+        }
+    }
+
+    /* ============================================================
+       КЛАСС SupportApp — запуск
+       ============================================================ */
+    class SupportApp {
+        constructor() {
+            this.catalog = new SupportCatalog();
+            this.builder = new SupportFormBuilder(this.catalog);
+        }
+        init() { this.builder.render(); }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        new SupportApp().init();
+    });
+</script>
 </body>
 </html>
