@@ -2,48 +2,323 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Управление рудниками</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 40px auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
-        th { background: #f4f4f4; }
-        .btn { display: inline-block; padding: 8px 16px; background: #2a7ae2; color: #fff; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 14px; }
-        .btn-sm { padding: 5px 10px; font-size: 12px; }
-        .btn-warning { background: #f0ad4e; }
-        .btn-success { background: #28a745; }
-        .empty { color: #888; font-style: italic; }
-        .status-active { color: green; font-weight: bold; }
-        .status-blocked { color: red; font-weight: bold; }
-        .error { color: #c00; padding: 10px; background: #f8d7da; border-radius: 4px; }
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-soft: #fffbeb;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background:
+                    radial-gradient(1200px 600px at 10% -10%, #e0ecff 0%, transparent 60%),
+                    radial-gradient(900px 500px at 100% 0%, #e6fff6 0%, transparent 55%),
+                    var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+        }
+        .btn-ghost:hover { background: #f9fafb; }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 13px;
+            border-radius: 8px;
+            box-shadow: none;
+        }
+
+        /* Мягкие «тонированные» кнопки для действий в таблице */
+        .btn-success {
+            background: var(--success-soft);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .btn-success:hover { background: #d1fae5; }
+
+        .btn-warning {
+            background: var(--warning-soft);
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+        .btn-warning:hover { background: #fef3c7; }
+
+        .btn-edit {
+            background: #eef2ff;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+        }
+        .btn-edit:hover { background: #e0e7ff; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-body { padding: 0 22px 22px; }
+
+        .error {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: var(--danger-soft);
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        thead th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            background: #f9fafb;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .cell-id { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .cell-code { font-weight: 600; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-active {
+            background: var(--success-soft);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-blocked {
+            background: var(--danger-soft);
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            margin: 28px 0 4px;
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 20px 14px 48px; }
+            .card-body { padding: 0 14px 18px; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .toolbar { width: 100%; }
+            .toolbar .btn { flex: 1; }
+        }
     </style>
 </head>
 <body>
-<h1>Управление рудниками</h1>
-<div id="error" class="error" style="display:none;"></div>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1>Управление рудниками</h1>
+            <p class="subtitle">Список рудников, их статус и действия</p>
+        </div>
+        <div class="toolbar">
+            <a class="btn" href="/admin/mines/creation.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Создать рудник
+            </a>
+            <a class="btn btn-ghost" href="/admin/user/management.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                К пользователям
+            </a>
+        </div>
+    </div>
 
-<a class="btn" href="/admin/mines/creation.html">+ Создать рудник</a>
-<a href="/admin/user/management.html" style="margin-left: 15px;">← К пользователям</a>
+    <div id="error" class="error" style="display:none;"></div>
 
-<table id="minesTable" style="display:none;">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Код</th>
-        <th>Название</th>
-        <th>Адрес</th>
-        <th>Статус</th>
-        <th>Действия</th>
-    </tr>
-    </thead>
-    <tbody id="minesBody"></tbody>
-</table>
-
-<p class="empty" id="emptyMessage" style="display:none;">Рудников пока нет. Создайте первый!</p>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Рудники</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-wrap">
+                <table id="minesTable" style="display:none;">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Код</th>
+                        <th>Название</th>
+                        <th>Адрес</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="minesBody"></tbody>
+                </table>
+            </div>
+            <p class="empty" id="emptyMessage" style="display:none;">Рудников пока нет. Создайте первый!</p>
+        </div>
+    </div>
+</div>
 
 <script src="/shared/js/api.js"></script>
 <script>
     const API_URL = '/api/admin/mines';
+
+    // === Иконки (инлайн SVG, единая обводка 1.8) ===
+    const ICONS = {
+        edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+        lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+        unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-.7"/></svg>`
+    };
 
     async function loadMines() {
         const errorBox = document.getElementById('error');
@@ -74,21 +349,23 @@
         for (const m of mines) {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${m.mineId}</td>
-                <td>${escapeHtml(m.mineCode)}</td>
+                <td class="cell-id">${m.mineId}</td>
+                <td class="cell-code">${escapeHtml(m.mineCode)}</td>
                 <td>${escapeHtml(m.mineName)}</td>
                 <td>${escapeHtml(m.mineAddress || '')}</td>
                 <td>
-                    <span class="${m.mineEnabled ? 'status-active' : 'status-blocked'}">
+                    <span class="badge ${m.mineEnabled ? 'status-active' : 'status-blocked'}">
                         ${m.mineEnabled ? 'Активен' : 'Заблокирован'}
                     </span>
                 </td>
                 <td>
-                    <a class="btn btn-sm" href="/admin/mines/edit.html?id=${m.mineId}">✏️ Ред.</a>
-                    <button class="btn btn-sm ${m.mineEnabled ? 'btn-warning' : 'btn-success'}"
-                            data-id="${m.mineId}">
-                        ${m.mineEnabled ? '🔒 Блок.' : '🔓 Разблок.'}
-                    </button>
+                    <div class="actions">
+                        <a class="btn btn-sm btn-edit" href="/admin/mines/edit.html?id=${m.mineId}">${ICONS.edit} Ред.</a>
+                        <button class="btn btn-sm ${m.mineEnabled ? 'btn-warning' : 'btn-success'}"
+                                data-id="${m.mineId}">
+                            ${m.mineEnabled ? ICONS.lock + ' Блок.' : ICONS.unlock + ' Разблок.'}
+                        </button>
+                    </div>
                 </td>
             `;
             tr.querySelector('button').addEventListener('click', () => toggleStatus(m.mineId, m.mineEnabled));
@@ -109,7 +386,7 @@
     }
 
     function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({
+        return String(s ?? '').replace(/[&<>"']/g, c => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[c]));
     }
