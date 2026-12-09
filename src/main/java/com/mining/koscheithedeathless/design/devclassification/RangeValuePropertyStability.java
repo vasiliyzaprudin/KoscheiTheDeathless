@@ -16,16 +16,15 @@ import lombok.Setter;
                 )
         }
 )
-public class RangeValuePropertyStabilityName {
-    // Справочник значений свойств устойчивости горного массива
-    //(range_value_property_stability_name)
+public class RangeValuePropertyStability {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long valuePropertyStabilityId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "property_stability_id", nullable = false)
-    private PropertyStability propertyStability; // DS настаивает не писать в конце Id, т к это не число, а целый объект
+    private PropertyStability propertyStability;
 
     @Column(nullable = false)
     private String rangeValuePropertyStabilityName;

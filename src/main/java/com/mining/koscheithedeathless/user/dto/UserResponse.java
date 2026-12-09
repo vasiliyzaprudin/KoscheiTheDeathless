@@ -1,6 +1,7 @@
 package com.mining.koscheithedeathless.user.dto;
 
-import com.mining.koscheithedeathless.role.Role;
+import com.mining.koscheithedeathless.organization.model.Organization;
+import com.mining.koscheithedeathless.role.model.Role;
 import com.mining.koscheithedeathless.user.model.User;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,8 +15,8 @@ public class UserResponse {
     private final String surname;
     private final String patronymic;
     private final String userEmail;
-    private final String mineName;
-    private final Long mineId;
+    private final String organizationName;
+    private final Long organizationId;
     private final Long roleId;
     private final String roleName;
     private final boolean enabled;
@@ -28,15 +29,13 @@ public class UserResponse {
         this.patronymic = user.getPatronymic();
         this.userEmail = user.getUserEmail();
 
-        this.mineName = user.getMine() != null ? user.getMine().getMineName() : "Управляющая компания";
-        this.mineId = user.getMine() != null ? user.getMine().getMineId() : null;
+        Organization org = user.getOrganization();
+        this.organizationName = org != null ? org.getOrganizationName() : "Без организации";
+        this.organizationId = org != null ? org.getOrganizationId() : null;
 
-        // Основная роль (первая в наборе) — и для формы, и для таблицы
-        Role mainRole = user.getRoles().stream()
-                .findFirst()
-                .orElse(null);
-        this.roleId   = mainRole != null ? mainRole.getRoleId()   : null;
-        this.roleName = mainRole != null ? mainRole.getRoleName() : null;
+        Role role = user.getRole();
+        this.roleId = role != null ? role.getRoleId() : null;
+        this.roleName = role != null ? role.getRoleName() : null;
 
         this.enabled = user.isEnabled();
     }

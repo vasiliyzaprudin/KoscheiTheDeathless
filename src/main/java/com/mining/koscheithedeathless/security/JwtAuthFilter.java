@@ -38,21 +38,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String jwt = authHeader.substring(7);
         try {
             Claims claims = jwtService.extractAllClaims(jwt);
-            String username = claims.getSubject(); // <-- Тут теперь логин
+            String username = claims.getSubject();
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                User user = userRepository.findByUsername(username).orElse(null); // <-- Ищем по логину
+                User user = userRepository.findByUsername(username).orElse(null);
 
                 if (user != null && user.isEnabled()) {
-                    // Собираем роли из базы данных
-                    List<SimpleGrantedAuthority> authorities = user.getRoles().stream()
-                            .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getRoleCode()))
-                            .toList();
+                    List<SimpleGrantedAuthority> authorities = user.getRole() != null
+                            ? List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getRoleCode()))
+                            : List.of();
 
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             user,
                             null,
-                            authorities // <-- Передаем собранный список
+                            authorities
                     );
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }

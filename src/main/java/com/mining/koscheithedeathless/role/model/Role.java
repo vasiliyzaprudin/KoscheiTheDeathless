@@ -1,5 +1,6 @@
-package com.mining.koscheithedeathless.role;
+package com.mining.koscheithedeathless.role.model;
 
+import com.mining.koscheithedeathless.organizationtype.model.OrganizationType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,6 +13,10 @@ public class Role {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long roleId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organization_type_id", nullable = false)
+    private OrganizationType organizationType;
 
     @Column(nullable = false, unique = true, length = 50)
     private String roleCode;

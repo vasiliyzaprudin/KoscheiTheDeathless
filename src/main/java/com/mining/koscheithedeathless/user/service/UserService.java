@@ -1,24 +1,22 @@
 package com.mining.koscheithedeathless.user.service;
 
-import com.mining.koscheithedeathless.mine.model.Mine;
-import com.mining.koscheithedeathless.mine.repository.MineRepository;
-import com.mining.koscheithedeathless.role.Role;
-import com.mining.koscheithedeathless.role.RoleRepository;
-import com.mining.koscheithedeathless.user.repository.UserRepository;
+import com.mining.koscheithedeathless.organization.model.Organization;
+import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
+import com.mining.koscheithedeathless.role.model.Role;
+import com.mining.koscheithedeathless.role.repository.RoleRepository;
 import com.mining.koscheithedeathless.user.dto.CreateUserRequest;
 import com.mining.koscheithedeathless.user.dto.RegisterRequest;
 import com.mining.koscheithedeathless.user.dto.UpdateUserRequest;
 import com.mining.koscheithedeathless.user.dto.UserResponse;
 import com.mining.koscheithedeathless.user.model.User;
+import com.mining.koscheithedeathless.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,134 +24,118 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final MineRepository mineRepository;
+    private final OrganizationRepository organizationRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(UserResponse::new)
-                .collect(Collectors.toList());
+        return userRepository.findAll().stream().map(UserResponse::new).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден: " + userId));
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
         return new UserResponse(user);
     }
 
-    // researchdesignorg. Создание пользователя администратором (пользователь сразу активен)
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
-        // Валидация уникальности логина
         if (userRepository.existsByUsername(request.getUsername().trim())) {
             throw new IllegalArgumentException("Пользователь с таким логином уже существует");
         }
-
         User user = new User();
-        user.setUsername(request.getUsername().trim());
-        user.setSurname(request.getSurname().trim());
-        user.setName(request.getName().trim());
-        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
-        user.setUserEmail(request.getUserEmail().trim());
+        fillUserFields(user, request.getUsername(), request.getSurname(), request.getName(), request.getPatronymic(), request.getUserEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setEnabled(true);
-
-        // Установка роли и рудника
-        assignRoleAndMine(user, request.getRoleId(), request.getMineId());
-
+        assignRoleAndOrganization(user, request.getRoleId(), request.getOrganizationId());
         return new UserResponse(userRepository.save(user));
     }
 
-    // 2. Самостоятельная регистрация (требует модерации)
     @Transactional
     public void registerSelf(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername().trim())) {
             throw new IllegalArgumentException("Пользователь с таким логином уже существует");
         }
-
         User user = new User();
-        user.setUsername(request.getUsername().trim());
-        user.setSurname(request.getSurname().trim());
-        user.setName(request.getName().trim());
-        // Безопасная установка отчества
-        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
-        user.setUserEmail(request.getUserEmail().trim());
+        fillUserFields(user, request.getUsername(), request.getSurname(), request.getName(), request.getPatronymic(), request.getUserEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-
         user.setEnabled(false);
-
-        // Установка роли и рудника
-        assignRoleAndMine(user, request.getRoleId(), request.getMineId());
-
+        assignRoleAndOrganization(user, request.getRoleId(), request.getOrganizationId());
         userRepository.save(user);
     }
 
-    // 3. Утверждение пользователя администратором
     @Transactional
     public void approveUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
         user.setEnabled(true);
         userRepository.save(user);
     }
 
-    // 4. Обновление
     @Transactional
     public UserResponse updateUser(Long userId, UpdateUserRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
-
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
         String newUsername = request.getUsername().trim();
         if (!user.getUsername().equals(newUsername)) {
             if (userRepository.existsByUsername(newUsername)) {
-                throw new IllegalArgumentException("Этот логин уже занят другим пользователем");
+                throw new IllegalArgumentException("Этот логин уже занят");
             }
             user.setUsername(newUsername);
         }
-
-        user.setSurname(request.getSurname().trim());
-        user.setName(request.getName().trim());
-        user.setPatronymic(StringUtils.hasText(request.getPatronymic()) ? request.getPatronymic().trim() : null);
-        user.setUserEmail(request.getUserEmail().trim());
-
-        assignRoleAndMine(user, request.getRoleId(), request.getMineId());
-
+        fillUserFields(user, newUsername, request.getSurname(), request.getName(), request.getPatronymic(), request.getUserEmail());
+        assignRoleAndOrganization(user, request.getRoleId(), request.getOrganizationId());
         return new UserResponse(userRepository.save(user));
     }
 
-    // 5. Блокировка (Soft Delete)
     @Transactional
     public void deleteUser(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
         user.setEnabled(false);
         userRepository.save(user);
     }
 
+    private void fillUserFields(User user, String username, String surname, String name, String patronymic, String userEmail) {
+        user.setUsername(username.trim());
+        user.setSurname(surname.trim());
+        user.setName(name.trim());
+        user.setPatronymic(StringUtils.hasText(patronymic) ? patronymic.trim() : "");
+        user.setUserEmail(userEmail.trim());
+    }
 
-    /**
-     * Метод устанавливает роль и рудник пользователю с проверкой бизнес-логики.
-     */
-    private void assignRoleAndMine(User user, Long roleId, Long mineId) {
+    private void assignRoleAndOrganization(User user, Long roleId, Long organizationId) {
+        if (roleId == null) {
+            throw new IllegalArgumentException("Роль обязательна для выбора");
+        }
+
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Роль не найдена"));
+        user.setRole(role);
 
-        Set<Role> roles = new HashSet<>();
-        roles.add(role);
-        user.setRoles(roles);
+        // Проверяем тип организации у роли
+        // Если у роли нет типа организации или тип = 'NO_ORGANIZATION', значит организация не нужна
+        boolean requiresOrganization = role.getOrganizationType() != null
+                && !"NO_ORGANIZATION".equals(role.getOrganizationType().getOrganizationTypeCode());
 
-        if (mineId != null) {
-            Mine mine = mineRepository.findById(mineId)
-                    .orElseThrow(() -> new IllegalArgumentException("Рудник не найден"));
-            user.setMine(mine);
-        } else {
-            if (!role.isHoldingRole()) {
-                throw new IllegalArgumentException("Для должности '" + role.getRoleName() + "' необходимо выбрать рудник");
+        if (requiresOrganization) {
+            if (organizationId == null) {
+                throw new IllegalArgumentException("Для должности '" + role.getRoleName() + "' необходимо выбрать организацию");
             }
-            user.setMine(null);
+            Organization org = organizationRepository.findById(organizationId)
+                    .orElseThrow(() -> new IllegalArgumentException("Организация не найдена"));
+
+            // Дополнительная проверка: совпадает ли тип выбранной организации с типом роли
+            if (!org.getOrganizationType().getOrganizationTypeId()
+                    .equals(role.getOrganizationType().getOrganizationTypeId())) {
+                throw new IllegalArgumentException("Выбранная организация не соответствует типу должности");
+            }
+
+            user.setOrganization(org);
+        } else {
+            // Роль не требует организации (Админ, Наблюдатель)
+            if (organizationId != null) {
+                throw new IllegalArgumentException("Для должности '" + role.getRoleName() + "' организация не предусмотрена");
+            }
+            user.setOrganization(null);
         }
     }
 }

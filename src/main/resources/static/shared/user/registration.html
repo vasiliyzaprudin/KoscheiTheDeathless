@@ -2,131 +2,452 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Регистрация</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 10px 20px; background: #2a7ae2; color: #fff; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px;}
-        .login-link { text-align: center; margin-top: 15px; font-size: 14px; }
-        .login-link a { color: #2a7ae2; text-decoration: none; }
-        .msg { padding: 10px; border-radius: 4px; margin-bottom: 15px; display: none; }
-        .msg.success { background: #d4edda; color: #155724; }
-        .msg.error { background: #f8d7da; color: #721c24; }
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-soft: #fffbeb;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background:
+                    radial-gradient(1200px 600px at 10% -10%, #e0ecff 0%, transparent 60%),
+                    radial-gradient(900px 500px at 100% 0%, #e6fff6 0%, transparent 55%),
+                    var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* === Карточка формы === */
+        .panel-form {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #374151; }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        select:disabled {
+            background: #f9fafb;
+            color: var(--muted);
+            cursor: not-allowed;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* === Кнопки === */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled {
+            background: #9db8d8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-block { width: 100%; margin-top: 22px; }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+        }
+        .btn-ghost:hover { background: #f9fafb; }
+
+        /* === Сообщения === */
+        .msg-box {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .msg-success {
+            background: var(--success-soft);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .msg-error {
+            background: var(--danger-soft);
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        /* === Ссылка на вход === */
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover { text-decoration: underline; }
+
+        /* Разделитель */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--line);
+            margin: 24px 0;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 20px 14px 48px; }
+            .panel-form { padding: 20px; }
+        }
     </style>
 </head>
 <body>
-<h1>Регистрация</h1>
-<div id="msgBox" class="msg"></div>
+<div class="page">
+    <div class="page-header">
+        <h1>Регистрация</h1>
+        <p class="subtitle">Создание учётной записи в системе</p>
+    </div>
 
-<form id="registerForm" novalidate>
-    <div class="form-group">
-        <label for="username">Логин:</label>
-        <input type="text" id="username" name="username" required/>
-    </div>
-    <div class="form-group">
-        <label for="surname">Фамилия:</label>
-        <input type="text" id="surname" name="surname" required/>
-    </div>
-    <div class="form-group">
-        <label for="name">Имя:</label>
-        <input type="text" id="name" name="name" required/>
-    </div>
-    <div class="form-group">
-        <label for="patronymic">Отчество:</label>
-        <input type="text" id="patronymic" name="patronymic"/>
-    </div>
-    <div class="form-group">
-        <label for="userEmail">Email:</label>
-        <input type="email" id="userEmail" name="userEmail" required/>
-    </div>
-    <div class="form-group">
-        <label for="password">Пароль:</label>
-        <input type="password" id="password" name="password" required/>
-    </div>
-    <div class="form-group">
-        <label for="roleId">Должность:</label>
-        <select id="roleId" name="roleId" required>
-            <option value="">— Выберите роль —</option>
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="mineId">Организация (Рудник):</label>
-        <select id="mineId" name="mineId">
-            <option value="">Управляющая компания</option>
-        </select>
-    </div>
-    <button type="submit">Зарегистрироваться</button>
-</form>
+    <div class="panel-form">
+        <div id="msgBox" class="msg-box"></div>
 
-<div class="login-link">
-    <a href="/shared/user/login.html">Уже есть аккаунт? Войти</a>
+        <form id="registerForm" novalidate>
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text" id="username" name="username" required placeholder="Введите логин"/>
+            </div>
+            <div class="form-group">
+                <label for="surname">Фамилия</label>
+                <input type="text" id="surname" name="surname" required placeholder="Введите фамилию"/>
+            </div>
+            <div class="form-group">
+                <label for="name">Имя</label>
+                <input type="text" id="name" name="name" required placeholder="Введите имя"/>
+            </div>
+            <div class="form-group">
+                <label for="patronymic">Отчество</label>
+                <input type="text" id="patronymic" name="patronymic" placeholder="Введите отчество"/>
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email</label>
+                <input type="email" id="userEmail" name="userEmail" required placeholder="name@example.com"/>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" required placeholder="Введите пароль"/>
+            </div>
+
+            <hr class="divider">
+            <p style="font-size: 12px; color: var(--muted); margin: 0 0 16px 0;">Выберите тип организации, чтобы отфильтровать доступные организации и роли.</p>
+
+            <!-- 1. Тип организации -->
+            <div class="form-group">
+                <label for="organizationTypeId">Тип организации</label>
+                <select id="organizationTypeId" name="organizationTypeId" required>
+                    <option value="">— Выберите тип —</option>
+                </select>
+            </div>
+
+            <!-- 2. Организация -->
+            <div class="form-group">
+                <label for="organizationId">Организация</label>
+                <select id="organizationId" name="organizationId" required disabled>
+                    <option value="">— Сначала выберите тип —</option>
+                </select>
+                <div id="orgHint" class="hint"></div>
+            </div>
+
+            <!-- 3. Роль -->
+            <div class="form-group">
+                <label for="roleId">Должность (роль)</label>
+                <select id="roleId" name="roleId" required disabled>
+                    <option value="">— Сначала выберите тип —</option>
+                </select>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-block">Зарегистрироваться</button>
+        </form>
+
+        <div class="login-link">
+            Уже есть аккаунт? <a href="/shared/user/login.html">Войти</a>
+        </div>
+    </div>
 </div>
 
 <script src="/shared/js/api.js"></script>
 <script>
+    // Кэш справочников
+    let allOrganizationTypes = [];
+    let allOrganizations = [];
+    let allRoles = [];
+
+    const orgTypeSelect = document.getElementById('organizationTypeId');
+    const orgSelect     = document.getElementById('organizationId');
+    const roleSelect    = document.getElementById('roleId');
+    const orgHint       = document.getElementById('orgHint');
+
+    // ============================================================
     // Загрузка справочников
+    // ============================================================
     async function loadDictionaries() {
         try {
-            const roles = await API.get('/api/v1/roles');
-            const roleSelect = document.getElementById('roleId');
-            roles.forEach(r => {
-                const opt = document.createElement('option');
-                opt.value = r.roleId;          // было r.id
-                opt.textContent = r.roleName;  // было r.title
-                roleSelect.appendChild(opt);
-            });
+            const [types, organizations, roles] = await Promise.all([
+                API.get('/api/v1/organization-types'),
+                API.get('/api/v1/organizations'),
+                API.get('/api/v1/roles')
+            ]);
 
-            const mines = await API.get('/api/admin/mines');
-            const mineSelect = document.getElementById('mineId');
-            mines.forEach(m => {
+            allOrganizationTypes = types;
+            allOrganizations     = organizations;
+            allRoles             = roles;
+
+            types.forEach(t => {
                 const opt = document.createElement('option');
-                opt.value = m.mineId;          // было m.mine_id
-                opt.textContent = m.mineName;  // было m.mine_name
-                mineSelect.appendChild(opt);
+                opt.value = t.organizationTypeId;
+                opt.textContent = t.organizationTypeName;
+                opt.dataset.code = t.organizationTypeCode;
+                orgTypeSelect.appendChild(opt);
             });
-        } catch (e) { console.error("Ошибка загрузки справочников", e); }
+        } catch (e) {
+            console.error("Ошибка загрузки справочников", e);
+            showError("Не удалось загрузить справочники. Обновите страницу.");
+        }
     }
 
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const msgBox = document.getElementById('msgBox');
-        msgBox.style.display = 'none';
+    // ============================================================
+    // При выборе типа организации — фильтруем организации и роли
+    // ============================================================
+    orgTypeSelect.addEventListener('change', () => {
+        const typeId = Number(orgTypeSelect.value);
 
-        const roleIdRaw = document.getElementById('roleId').value;
-        if (!roleIdRaw) {
-            msgBox.className = 'msg error';
-            msgBox.textContent = 'Выберите должность';
-            msgBox.style.display = 'block';
+        orgSelect.innerHTML = '';
+        roleSelect.innerHTML = '';
+
+        if (!typeId) {
+            resetOrgSelect();
+            resetRoleSelect();
             return;
         }
 
-        const mineIdRaw = document.getElementById('mineId').value;
+        // --- 1. Организации этого типа ---
+        const filteredOrgs = allOrganizations.filter(o =>
+            o.organizationTypeId === typeId
+        );
+
+        if (filteredOrgs.length === 0) {
+            orgSelect.disabled = true;
+            orgSelect.innerHTML = '<option value="">— Организация не требуется —</option>';
+            orgHint.textContent = 'Для выбранного типа организации выбор организации не требуется.';
+        } else {
+            orgSelect.disabled = false;
+            orgSelect.innerHTML = '<option value="">— Выберите организацию —</option>';
+            filteredOrgs.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o.organizationId;
+                opt.textContent = o.organizationName;
+                orgSelect.appendChild(opt);
+            });
+            orgHint.textContent = '';
+        }
+
+        // --- 2. Роли этого типа ---
+        const filteredRoles = allRoles.filter(r =>
+            r.organizationTypeId === typeId
+        );
+
+        if (filteredRoles.length === 0) {
+            roleSelect.disabled = true;
+            roleSelect.innerHTML = '<option value="">— Нет доступных ролей —</option>';
+        } else {
+            roleSelect.disabled = false;
+            roleSelect.innerHTML = '<option value="">— Выберите роль —</option>';
+            filteredRoles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.roleId;
+                opt.textContent = r.roleName;
+                roleSelect.appendChild(opt);
+            });
+        }
+    });
+
+    function resetOrgSelect() {
+        orgSelect.disabled = true;
+        orgSelect.innerHTML = '<option value="">— Сначала выберите тип —</option>';
+        orgHint.textContent = '';
+    }
+
+    function resetRoleSelect() {
+        roleSelect.disabled = true;
+        roleSelect.innerHTML = '<option value="">— Сначала выберите тип —</option>';
+    }
+
+    // ============================================================
+    // Отправка формы
+    // ============================================================
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideMsg();
+
+        const roleIdRaw = roleSelect.value;
+        if (!roleIdRaw) {
+            showError('Выберите должность (роль)');
+            return;
+        }
+
+        const organizationTypeIdRaw = orgTypeSelect.value;
+        if (!organizationTypeIdRaw) {
+            showError('Выберите тип организации');
+            return;
+        }
+
+        const organizationIdRaw = orgSelect.value;
+        const orgRequired = !orgSelect.disabled;
+
+        if (orgRequired && !organizationIdRaw) {
+            showError('Выберите организацию');
+            return;
+        }
 
         const payload = {
-            username: document.getElementById('username').value.trim(),
-            surname: document.getElementById('surname').value.trim(),
-            name: document.getElementById('name').value.trim(),
-            patronymic: document.getElementById('patronymic').value.trim(),
-            userEmail: document.getElementById('userEmail').value.trim(),
-            password: document.getElementById('password').value,
-            roleId: Number(roleIdRaw),
-            mineId: mineIdRaw ? Number(mineIdRaw) : null
+            username:        document.getElementById('username').value.trim(),
+            surname:         document.getElementById('surname').value.trim(),
+            name:            document.getElementById('name').value.trim(),
+            patronymic:      document.getElementById('patronymic').value.trim(),
+            userEmail:       document.getElementById('userEmail').value.trim(),
+            password:        document.getElementById('password').value,
+            roleId:          Number(roleIdRaw),
+            organizationId:  organizationIdRaw ? Number(organizationIdRaw) : null
         };
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
 
         try {
             const res = await API.post('/api/auth/register', payload);
-            msgBox.className = 'msg success';
-            msgBox.textContent = res.message;
-            msgBox.style.display = 'block';
+            showSuccess(res.message || 'Регистрация успешна. Ожидайте подтверждения администратора.');
             document.getElementById('registerForm').reset();
+            resetOrgSelect();
+            resetRoleSelect();
         } catch (e) {
-            msgBox.className = 'msg error';
-            msgBox.textContent = e.data?.message || 'Ошибка регистрации';
-            msgBox.style.display = 'block';
+            showError(e.data?.message || 'Ошибка регистрации');
+        } finally {
+            submitBtn.disabled = false;
         }
     });
+
+    // ============================================================
+    // Утилиты для сообщений
+    // ============================================================
+    function showSuccess(text) {
+        const box = document.getElementById('msgBox');
+        box.className = 'msg-box msg-success';
+        box.textContent = text;
+        box.style.display = 'block';
+    }
+    function showError(text) {
+        const box = document.getElementById('msgBox');
+        box.className = 'msg-box msg-error';
+        box.textContent = text;
+        box.style.display = 'block';
+    }
+    function hideMsg() {
+        const box = document.getElementById('msgBox');
+        box.style.display = 'none';
+    }
 
     loadDictionaries();
 </script>

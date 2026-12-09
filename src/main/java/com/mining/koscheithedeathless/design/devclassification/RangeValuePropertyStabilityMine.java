@@ -7,8 +7,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "range_value_property_stability_name_mines")
-public class RangeValuePropertyStabilityNameMine {
+@Table(name = "range_value_property_stability_mines")
+public class RangeValuePropertyStabilityMine {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long valuePropertyStabilityMineId;
@@ -26,5 +26,5 @@ public class RangeValuePropertyStabilityNameMine {
     // ID выбранного диапазона значений из глобального справочника (FK)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "value_property_stability_id")
-    private RangeValuePropertyStabilityName valuePropertyStability;
+    private RangeValuePropertyStability valuePropertyStability;
 }

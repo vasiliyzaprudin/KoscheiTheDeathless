@@ -23,8 +23,8 @@ public class ProjectDesignerController {
     public List<MineDto> getMines() {
         return designerService.getAllMines().stream().map(m -> {
             MineDto dto = new MineDto();
-            dto.setMineId(m.getMineId());
-            dto.setMineName(m.getMineName());
+            dto.setMineId(m.getOrganizationId());
+            dto.setMineName(m.getOrganizationName());
             return dto;
         }).toList();
     }
@@ -49,8 +49,8 @@ public class ProjectDesignerController {
             dto.setGeologicalStabilityClassMineCode(cm.getGeologicalStabilityClassMineCode());
             dto.setGlobalClassId(cm.getGeologicalStabilityClass().getGeologicalStabilityClassId());
             dto.setGlobalClassCode(cm.getGeologicalStabilityClass().getGeologicalStabilityClassCode());
-            dto.setMineId(cm.getMine().getMineId());
-            dto.setMineName(cm.getMine().getMineName());
+            dto.setMineId(cm.getOrganization().getOrganizationId());
+            dto.setMineName(cm.getOrganization().getOrganizationName());
             return dto;
         }).toList();
     }
@@ -84,7 +84,7 @@ public class ProjectDesignerController {
                 .map(ClassPropertyStability::getPropertyStability)
                 .toList();
 
-        List<RangeValuePropertyStabilityNameMine> saved = designerService.getSavedValuesForClassMine(classMineId);
+        List<RangeValuePropertyStabilityMine> saved = designerService.getSavedValuesForClassMine(classMineId);
 
         // Доступные значения
         Map<Long, List<RangeValueDto>> availableValues = properties.stream()
@@ -103,7 +103,7 @@ public class ProjectDesignerController {
         response.setGeologicalStabilityClassMineId(classMine.getGeologicalStabilityClassMineId());
         response.setGeologicalStabilityClassMineCode(classMine.getGeologicalStabilityClassMineCode());
         response.setGlobalClassCode(classMine.getGeologicalStabilityClass().getGeologicalStabilityClassCode());
-        response.setMineId(classMine.getMine().getMineId());
+        response.setMineId(classMine.getOrganization().getOrganizationId());
 
         // Собираем PropertyDto с isRequired из связи
         response.setProperties(links.stream().map(link -> {

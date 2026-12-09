@@ -1,7 +1,7 @@
 package com.mining.koscheithedeathless.config;
 
-import com.mining.koscheithedeathless.role.Role;
-import com.mining.koscheithedeathless.role.RoleRepository;
+import com.mining.koscheithedeathless.role.model.Role;
+import com.mining.koscheithedeathless.role.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;

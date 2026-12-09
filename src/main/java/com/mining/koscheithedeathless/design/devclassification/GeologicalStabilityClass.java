@@ -9,8 +9,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "geological_stability_classes")
 public class GeologicalStabilityClass {
-    // Справочник геологических классов устойчивости горного массива
-    //(geological_stability_class)
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long geologicalStabilityClassId;

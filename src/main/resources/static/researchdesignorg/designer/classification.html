@@ -8,9 +8,9 @@
         .layout { display: flex; min-height: 100vh; }
         .sidebar { width: 280px; background: #fff; border-right: 1px solid #e2e8f0; padding: 20px; overflow-y: auto; }
         .sidebar h2 { font-size: 16px; margin-bottom: 15px; color: #2a7ae2; }
-        .mine-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; transition: background 0.15s; }
-        .mine-item:hover { background: #eef4fc; }
-        .mine-item.active { background: #2a7ae2; color: #fff; }
+        .organization-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; transition: background 0.15s; }
+        .organization-item:hover { background: #eef4fc; }
+        .organization-item.active { background: #2a7ae2; color: #fff; }
         .content { flex: 1; padding: 30px; overflow-y: auto; }
         .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 24px; margin-bottom: 20px; }
         h1 { font-size: 22px; margin-bottom: 20px; }
@@ -207,7 +207,7 @@
             list.innerHTML = '';
             mines.forEach(m => {
                 const div = document.createElement('div');
-                div.className = 'mine-item';
+                div.className = 'organization-item';
                 div.textContent = m.mineName;
                 div.dataset.id = m.mineId;
                 div.onclick = () => selectMine(m.mineId, m.mineName, div);
@@ -262,7 +262,7 @@
     }
 
     function selectMine(mineId, mineName, el) {
-        document.querySelectorAll('.mine-item').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.organization-item').forEach(x => x.classList.remove('active'));
         el.classList.add('active');
         currentMineId = mineId;
         document.getElementById('currentMineName').textContent = mineName;
