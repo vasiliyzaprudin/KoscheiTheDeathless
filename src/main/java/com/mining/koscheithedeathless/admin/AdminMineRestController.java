@@ -1,9 +1,9 @@
 package com.mining.koscheithedeathless.admin;
 
-import com.mining.koscheithedeathless.mine.model.Mine;
-import com.mining.koscheithedeathless.mine.service.MineService;
-import com.mining.koscheithedeathless.mine.dto.MineRequest;
-import com.mining.koscheithedeathless.mine.dto.MineResponse;
+import com.mining.koscheithedeathless.organization.model.Organization;
+import com.mining.koscheithedeathless.organization.service.OrganizationService;
+import com.mining.koscheithedeathless.organization.dto.OrganizationRequest;
+import com.mining.koscheithedeathless.organization.dto.OrganizationResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,20 +20,20 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminMineRestController {
 
-    private final MineService mineService;
+    private final OrganizationService organizationService;
 
     @GetMapping
-    public List<MineResponse> listMines() {
-        return mineService.getAllMines().stream()
-                .map(MineResponse::from)
+    public List<OrganizationResponse> listMines() {
+        return organizationService.getAllOrganizations().stream()
+                .map(OrganizationResponse::from)
                 .toList();
     }
 
-    @GetMapping("/{mineId}")
-    public ResponseEntity<?> getMine(@PathVariable Long mineId) {
+    @GetMapping("/{organizationId}")
+    public ResponseEntity<?> getMine(@PathVariable Long organizationId) {
         try {
-            Mine mine = mineService.getMineById(mineId);
-            return ResponseEntity.ok(MineResponse.from(mine));
+            Organization organization = organizationService.getOrganizationById(organizationId);
+            return ResponseEntity.ok(OrganizationResponse.from(organization));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", e.getMessage()));
@@ -41,37 +41,37 @@ public class AdminMineRestController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createMine(@Valid @RequestBody MineRequest request,
+    public ResponseEntity<?> createMine(@Valid @RequestBody OrganizationRequest request,
                                         BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return validationError(bindingResult);
         }
-        Mine created = mineService.createMine(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(MineResponse.from(created));
+        Organization created = organizationService.createOrganization(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(OrganizationResponse.from(created));
     }
 
-    @PutMapping("/{mine_id}")
-    public ResponseEntity<?> updateMine(@PathVariable("mine_id") Long mineId,
-                                        @Valid @RequestBody MineRequest request,
+    @PutMapping("/{organization_id}")
+    public ResponseEntity<?> updateMine(@PathVariable("organization_id") Long organizationId,
+                                        @Valid @RequestBody OrganizationRequest request,
                                         BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return validationError(bindingResult);
         }
         try {
-            Mine updated = mineService.updateMine(mineId, request);
-            return ResponseEntity.ok(MineResponse.from(updated));
+            Organization updated = organizationService.updateOrganization(organizationId, request);
+            return ResponseEntity.ok(OrganizationResponse.from(updated));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", e.getMessage()));
         }
     }
 
-    @PostMapping("/{mine_id}/toggle")
-    public ResponseEntity<?> toggleStatus(@PathVariable("mine_id") Long mineId) {
+    @PostMapping("/{organization_id}/toggle")
+    public ResponseEntity<?> toggleStatus(@PathVariable("organization_id") Long organizationId) {
         try {
-            mineService.toggleMineStatus(mineId);
-            Mine mine = mineService.getMineById(mineId);
-            return ResponseEntity.ok(MineResponse.from(mine));
+            organizationService.toggleOrganizationStatus(organizationId);
+            Organization organization = organizationService.getOrganizationById(organizationId);
+            return ResponseEntity.ok(OrganizationResponse.from(organization));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", e.getMessage()));

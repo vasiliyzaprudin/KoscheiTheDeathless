@@ -1,5 +1,6 @@
 package com.mining.koscheithedeathless.security;
 
+import com.mining.koscheithedeathless.user.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -15,18 +16,16 @@ public class JwtService {
     @Value("${jwt.secret:defaultSecretKeyForDevelopmentOnlyMustBeLongEnough!}")
     private String secret;
 
-    @Value("${jwt.expiration:86400000}") // 24 часа
+    @Value("${jwt.expiration:86400000}")
     private long expirationMs;
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    public String generateToken(String email, String role, Long mineId) {
+    public String generateToken(User user) {
         return Jwts.builder()
-                .subject(email)
-                .claim("role", role)
-                .claim("mineId", mineId) // Кладем ID рудника в токен
+                .subject(user.getUsername())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getSigningKey())

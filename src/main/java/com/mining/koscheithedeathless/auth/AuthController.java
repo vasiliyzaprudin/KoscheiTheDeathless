@@ -39,20 +39,27 @@ public class AuthController {
             );
 
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            String role = userDetails.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
 
-            User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
-            Long mineId = user.getMine() != null ? user.getMine().getMineId() : null;
+            String role = userDetails.getAuthorities().isEmpty()
+                    ? "NO_ROLE"
+                    : userDetails.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
 
-            String token = jwtService.generateToken(userDetails.getUsername(), role, mineId);
+            User user = userRepository.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new RuntimeException("Пользователь не найден в БД после логина"));
+
+            String token = jwtService.generateToken(user);
             return ResponseEntity.ok(new AuthResponse(token, role));
 
         } catch (DisabledException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("message", "Аккаунт ожидает подтверждения администратора."));
         } catch (Exception e) {
+           
+            System.err.println("ОШИБКА ВХОДА: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+            e.printStackTrace();
+
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Неверный логин или пароль."));
+                    .body(Map.of("message", "Ошибка: " + e.getMessage()));
         }
     }
 

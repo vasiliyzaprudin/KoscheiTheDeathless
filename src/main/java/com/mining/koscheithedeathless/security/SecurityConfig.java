@@ -17,14 +17,13 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import java.util.stream.Collectors;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -40,49 +39,40 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // researchdesignorg. Логин и регистрация — открыты всем
+                        // 1. Аутентификация (логин, регистрация) — открыто
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // 2. Статика (стили, скрипты, страницы входа/регистрации)
-                        .requestMatchers("/shared/**", "/css/**", "/js/**").permitAll()
-
-                        // 3. HTML-страницы админки и пользователя открыты,
-                        //    данные защищены на уровне API ниже.
+                        // 2. Статика (HTML, JS, CSS) — открыто
+                        .requestMatchers("/shared/**", "/css/**", "/js/**", "/*.html").permitAll()
                         .requestMatchers("/admin/**", "/user/**").permitAll()
 
-                        // 4. Справочники: GET доступен всем (нужно для регистрации),
-                        //    остальные методы (POST/PUT/DELETE) — только ADMIN.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/roles").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/admin/mines/**").permitAll()
+                        // 3. Справочники для формы регистрации — GET открыт всем
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/organization-types/**",
+                                "/api/v1/organizations/**",
+                                "/api/v1/roles/**"
+                        ).permitAll()
 
-                        // 5. Управление — только ADMIN
-                        .requestMatchers("/api/admin/mines/**").hasRole("ADMIN")
+                        // 4. Админские эндпоинты
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/roles").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/organizations/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/roles/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/organization-types/**").hasRole("ADMIN")
 
-                        .requestMatchers("/researchdesignorg/**").permitAll()
-
-                        .requestMatchers(HttpMethod.GET, "/api/designer/**").permitAll()
-
-                        // 6. Любой другой API — только для аутентифицированных
+                        // 5. Любой другой API — только для аутентифицированных
                         .requestMatchers("/api/**").authenticated()
 
-                        // 7. Всё остальное (корень "/", error) — открыто
+                        // 6. Всё остальное (корень, error) — открыто
                         .anyRequest().permitAll()
                 )
-                // Сессии не создаём — используем JWT
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-                // При отсутствии/невалидности токена возвращаем 401 (не редирект)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 )
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
-        // formLogin и logout не нужны: вход через /api/auth/login,
-        // выход — удаление токена на клиенте.
 
         return http.build();
     }
@@ -93,9 +83,10 @@ public class SecurityConfig {
                 .map(user -> org.springframework.security.core.userdetails.User.builder()
                         .username(user.getUsername())
                         .password(user.getPassword())
-                        .authorities(user.getRoles().stream()
-                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleCode()))
-                                .collect(Collectors.<GrantedAuthority>toList()))
+                        // Теперь role — это одно поле, а не Set
+                        .authorities(user.getRole() != null
+                                ? List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getRoleCode()))
+                                : List.of())
                         .disabled(!user.isEnabled())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));

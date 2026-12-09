@@ -1,5 +1,6 @@
-package com.mining.koscheithedeathless.role;
+package com.mining.koscheithedeathless.role.repository;
 
+import com.mining.koscheithedeathless.role.model.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

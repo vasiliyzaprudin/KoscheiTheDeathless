@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface GeologicalStabilityClassMineRepository extends JpaRepository<GeologicalStabilityClassMine, Long> {
-    List<GeologicalStabilityClassMine> findByMine_MineId(Long mineId);
+public interface GeologicalStabilityClassMineRepository
+        extends JpaRepository<GeologicalStabilityClassMine, Long> {
+
+    List<GeologicalStabilityClassMine> findByOrganization_OrganizationId(Long organizationId);
 }

@@ -61,11 +61,11 @@
 
     async function loadMine(id) {
         try {
-            const mine = await API.get(`${API_URL}/${mineId}`);
-            document.getElementById('mineCode').value = mine.mineCode;
-            document.getElementById('mineName').value = mine.mineName;
-            document.getElementById('mineAddress').value = mine.mineAddress || '';
-            document.getElementById('mineDescription').value = mine.mineDescription || '';
+            const organization = await API.get(`${API_URL}/${mineId}`);
+            document.getElementById('mineCode').value = organization.mineCode;
+            document.getElementById('mineName').value = organization.mineName;
+            document.getElementById('mineAddress').value = organization.mineAddress || '';
+            document.getElementById('mineDescription').value = organization.mineDescription || '';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('mineForm').style.display = 'block';
         } catch (e) {

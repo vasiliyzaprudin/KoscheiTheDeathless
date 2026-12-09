@@ -17,17 +17,14 @@ public class ClassPropertyStability {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long classPropertyStabilityId;
 
-    // Ссылка на класс устойчивости
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "geological_stability_class_id", nullable = false)
     private GeologicalStabilityClass geologicalStabilityClass;
 
-    // Ссылка на свойство
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "property_stability_id", nullable = false)
     private PropertyStability propertyStability;
 
-    // Обязательно ли это свойство для данного класса
     @Column(nullable = false)
     private boolean isRequired;
 }

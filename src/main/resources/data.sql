@@ -1,110 +1,83 @@
 -- ==========================================
--- researchdesignorg. РОЛИ
+-- ТИПЫ ОРГАНИЗАЦИЙ
 -- ==========================================
-INSERT INTO roles (role_code, role_name) VALUES
-                                             ('ADMIN', 'Администратор'),
-                                             ('TUNNELER', 'Проходчик'),
-                                             ('SURVEYOR', 'Маркшейдер'),
-                                             ('GEOLOGIST', 'Геолог'),
-                                             ('MINE_MANAGER', 'Главный инженер'),
-                                             ('ENGINEER', 'Пневмостулонадуватель'),
-                                             ('VIEWER', 'Наблюдатель'),
-                                             ('DESIGNER', 'Проектировщик'),
-                                             ('HOLDING_ANALYST', 'Главный геомеханик компании')
-    ON CONFLICT (role_code) DO NOTHING;
+INSERT INTO organization_types (organization_type_code, organization_type_name) VALUES
+                                                                ('NO_ORGANIZATION', 'Без организации'),
+                                                                ('MANAGEMENT_COMPANY', 'Управляющая компания'),
+                                                                ('UNDERGROUND_MINE', 'Подземный рудник'),
+                                                                ('RESEARCH_AND_DESIGN_ORGANIZATION', 'Научно-исследовательская или проектная организация')
+ON CONFLICT (organization_type_code) DO NOTHING;
 
 -- ==========================================
--- 2. РУДНИКИ
+-- ОРГАНИЗАЦИИ
 -- ==========================================
-INSERT INTO mines (mine_code, mine_name, mine_address, mine_description, mine_enabled) VALUES
-                                                                                           ('eKtsE2ABLpY1', 'АО «Урупский ГОК»', 'Карачаево-Черкесская Республика', 'Урупский ГОК — горно-обогатительный комбинат в Урупском районе Карачаево-Черкесии...', true),
-                                                                                           ('MINE-01', 'Гайский ГОК', 'Оренбургская область', 'Гайский ГОК — горно-обогатительный комбинат в городе Гай...', true),
-                                                                                           ('MINE-02', 'Учалинский ГОК ', 'Республика Башкортостан', 'Учалинский ГОК — горно-обогатительный комбинат в городе Учалы...', true),
-                                                                                           ('MINE-03', 'ООО «Башкирская медь»', 'Республика Башкортостан', 'ООО «Башкирская медь» — горнодобывающее предприятие в Хайбуллинском районе...', true),
-                                                                                           ('MINE-04', 'Бурибаевский ГОК', 'Республика Башкортостан', 'Бурибаевский ГОК — небольшой горно-обогатительный комбинат в селе Бурибай...', true),
-                                                                                           ('MINE-05', 'АО «Сибирь-полиметаллы»', 'Алтайский край, г. Змеиногорск', 'АО «Сибирь-полиметаллы» — горнодобывающее предприятие в Алтайском крае...', true),
-                                                                                           ('MINE-06', 'АО «Сафьяновская медь»', 'Свердловская область, г. Реж.', 'Медно-цинковый горно-обогатительный комбинат.', true)
-    ON CONFLICT (mine_code) DO NOTHING;
-
--- ==========================================
--- 3. ПОЛЬЗОВАТЕЛИ
--- ==========================================
-INSERT INTO users (surname, name, patronymic, username, user_email, password, enabled, mine_id) VALUES
-                                                                                                    ('Игроманов', 'Игроман', 'Игроманович', 'player', 'Igromanovich@mail.ru', '$2a$10$aI52maVnskBMKdHqomzATey/UR//17.ySI4vWE4FF5T1vbodowHMC', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Кузьмичев', 'Кузьмич', 'Кузьмичевич', 'Kuzmichev', 'Kuzmichev@mail.ru', '$2a$10$iw2qnLmWFvEH/VdLT067iu6g6YKGAltoCGroG4w8pvxAQZW26wE5O', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Пуджов', 'Пудж', 'Пуджович', 'Pudge', 'Pudg@mail.ua', '$2a$10$dphzWJcfhPDwxb5tR03UdOFZ6kSLKcW71RXGkHj3rbBtrIIt5NIJu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Борисов', 'Борис', 'Борисович', 'user', 'andru@gmail.com', '$2a$10$TltmbSmbY0eqAkR9rwonZeiJMt69zzUSWvdDJdxayBb80qDZTYEwG', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Петров', 'kl', 'Петрович', 'scam', 'scam1@gmail.com', '$2a$10$Iv1MbrAWs01iuhEBlRfjpOXa51pwIULhr6JQWAv6L0OfwK7OzuVXa', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Борисов', 'cumshot', 'Борисович', 'user1', 'Borov12@gmail.com', '$2a$10$lCI7SjADG4PpfhFg0LXAr.M5xV48EoW1aufwfDf4xjSVRb.orfGQ.', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Тарасов', 'Тарас', 'Тарасович', 'taras', 'taras09@mail.cum', '$2a$10$2RVicKY7rTSOQN/VEXQgueIRmIh2VBVFjjIKrlmVG1B7URNmsDXy2', true, NULL),
-                                                                                                    ('Пупкин', 'Пупик', 'Пупикович', 'pupkin', 'pupkin@mail.ru', '$2a$10$iYMIlTF52gdxCrHSGuvrh.uxmtseT/nmk7gDuJek7bSrPlSrIupEO', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-01')),
-                                                                                                    ('Калачев', 'Калач', 'Калачевич', 'Kalachov', 'Kalachov@mail.ua', '$2a$10$n6M/XAytYUB7Pw9L8wqsQuHYtHD8/1ahn11380WTwKUUCexcVaHLu', true, (SELECT mine_id FROM mines WHERE mine_code = 'MINE-06'))
-    ON CONFLICT (username) DO NOTHING;
+INSERT INTO organizations (organization_type_id, organization_code, organization_name, organization_enabled, organization_address, organization_description)
+SELECT ot.organization_type_id, v.code, v.name, v.enabled, v.address, v.description
+FROM (VALUES
+                                                                ('MANAGEMENT_COMPANY', 'UMMC', 'УГМК', true, 'г. Верхняя Пышма', 'Управляющая компания'),
+                                                                ('UNDERGROUND_MINE', 'UB', 'Юбилейный подземный рудник', false, 'Хайбуллинский район Республика Башкортостан', 'Медно-колчеданное месторождение'),
+                                                                ('UNDERGROUND_MINE', 'N_U', 'Ново-Учалинский подземный рудник', true, 'г. Учалы', 'Медно-колчеданное месторождение'),
+                                                                ('RESEARCH_AND_DESIGN_ORGANIZATION', 'UMBR', 'Уралмеханобр', true, 'г. Екатеринбург', 'Научно-исследовательский институт')
+     ) AS v(type_code, code, name, enabled, address, description)
+         JOIN organization_types ot ON ot.organization_type_code = v.type_code
+ON CONFLICT (organization_code) DO NOTHING;
 
 -- ==========================================
--- 4. ВЫДАЧА РОЛЕЙ
+-- РОЛИ
 -- ==========================================
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'admin' AND r.role_code = 'ADMIN'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'player' AND r.role_code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'Kuzmichev' AND r.role_code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'Pudge' AND r.role_code = 'MINE_MANAGER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'user' AND r.role_code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'scam' AND r.role_code = 'ENGINEER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'user1' AND r.role_code = 'GEOLOGIST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'taras' AND r.role_code = 'HOLDING_ANALYST'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'pupkin' AND r.role_code = 'TUNNELER'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
-
-INSERT INTO user_roles (user_id, role_id)
-SELECT u.user_id, r.role_id FROM users u, roles r
-WHERE u.username = 'Kalachov' AND r.role_code = 'SURVEYOR'
-  AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.user_id AND ur.role_id = r.role_id);
+INSERT INTO roles (organization_type_id, role_code, role_name)
+SELECT ot.organization_type_id, v.role_code, v.role_name
+FROM (VALUES
+                                                                ('NO_ORGANIZATION', 'ADMIN', 'Администратор'),
+                                                                ('NO_ORGANIZATION', 'VIEWER', 'Наблюдатель'),
+                                                                ('MANAGEMENT_COMPANY', 'HEAD_OF_DEPARTMENT', 'Руководитель отдела'),
+                                                                ('UNDERGROUND_MINE', 'GEOLOGIST', 'Геолог'),
+                                                                ('RESEARCH_AND_DESIGN_ORGANIZATION', 'DESIGNER', 'Проектировщик')
+     ) AS v(type_code, role_code, role_name)
+         JOIN organization_types ot ON ot.organization_type_code = v.type_code
+ON CONFLICT (role_code) DO NOTHING;
 
 -- ==========================================
--- 5. ГЕОЛОГИЧЕСКИЕ КЛАССЫ
+-- ПОЛЬЗОВАТЕЛИ
+-- ==========================================
+INSERT INTO users (username, surname, name, patronymic, user_email, password, enabled, role_id, organization_id) VALUES
+                                                                                                                     ('admin', 'Администраторов', 'Администратор', 'Администраторович', 'admin@mail.ru', '$2a$12$UpJOUgZvx47F6ILY1AwwHOleEU4v3E1mEpHlHrmPzIkUlBZFxYJwO', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'ADMIN'),
+                                                                                                                      NULL),
+
+                                                                                                                     ('petrov', 'Петров', 'Петр', 'Петрович', 'petrov@mail.ru', '$2a$10$iw2qnLmWFvEH/VdLT067iu6g6YKGAltoCGroG4w8pvxAQZW26wE5O', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'VIEWER'),
+                                                                                                                      NULL),
+
+                                                                                                                     ('vasin', 'Васин', 'Василий', 'Васильевич', 'vasin@gmail.com', '$2a$10$dphzWJcfhPDwxb5tR03UdOFZ6kSLKcW71RXGkHj3rbBtrIIt5NIJu', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'HEAD_OF_DEPARTMENT'),
+                                                                                                                      (SELECT organization_id FROM organizations WHERE organization_code = 'UMMC')),
+
+                                                                                                                     ('alexandrov', 'Александров', 'Александр', 'Александрович', 'alexandrov@yandex.ru', '$2a$10$TltmbSmbY0eqAkR9rwonZeiJMt69zzUSWvdDJdxayBb80qDZTYEwG', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'GEOLOGIST'),
+                                                                                                                      (SELECT organization_id FROM organizations WHERE organization_code = 'UB')),
+
+                                                                                                                     ('pavlov', 'Павлов', 'Павел', 'Павлович', 'pavlov@gmail.com', '$2a$10$Iv1MbrAWs01iuhEBlRfjpOXa51pwIULhr6JQWAv6L0OfwK7OzuVXa', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'GEOLOGIST'),
+                                                                                                                      (SELECT organization_id FROM organizations WHERE organization_code = 'N_U')),
+
+                                                                                                                     ('alexeev', 'Алексеев', 'Алексей', 'Алексеевич', 'alexeev@gmail.com', '$2a$10$lCI7SjADG4PpfhFg0LXAr.M5xV48EoW1aufwfDf4xjSVRb.orfGQ.', true,
+                                                                                                                      (SELECT role_id FROM roles WHERE role_code = 'DESIGNER'),
+                                                                                                                      (SELECT organization_id FROM organizations WHERE organization_code = 'UMBR'))
+ON CONFLICT (username) DO UPDATE SET
+                                     role_id = EXCLUDED.role_id,
+                                     organization_id = EXCLUDED.organization_id;
+-- ==========================================
+-- ГЕОЛОГИЧЕСКИЕ КЛАССЫ
 -- ==========================================
 INSERT INTO geological_stability_classes (geological_stability_class_code) VALUES
                                                                                ('1b'), ('2b'), ('3b'), ('4b'), ('5b'),
                                                                                ('1p'), ('2p'), ('3p'), ('4p'), ('5p'),
                                                                                ('1s'), ('2s'), ('3s'), ('4s'), ('5s')
-    ON CONFLICT (geological_stability_class_code) DO NOTHING;
+ON CONFLICT (geological_stability_class_code) DO NOTHING;
 
 -- ==========================================
--- 6. СВОЙСТВА
+-- СВОЙСТВА
 -- ==========================================
 INSERT INTO property_stabilities (property_stability_name, property_stability_name_ru, unit, data_type) VALUES
                                                                                                             ('strength', 'Прочность', 'МПа', 'число'),
@@ -129,7 +102,7 @@ INSERT INTO property_stabilities (property_stability_name, property_stability_na
                                                                                                             ('stickiness', 'Липкость', '-', 'текст'),
                                                                                                             ('volume_increase_upon_wetting', 'Увеличение объема при намокании', '-', 'текст'),
                                                                                                             ('creep', 'Ползучесть', '-', '-')
-    ON CONFLICT (property_stability_name) DO NOTHING;
+ON CONFLICT (property_stability_name) DO NOTHING;
 
 -- ==========================================
 -- 7. ДИАПАЗОНЫ ЗНАЧЕНИЙ
@@ -194,31 +167,31 @@ FROM (VALUES
           ('volume_stable', 'Не изменяется в объеме', null, null, 'volume_increase_upon_wetting')
      ) AS v(name, name_ru, min_val, max_val, prop_name)
          JOIN property_stabilities p ON p.property_stability_name = v.prop_name
-    ON CONFLICT (property_stability_id, range_value_property_stability_name) DO NOTHING;
+ON CONFLICT (property_stability_id, range_value_property_stability_name) DO NOTHING;
 
 -- ==========================================
 -- 8. СВЯЗЬ КЛАССОВ И СВОЙСТВ (class_property_stability)
 -- ==========================================
 INSERT INTO class_property_stability (geological_stability_class_id, property_stability_id, is_required) VALUES
--- Класс researchdesignorg (1b): strength (researchdesignorg), brittleness (6)
+-- Класс 1 (1b): strength (1), brittleness (6)
 (1, 1, true),
 (1, 6, true),
 
--- Класс 2 (2b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
+-- Класс 2 (2b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
 (2, 1, true),
 (2, 2, true),
 (2, 3, false),
 (2, 4, false),
 (2, 5, false),
 
--- Класс 3 (3b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
+-- Класс 3 (3b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5)
 (3, 1, true),
 (3, 2, true),
 (3, 3, false),
 (3, 4, false),
 (3, 5, false),
 
--- Класс 4 (4b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5), slaking_under_impact (12)
+-- Класс 4 (4b): strength (1), block_shape (2), block_size (3), block_cohesion (4), block_interlocking (5), slaking_under_impact (12)
 (4, 1, true),
 (4, 2, true),
 (4, 3, false),
@@ -226,7 +199,7 @@ INSERT INTO class_property_stability (geological_stability_class_id, property_st
 (4, 5, false),
 (4, 12, false),
 
--- Класс 5 (5b): strength (researchdesignorg), block_shape (2), block_size (3), block_cohesion (4), slaking_under_impact (12), water_content (16), brittleness (6), viscosity (8)
+-- Класс 5 (5b): strength (1), block_shape (2), block_size (3), block_cohesion (4), slaking_under_impact (12), water_content (16), brittleness (6), viscosity (8)
 (5, 1, true),
 (5, 2, true),
 (5, 3, false),
@@ -332,4 +305,4 @@ INSERT INTO class_property_stability (geological_stability_class_id, property_st
 (15, 4, false),
 (15, 15, false),
 (15, 16, false)
-    ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;
+ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;
