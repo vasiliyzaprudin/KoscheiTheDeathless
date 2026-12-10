@@ -1,6 +1,6 @@
 package com.mining.koscheithedeathless.design.devclassification.repository;
 
-import com.mining.koscheithedeathless.design.devclassification.RangeValuePropertyStabilityMine;
+import com.mining.koscheithedeathless.design.devclassification.model.MinePropertyStabilityValues;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -9,10 +9,10 @@ import java.util.Optional;
 
 @Repository
 public interface RangeValuePropertyStabilityNameMineRepository
-        extends JpaRepository<RangeValuePropertyStabilityMine, Long> {
+        extends JpaRepository<MinePropertyStabilityValues, Long> {
 
-    List<RangeValuePropertyStabilityMine> findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(Long classMineId);
+    List<MinePropertyStabilityValues> findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(Long classMineId);
 
-    Optional<RangeValuePropertyStabilityMine> findByGeologicalStabilityClassMine_GeologicalStabilityClassMineIdAndPropertyStability_PropertyStabilityId(
+    Optional<MinePropertyStabilityValues> findByGeologicalStabilityClassMine_GeologicalStabilityClassMineIdAndPropertyStability_PropertyStabilityId(
             Long classMineId, Long propertyId);
 }

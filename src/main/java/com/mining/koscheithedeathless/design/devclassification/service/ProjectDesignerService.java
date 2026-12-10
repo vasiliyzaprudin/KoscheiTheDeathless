@@ -1,6 +1,6 @@
 package com.mining.koscheithedeathless.design.devclassification.service;
 
-import com.mining.koscheithedeathless.design.devclassification.*;
+import com.mining.koscheithedeathless.design.devclassification.model.*;
 import com.mining.koscheithedeathless.design.devclassification.repository.*;
 import com.mining.koscheithedeathless.organization.model.Organization;
 import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
@@ -31,8 +31,8 @@ public class ProjectDesignerService {
     }
 
     // === Классы организации ===
-    public List<GeologicalStabilityClassMine> getClassesForMine(Long organizationId) {
-        List<GeologicalStabilityClassMine> classes =
+    public List<MineGeologicalStabilityClass> getClassesForMine(Long organizationId) {
+        List<MineGeologicalStabilityClass> classes =
                 classMineRepository.findByOrganization_OrganizationId(organizationId);
         return classes != null ? classes : new ArrayList<>();
     }
@@ -46,25 +46,25 @@ public class ProjectDesignerService {
         Organization organization = organizationRepository.findById(organizationId).orElseThrow();
         GeologicalStabilityClass globalClass = globalClassRepository.findById(globalClassId).orElseThrow();
 
-        GeologicalStabilityClassMine newClassMine = new GeologicalStabilityClassMine();
-        newClassMine.setOrganization(organization);
-        newClassMine.setGeologicalStabilityClass(globalClass);
-        newClassMine.setGeologicalStabilityClassMineCode(localCode);
+        MineGeologicalStabilityClass newClassMine = new MineGeologicalStabilityClass();
+        newClassMine.setOrganizationId(organization);
+        newClassMine.setGeologicalStabilityClassId(globalClass);
+        newClassMine.setMineGeologicalStabilityClassCode(localCode);
 
         classMineRepository.save(newClassMine);
     }
 
-    public GeologicalStabilityClassMine getClassMineById(Long id) {
+    public MineGeologicalStabilityClass getClassMineById(Long id) {
         return classMineRepository.findById(id).orElseThrow();
     }
 
     @Transactional
     public void deleteClassMine(Long classMineId) {
-        GeologicalStabilityClassMine classMine = classMineRepository.findById(classMineId)
+        MineGeologicalStabilityClass classMine = classMineRepository.findById(classMineId)
                 .orElseThrow(() -> new RuntimeException("Класс не найден"));
 
         // Сначала удаляем все значения свойств, привязанные к этому классу
-        List<RangeValuePropertyStabilityMine> values =
+        List<MinePropertyStabilityValues> values =
                 mineValueRepository.findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(classMineId);
         if (!values.isEmpty()) {
             mineValueRepository.deleteAll(values);
@@ -76,24 +76,24 @@ public class ProjectDesignerService {
 
     // === Свойства класса ===
     /** Возвращает связи класса и свойств (с флагом isRequired). */
-    public List<ClassPropertyStability> getPropertyLinksForClass(Long globalClassId) {
+    public List<GeologicalStabilityClassesStabilityProperty> getPropertyLinksForClass(Long globalClassId) {
         return classPropertyRepository.findByGeologicalStabilityClass_GeologicalStabilityClassId(globalClassId);
     }
 
     // Для обратной совместимости (если где-то используется)
-    public List<PropertyStability> getPropertiesForClass(Long globalClassId) {
+    public List<StabilityProperty> getPropertiesForClass(Long globalClassId) {
         return getPropertyLinksForClass(globalClassId).stream()
-                .map(ClassPropertyStability::getPropertyStability)
+                .map(GeologicalStabilityClassesStabilityProperty::getStabilityPropertyId)
                 .collect(Collectors.toList());
     }
 
     /** Все доступные диапазоны для свойства. */
-    public List<RangeValuePropertyStability> getValuesForProperty(Long propertyId) {
+    public List<StabilityPropertyValue> getValuesForProperty(Long propertyId) {
         return valueRepository.findByPropertyStability_PropertyStabilityId(propertyId);
     }
 
     /** Уже сохранённые значения для класса организации. */
-    public List<RangeValuePropertyStabilityMine> getSavedValuesForClassMine(Long classMineId) {
+    public List<MinePropertyStabilityValues> getSavedValuesForClassMine(Long classMineId) {
         return mineValueRepository.findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(classMineId);
     }
 
@@ -102,13 +102,13 @@ public class ProjectDesignerService {
      */
     @Transactional
     public void saveValuesForClassMine(Long classMineId, List<Long> propertyIds, List<Long> valueIds) {
-        GeologicalStabilityClassMine classMine = classMineRepository.findById(classMineId).orElseThrow();
+        MineGeologicalStabilityClass classMine = classMineRepository.findById(classMineId).orElseThrow();
 
         for (int i = 0; i < propertyIds.size(); i++) {
             Long propId = propertyIds.get(i);
             Long valId = valueIds.get(i);
 
-            Optional<RangeValuePropertyStabilityMine> existingOpt =
+            Optional<MinePropertyStabilityValues> existingOpt =
                     mineValueRepository
                             .findByGeologicalStabilityClassMine_GeologicalStabilityClassMineIdAndPropertyStability_PropertyStabilityId(
                                     classMineId, propId);
@@ -119,17 +119,17 @@ public class ProjectDesignerService {
                 continue;
             }
 
-            PropertyStability property = propertyRepository.findById(propId).orElseThrow();
-            RangeValuePropertyStability value = valueRepository.findById(valId).orElseThrow();
+            StabilityProperty property = propertyRepository.findById(propId).orElseThrow();
+            StabilityPropertyValue value = valueRepository.findById(valId).orElseThrow();
 
             if (existingOpt.isPresent()) {
-                existingOpt.get().setValuePropertyStability(value);
+                existingOpt.get().setPropertyStabilityValueId(value);
                 mineValueRepository.save(existingOpt.get());
             } else {
-                RangeValuePropertyStabilityMine newValue = new RangeValuePropertyStabilityMine();
-                newValue.setGeologicalStabilityClassMine(classMine);
-                newValue.setPropertyStability(property);
-                newValue.setValuePropertyStability(value);
+                MinePropertyStabilityValues newValue = new MinePropertyStabilityValues();
+                newValue.setMineGeologicalStabilityClassId(classMine);
+                newValue.setPropertyStabilityId(property);
+                newValue.setPropertyStabilityValueId(value);
                 mineValueRepository.save(newValue);
             }
         }
