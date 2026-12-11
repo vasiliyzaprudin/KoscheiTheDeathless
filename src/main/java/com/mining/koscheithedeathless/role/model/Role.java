@@ -23,10 +23,4 @@ public class Role {
 
     @Column(nullable = false, length = 100)
     private String roleName;
-
-    public boolean isHoldingRole() {
-        return "ADMIN".equals(this.roleCode) ||
-                "HOLDING_ANALYST".equals(this.roleCode) ||
-                "VIEWER".equals(this.roleCode);
-    }
 }
