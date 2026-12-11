@@ -7,8 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface RangeValuePropertyStabilityNameRepository
+public interface StabilityPropertyValueRepository
         extends JpaRepository<StabilityPropertyValue, Long> {
 
-    List<StabilityPropertyValue> findByPropertyStability_PropertyStabilityId(Long propertyId);
+    List<StabilityPropertyValue> findByStabilityPropertyId_StabilityPropertyId(Long propertyId);
 }

@@ -68,110 +68,297 @@ ON CONFLICT (username) DO UPDATE SET
                                      role_id = EXCLUDED.role_id,
                                      organization_id = EXCLUDED.organization_id;
 -- ==========================================
--- ГЕОЛОГИЧЕСКИЕ КЛАССЫ
+-- 1. ГЕОЛОГИЧЕСКИЕ КЛАССЫ
 -- ==========================================
-INSERT INTO geological_stability_classes (geological_stability_class_code) VALUES
-                                                                               ('1b'), ('2b'), ('3b'), ('4b'), ('5b'),
-                                                                               ('1p'), ('2p'), ('3p'), ('4p'), ('5p'),
-                                                                               ('1s'), ('2s'), ('3s'), ('4s'), ('5s')
-ON CONFLICT (geological_stability_class_code) DO NOTHING;
+INSERT INTO geological_stability_classes (
+    geological_stability_class_code_en,
+    geological_stability_class_code_ru,
+    geological_stability_class_code_description
+) VALUES
+      ('1b', '1х', '(Описание класса 1b)'),
+      ('2b', '2х', '(Описание класса 2b)'),
+      ('3b', '3х', '(Описание класса 3b)'),
+      ('4b', '4х', '(Описание класса 4b)'),
+      ('5b', '5х', '(Описание класса 5b)'),
+      ('1p', '1п', '(Описание класса 1p)'),
+      ('2p', '2п', '(Описание класса 2p)'),
+      ('3p', '3п', '(Описание класса 3p)'),
+      ('4p', '4п', '(Описание класса 4p)'),
+      ('5p', '5п', '(Описание класса 5p)'),
+      ('1s', '1с', '(Описание класса 1s)'),
+      ('2s', '2с', '(Описание класса 2s)'),
+      ('3s', '3с', '(Описание класса 3s)'),
+      ('4s', '4с', '(Описание класса 4s)'),
+      ('5s', '5с', '(Описание класса 5s)')
+ON CONFLICT (geological_stability_class_code_en) DO NOTHING;
 
 -- ==========================================
--- СВОЙСТВА
+-- 2. СВОЙСТВА УСТОЙЧИВОСТИ
 -- ==========================================
-INSERT INTO property_stabilities (property_stability_name, property_stability_name_ru, unit, data_type) VALUES
-                                                                                                            ('strength', 'Прочность', 'МПа', 'число'),
-                                                                                                            ('block_shape', 'Форма блоков', '-', 'текст'),
-                                                                                                            ('block_size', 'Размер блоков', 'м', 'число'),
-                                                                                                            ('block_cohesion', 'Сцепленность блоков', '-', 'текст'),
-                                                                                                            ('block_interlocking', 'Зажатость блоков', '-', 'текст'),
-                                                                                                            ('brittleness', 'Хрупкость', '-', 'текст'),
-                                                                                                            ('plasticity', 'Пластичность', '-', 'текст'),
-                                                                                                            ('viscosity', 'Вязкость', '-', 'текст'),
-                                                                                                            ('fragment_shape', 'Форма кусков', '-', 'текст'),
-                                                                                                            ('fragment_size', 'Размер кусков', 'м', 'число'),
-                                                                                                            ('fragment_connectivity', 'Связность кусков', '-', 'текст'),
-                                                                                                            ('slaking_under_impact', 'Осыпаемость при ударе', '-', 'текст'),
-                                                                                                            ('angle_of_repose', 'Угол откоса насыпи', 'градусы', 'число'),
-                                                                                                            ('grain_shape', 'Форма зерен', '-', 'текст'),
-                                                                                                            ('caking_tendency', 'Слеживаемость', '-', 'текст'),
-                                                                                                            ('water_content', 'Обводненность', '-', 'текст'),
-                                                                                                            ('strike_azimuth_of_bedding', 'Азимут падения слоистости', 'градусы', 'число'),
-                                                                                                            ('dip_angle_of_bedding', 'Угол падения слоистости', 'градусы', 'число'),
-                                                                                                            ('weathering_degree', 'Выветрелость', '-', 'текст'),
-                                                                                                            ('stickiness', 'Липкость', '-', 'текст'),
-                                                                                                            ('volume_increase_upon_wetting', 'Увеличение объема при намокании', '-', 'текст'),
-                                                                                                            ('creep', 'Ползучесть', '-', '-')
-ON CONFLICT (property_stability_name) DO NOTHING;
+INSERT INTO stability_properties (
+    stability_property_name_en,
+    stability_property_name_ru,
+    stability_property_description)
+VALUES
+    ('strength', 'Прочность', 'Предел прочности горной породы'),
+    ('block_shape', 'Форма блоков', 'Геометрическая форма структурных блоков'),
+    ('block_size', 'Размер блоков', 'Средний размер структурных блоков'),
+    ('block_cohesion', 'Сцепленность блоков', 'Степень сцепления между блоками'),
+    ('block_interlocking', 'Зажатость блоков', 'Степень зажатости блоков в массиве'),
+    ('brittleness', 'Хрупкость', 'Способность породы разрушаться без пластических деформаций'),
+    ('plasticity', 'Пластичность', 'Способность породы к пластическим деформациям'),
+    ('viscosity', 'Вязкость', 'Сопротивление породы сдвигу'),
+    ('fragment_shape', 'Форма кусков', 'Форма кусков породы при разрушении'),
+    ('fragment_size', 'Размер кусков', 'Средний размер кусков породы'),
+    ('fragment_connectivity', 'Связность кусков', 'Степень связности между кусками'),
+    ('slaking_under_impact', 'Осыпаемость при ударе', 'Способность породы осыпаться при динамическом воздействии'),
+    ('angle_of_repose', 'Угол откоса насыпи', 'Естественный угол откоса раздробленной породы'),
+    ('grain_shape', 'Форма зерен', 'Форма отдельных минеральных зерен'),
+    ('caking_tendency', 'Слеживаемость', 'Способность породы слеживаться при хранении'),
+    ('water_content', 'Обводненность', 'Степень насыщения породы водой'),
+    ('strike_azimuth_of_bedding', 'Азимут падения слоистости', 'Направление падения слоев'),
+    ('dip_angle_of_bedding', 'Угол падения слоистости', 'Угол наклона слоев'),
+    ('weathering_degree', 'Выветрелость', 'Степень разрушения породы под действием факторов выветривания'),
+    ('stickiness', 'Липкость', 'Способность породы прилипать к рабочим органам машин'),
+    ('volume_increase_upon_wetting', 'Увеличение объема при намокании', 'Способность породы увеличиваться в объеме при увлажнении'),
+    ('creep', 'Ползучесть', 'Способность породы деформироваться во времени под нагрузкой')
+ON CONFLICT (stability_property_name_en) DO NOTHING;
 
 -- ==========================================
 -- 7. ДИАПАЗОНЫ ЗНАЧЕНИЙ
 -- ==========================================
-INSERT INTO range_value_property_stability_name (range_value_property_stability_name, range_value_property_stability_name_ru, min_value_property_stability, max_value_property_stability, property_stability_id)
-SELECT v.name, v.name_ru, v.min_val, v.max_val, p.property_stability_id
+INSERT INTO stability_property_values (stability_property_value_name_en,
+                                       stability_property_value_name_ru,
+                                       stability_property_value_description,
+                                       property_stability_id)
+SELECT
+    v.name_en,
+    v.name_ru,
+    'Описание свойства',
+    p.stability_property_id
 FROM (VALUES
-          ('very_strong', 'Весьма прочные', 150.0, 300.0, 'strength'),
-          ('strong', 'Прочные', 50.0, 149.999, 'strength'),
-          ('weak', 'Непрочные', 5.0, 49.999, 'strength'),
-          ('very_weak', 'Весьма непрочные', 0.0, 4.999, 'strength'),
-          ('regular', 'Правильная', null, null, 'block_shape'),
-          ('acute_angled', 'Остроугольная', null, null, 'block_shape'),
-          ('rounded', 'Округлая', null, null, 'block_shape'),
-          ('large_blocks', 'Крупные', 1.0, 10.0, 'block_size'),
-          ('medium_blocks', 'Средние', 0.1, 0.999, 'block_size'),
-          ('small_blocks', 'Мелкие', 0.0, 0.0999, 'block_size'),
-          ('well_cohesive', 'Хорошо сцепленные', null, null, 'block_cohesion'),
-          ('moderately_cohesive', 'Умеренно сцепленные', null, null, 'block_cohesion'),
-          ('poorly_cohesive', 'Плохо сцепленные', null, null, 'block_cohesion'),
-          ('confined', 'Зажатые', null, null, 'block_interlocking'),
-          ('unconfined', 'Не зажатые', null, null, 'block_interlocking'),
-          ('splitting', 'Раскалываются', null, null, 'brittleness'),
-          ('non_splitting', 'Не раскалываются', null, null, 'brittleness'),
-          ('hard', 'Твердый', null, null, 'plasticity'),
-          ('soft', 'Мягкий', null, null, 'plasticity'),
-          ('viscous', 'Вязкий', null, null, 'viscosity'),
-          ('non_viscous', 'Невязкий', null, null, 'viscosity'),
-          ('elongated', 'Вытянутая', null, null, 'fragment_shape'),
-          ('platy', 'Пластинчатая', null, null, 'fragment_shape'),
-          ('crumpled', 'Мятая', null, null, 'fragment_shape'),
-          ('scaly', 'Чешуйчатая', null, null, 'fragment_shape'),
-          ('large_fragments', 'Крупные', 1.0, 10.0, 'fragment_size'),
-          ('medium_fragments', 'Средние', 0.1, 0.999, 'fragment_size'),
-          ('small_fragments', 'Мелкие', 0.0, 0.0999, 'fragment_size'),
-          ('well_separated', 'Хорошо разделяются', null, null, 'fragment_connectivity'),
-          ('poorly_separated', 'Плохо разделяются', null, null, 'fragment_connectivity'),
-          ('heavily_crumbling', 'Сильно осыпаются', null, null, 'slaking_under_impact'),
-          ('moderately_crumbling', 'Умеренно осыпаются', null, null, 'slaking_under_impact'),
-          ('slightly_crumbling', 'Слабо осыпаются', null, null, 'slaking_under_impact'),
-          ('steep', 'Крутой', 45.0, 90.0, 'angle_of_repose'),
-          ('moderate', 'Обычный', 25.0, 44.999, 'angle_of_repose'),
-          ('gentle', 'Пологий', 0.0, 24.999, 'angle_of_repose'),
-          ('needle_shaped', 'Игольчатая', null, null, 'grain_shape'),
-          ('angular_grain', 'Угловатая', null, null, 'grain_shape'),
-          ('rounded_grain', 'Окатанная', null, null, 'grain_shape'),
-          ('caking', 'Слеживаются', null, null, 'caking_tendency'),
-          ('non_caking', 'Не слеживаются', null, null, 'caking_tendency'),
-          ('water_saturated', 'Водонасыщенный', null, null, 'water_content'),
-          ('wet', 'Мокрый', null, null, 'water_content'),
-          ('moist', 'Влажный', null, null, 'water_content'),
-          ('dry', 'Сухой', null, null, 'water_content'),
-          ('fresh', 'Свежая', null, null, 'weathering_degree'),
-          ('slightly_weathered', 'Слабо выветрелая', null, null, 'weathering_degree'),
-          ('moderately_weathered', 'Средне выветрелая', null, null, 'weathering_degree'),
-          ('highly_weathered', 'Сильно выветрелая', null, null, 'weathering_degree'),
-          ('completely_weathered', 'Полностью выветрелая', null, null, 'weathering_degree'),
-          ('sticky', 'Липкий', null, null, 'stickiness'),
-          ('non_sticky', 'Нелипкий', null, null, 'stickiness'),
-          ('slaking', 'Размокает', null, null, 'stickiness'),
-          ('volume_increasing', 'Увеличивается в объеме', null, null, 'volume_increase_upon_wetting'),
-          ('volume_stable', 'Не изменяется в объеме', null, null, 'volume_increase_upon_wetting')
-     ) AS v(name, name_ru, min_val, max_val, prop_name)
-         JOIN property_stabilities p ON p.property_stability_name = v.prop_name
-ON CONFLICT (property_stability_id, range_value_property_stability_name) DO NOTHING;
+          -- 1. Прочность (strength)
+          ('Very strong', 'Весьма прочные', 'strength'),
+          ('Strong', 'Прочные', 'strength'),
+          ('Weak', 'Непрочные', 'strength'),
+          ('Very weak', 'Весьма непрочные', 'strength'),
+          -- 2. Форма блоков (block_shape)
+          ('Regular', 'Правильная', 'block_shape'),
+          ('Angular', 'Остроугольная', 'block_shape'),
+          ('Rounded', 'Округлая', 'block_shape'),
+          -- 3. Размер блоков (block_size)
+          ('Large blocks', 'Крупные', 'block_size'),
+          ('Medium blocks', 'Средние', 'block_size'),
+          ('Small blocks', 'Мелкие', 'block_size'),
+          -- 4. Сцепленность блоков (block_cohesion)
+          ('Well cohesive', 'Хорошо сцепленные', 'block_cohesion'),
+          ('Moderately cohesive', 'Умеренно сцепленные', 'block_cohesion'),
+          ('Poorly cohesive', 'Плохо сцепленные', 'block_cohesion'),
+          -- 5. Зажатость блоков (block_interlocking)
+          ('Confined', 'Зажатые', 'block_interlocking'),
+          ('Unconfined', 'Не зажатые', 'block_interlocking'),
+          -- 6. Хрупкость (brittleness)
+          ('Splitting', 'Раскалываются', 'brittleness'),
+          ('Non splitting', 'Не раскалываются', 'brittleness'),
+          -- 7. Пластичность (plasticity)
+          ('Hard', 'Твердый', 'plasticity'),
+          ('Soft', 'Мягкий', 'plasticity'),
+          -- 8. Вязкость (viscosity)
+          ('Viscous', 'Вязкий', 'viscosity'),
+          ('Non viscous', 'Невязкий', 'viscosity'),
+          -- 9. Форма кусков (fragment_shape)
+          ('Elongated', 'Вытянутая', 'fragment_shape'),
+          ('Platy', 'Пластинчатая', 'fragment_shape'),
+          ('Crumpled', 'Мятая', 'fragment_shape'),
+          ('Scaly', 'Чешуйчатая', 'fragment_shape'),
+          -- 10. Размер кусков (fragment_size)
+          ('Large fragments', 'Крупные', 'fragment_size'),
+          ('Medium fragments', 'Средние', 'fragment_size'),
+          ('Small fragments', 'Мелкие', 'fragment_size'),
+          -- 11. Связность кусков (fragment_connectivity)
+          ('Well separated', 'Хорошо разделяются', 'fragment_connectivity'),
+          ('Poorly separated', 'Плохо разделяются', 'fragment_connectivity'),
+          -- 12. Осыпаемость при ударе (slaking_under_impact)
+          ('Heavily crumbling', 'Сильно осыпаются', 'slaking_under_impact'),
+          ('Moderately crumbling', 'Умеренно осыпаются', 'slaking_under_impact'),
+          ('Slightly crumbling', 'Слабо осыпаются', 'slaking_under_impact'),
+          -- 13. Угол откоса насыпи (angle_of_repose)
+          ('Steep', 'Крутой', 'angle_of_repose'),
+          ('Moderate', 'Обычный', 'angle_of_repose'),
+          ('Gentle', 'Пологий', 'angle_of_repose'),
+          -- 14. Форма зерен (grain_shape)
+          ('Needle shaped', 'Игольчатая', 'grain_shape'),
+          ('Angular', 'Угловатая', 'grain_shape'),
+          ('Rounded', 'Окатанная', 'grain_shape'),
+          -- 15. Слеживаемость (caking_tendency)
+          ('Caking', 'Слеживаются', 'caking_tendency'),
+          ('Non caking', 'Не слеживаются', 'caking_tendency'),
+          -- 16. Обводненность (water_content)
+          ('Water saturated', 'Водонасыщенный', 'water_content'),
+          ('Wet', 'Мокрый', 'water_content'),
+          ('Moist', 'Влажный', 'water_content'),
+          ('Dry', 'Сухой', 'water_content'),
+          -- 19. Выветрелость (weathering_degree)
+          ('Fresh', 'Свежая', 'weathering_degree'),
+          ('Slightly weathered', 'Слабо выветрелая', 'weathering_degree'),
+          ('Moderately weathered', 'Средне выветрелая', 'weathering_degree'),
+          ('Highly weathered', 'Сильно выветрелая', 'weathering_degree'),
+          ('Completely weathered', 'Полностью выветрелая', 'weathering_degree'),
+          -- 20. Липкость (stickiness)
+          ('Sticky', 'Липкий', 'stickiness'),
+          ('Non sticky', 'Нелипкий', 'stickiness'),
+          ('Slaking', 'Размокает', 'stickiness'),
+          -- 21. Увеличение объема при намокании (volume_increase_upon_wetting)
+          ('Volume increasing', 'Увеличивается в объеме', 'volume_increase_upon_wetting'),
+          ('Volume stable', 'Не изменяется в объеме', 'volume_increase_upon_wetting')
+     ) AS v(name_en, name_ru, prop_name)
+         JOIN stability_properties p ON p.stability_property_name_en = v.prop_name
+ON CONFLICT (property_stability_id, stability_property_value_name_en) DO NOTHING;
+
 
 -- ==========================================
 -- 8. СВЯЗЬ КЛАССОВ И СВОЙСТВ (class_property_stability)
 -- ==========================================
+INSERT INTO geological_stability_classes_stability_properties (geological_stability_class_id, property_stability_id, is_required)
+SELECT c.geological_stability_class_id, p.stability_property_id, v.is_req
+FROM
+    (VALUES
+-- Класс 1b
+('1b', 'strength', true),
+('1b', 'brittleness', true),
+-- Класс 2b
+('2b', 'strength', true),
+('2b', 'block_shape', true),
+('2b', 'block_size', false),
+('2b', 'block_cohesion', false),
+('2b', 'block_interlocking', false),
+-- Класс 3b
+('3b', 'strength', true),
+('3b', 'block_shape', true),
+('3b', 'block_size', false),
+('3b', 'block_cohesion', false),
+('3b', 'block_interlocking', false),
+-- Класс 4b
+('4b', 'strength', true),
+('4b', 'block_shape', true),
+('4b', 'block_size', false),
+('4b', 'block_cohesion', false),
+('4b', 'block_interlocking', false),
+('4b', 'slaking_under_impact', false),
+-- Класс 5b
+('5b', 'strength', true),
+('5b', 'block_shape', true),
+('5b', 'block_size', false),
+('5b', 'block_cohesion', false),
+('5b', 'block_interlocking', false),
+('5b', 'slaking_under_impact', false),
+('5b', 'water_content', false),
+('5b', 'plasticity', false),
+('5b', 'viscosity', false),
+-- Класс 1p
+('1p', 'plasticity', true),
+('1p', 'viscosity', true),
+('1p', 'water_content', false),
+('1p', 'fragment_size', false),
+('1p', 'fragment_shape', false),
+('1p', 'fragment_connectivity', false),
+('1p', 'stickiness', false),
+('1p', 'volume_increase_upon_wetting', false),
+-- Класс 2p
+('2p', 'plasticity', true),
+('2p', 'water_content', true),
+('2p', 'fragment_size', false),
+('2p', 'fragment_shape', false),
+('2p', 'fragment_connectivity', false),
+('2p', 'volume_increase_upon_wetting', false),
+('2p', 'stickiness', false),
+('2p', 'viscosity', false),
+-- Класс 3p
+('3p', 'plasticity', true),
+('3p', 'viscosity', true),
+('3p', 'water_content', false),
+('3p', 'fragment_connectivity', false),
+('3p', 'stickiness', false),
+('3p', 'volume_increase_upon_wetting', false),
+('3p', 'fragment_shape', false),
+('3p', 'fragment_size', false),
+-- Класс 4p
+('4p', 'plasticity', true),
+('4p', 'viscosity', true),
+('4p', 'water_content', false),
+('4p', 'fragment_connectivity', false),
+('4p', 'stickiness', false),
+('4p', 'volume_increase_upon_wetting', false),
+('4p', 'fragment_shape', false),
+('4p', 'fragment_size', false),
+('4p', 'slaking_under_impact', false),
+-- Класс 5p
+('5p', 'plasticity', true),
+('5p', 'viscosity', true),
+('5p', 'water_content', false),
+('5p', 'fragment_connectivity', false),
+('5p', 'stickiness', false),
+('5p', 'volume_increase_upon_wetting', false),
+('5p', 'fragment_shape', false),
+('5p', 'fragment_size', false),
+('5p', 'slaking_under_impact', false),
+-- Класс 1s
+('1s', 'plasticity', true),
+('1s', 'strike_azimuth_of_bedding', true),
+('1s', 'dip_angle_of_bedding', false),
+('1s', 'fragment_size', false),
+('1s', 'fragment_shape', false),
+('1s', 'fragment_connectivity', false),
+('1s', 'volume_increase_upon_wetting', false),
+('1s', 'stickiness', false),
+('1s', 'block_shape', false),
+('1s', 'water_content', false),
+-- Класс 2s
+('2s', 'plasticity', true),
+('2s', 'water_content', true),
+('2s', 'fragment_size', false),
+('2s', 'fragment_shape', false),
+('2s', 'fragment_connectivity', false),
+('2s', 'slaking_under_impact', false),
+('2s', 'volume_increase_upon_wetting', false),
+('2s', 'stickiness', false),
+('2s', 'block_shape', false),
+('2s', 'block_size', false),
+-- Класс 3s
+('3s', 'slaking_under_impact', true),
+('3s', 'angle_of_repose', true),
+('3s', 'grain_shape', false),
+('3s', 'caking_tendency', false),
+('3s', 'water_content', false),
+-- Класс 4s
+('4s', 'slaking_under_impact', true),
+('4s', 'angle_of_repose', true),
+('4s', 'grain_shape', false),
+('4s', 'caking_tendency', false),
+('4s', 'water_content', false),
+('4s', 'plasticity', false),
+('4s', 'block_shape', false),
+('4s', 'fragment_shape', false),
+('4s', 'fragment_connectivity', false),
+('4s', 'stickiness', false),
+('4s', 'volume_increase_upon_wetting', false),
+-- Класс 5s
+('5s', 'slaking_under_impact', true),
+('5s', 'angle_of_repose', true),
+('5s', 'grain_shape', false),
+('5s', 'caking_tendency', false),
+('5s', 'water_content', false),
+('5s', 'block_shape', false),
+('5s', 'block_size', false),
+('5s', 'block_cohesion', false),
+('5s', 'fragment_shape', false),
+('5s', 'fragment_connectivity', false)
+    ) AS v(class_code, prop_name, is_req)
+        JOIN geological_stability_classes c ON c.geological_stability_class_code_en = v.class_code
+        JOIN stability_properties p ON p.stability_property_name_en = v.prop_name
+ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;
+
+
 INSERT INTO class_property_stability (geological_stability_class_id, property_stability_id, is_required) VALUES
 -- Класс 1 (1b): strength (1), brittleness (6)
 (1, 1, true),
@@ -320,7 +507,7 @@ ON CONFLICT (working_category_name) DO NOTHING;
 -- ==========================================
 -- СПРАВОЧНИК НАЗНАЧЕНИЙ ГОРНЫХ ВЫРАБОТОК
 -- ==========================================
--- FK на категорию, поэтому подтягиваем id по имени через подзапрос
+
 INSERT INTO working_purposes (working_category_id, working_purpose_name, working_purpose_description)
 SELECT wc.working_category_id, v.purpose_name, v.purpose_description
 FROM (VALUES

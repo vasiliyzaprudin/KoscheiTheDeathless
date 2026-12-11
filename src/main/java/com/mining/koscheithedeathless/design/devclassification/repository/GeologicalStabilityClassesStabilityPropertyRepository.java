@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ClassPropertyStabilityRepository extends JpaRepository<GeologicalStabilityClassesStabilityProperty, Long> {
-    List<GeologicalStabilityClassesStabilityProperty> findByGeologicalStabilityClass_GeologicalStabilityClassId(Long globalClassId);
+public interface GeologicalStabilityClassesStabilityPropertyRepository
+        extends JpaRepository<GeologicalStabilityClassesStabilityProperty, Long> {
+    List<GeologicalStabilityClassesStabilityProperty>
+    findByGeologicalStabilityClass_GeologicalStabilityClassId(Long globalClassId);
 }

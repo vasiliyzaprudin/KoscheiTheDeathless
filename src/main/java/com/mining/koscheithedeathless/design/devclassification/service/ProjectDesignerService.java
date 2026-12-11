@@ -18,14 +18,14 @@ import java.util.stream.Collectors;
 public class ProjectDesignerService {
 
     private final OrganizationRepository organizationRepository;
-    private final GeologicalStabilityClassMineRepository classMineRepository;
+    private final MineGeologicalStabilityClassRepository classMineRepository;
     private final GeologicalStabilityClassRepository globalClassRepository;
-    private final ClassPropertyStabilityRepository classPropertyRepository;
-    private final PropertyStabilityRepository propertyRepository;
-    private final RangeValuePropertyStabilityNameRepository valueRepository;
-    private final RangeValuePropertyStabilityNameMineRepository mineValueRepository;
+    private final GeologicalStabilityClassesStabilityPropertyRepository classPropertyRepository;
+    private final StabilityPropertyRepository propertyRepository;
+    private final StabilityPropertyValueRepository valueRepository;
+    private final MinePropertyStabilityValuesRepository mineValueRepository;
 
-    // === Организации (рудники) ===
+    // === Организации ===
     public List<Organization> getAllMines() {
         return organizationRepository.findAll();
     }
@@ -33,7 +33,7 @@ public class ProjectDesignerService {
     // === Классы организации ===
     public List<MineGeologicalStabilityClass> getClassesForMine(Long organizationId) {
         List<MineGeologicalStabilityClass> classes =
-                classMineRepository.findByOrganization_OrganizationId(organizationId);
+                classMineRepository.findByOrganizationId_OrganizationId(organizationId);
         return classes != null ? classes : new ArrayList<>();
     }
 
@@ -50,6 +50,8 @@ public class ProjectDesignerService {
         newClassMine.setOrganizationId(organization);
         newClassMine.setGeologicalStabilityClassId(globalClass);
         newClassMine.setMineGeologicalStabilityClassCode(localCode);
+        // Дефолтное описание
+        newClassMine.setMineGeologicalStabilityClassDescription("Класс для " + organization.getOrganizationName());
 
         classMineRepository.save(newClassMine);
     }
@@ -65,7 +67,7 @@ public class ProjectDesignerService {
 
         // Сначала удаляем все значения свойств, привязанные к этому классу
         List<MinePropertyStabilityValues> values =
-                mineValueRepository.findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(classMineId);
+                mineValueRepository.findByMineGeologicalStabilityClassId_MineGeologicalStabilityClassId(classMineId);
         if (!values.isEmpty()) {
             mineValueRepository.deleteAll(values);
         }
@@ -75,31 +77,24 @@ public class ProjectDesignerService {
     }
 
     // === Свойства класса ===
-    /** Возвращает связи класса и свойств (с флагом isRequired). */
     public List<GeologicalStabilityClassesStabilityProperty> getPropertyLinksForClass(Long globalClassId) {
         return classPropertyRepository.findByGeologicalStabilityClass_GeologicalStabilityClassId(globalClassId);
     }
 
-    // Для обратной совместимости (если где-то используется)
     public List<StabilityProperty> getPropertiesForClass(Long globalClassId) {
         return getPropertyLinksForClass(globalClassId).stream()
                 .map(GeologicalStabilityClassesStabilityProperty::getStabilityPropertyId)
                 .collect(Collectors.toList());
     }
 
-    /** Все доступные диапазоны для свойства. */
     public List<StabilityPropertyValue> getValuesForProperty(Long propertyId) {
-        return valueRepository.findByPropertyStability_PropertyStabilityId(propertyId);
+        return valueRepository.findByStabilityPropertyId_StabilityPropertyId(propertyId);
     }
 
-    /** Уже сохранённые значения для класса организации. */
     public List<MinePropertyStabilityValues> getSavedValuesForClassMine(Long classMineId) {
-        return mineValueRepository.findByGeologicalStabilityClassMine_GeologicalStabilityClassMineId(classMineId);
+        return mineValueRepository.findByMineGeologicalStabilityClassId_MineGeologicalStabilityClassId(classMineId);
     }
 
-    /**
-     * Сохраняет выбранные значения. Если valueId == null — удаляет старую запись (очистка выбора).
-     */
     @Transactional
     public void saveValuesForClassMine(Long classMineId, List<Long> propertyIds, List<Long> valueIds) {
         MineGeologicalStabilityClass classMine = classMineRepository.findById(classMineId).orElseThrow();
@@ -110,11 +105,10 @@ public class ProjectDesignerService {
 
             Optional<MinePropertyStabilityValues> existingOpt =
                     mineValueRepository
-                            .findByGeologicalStabilityClassMine_GeologicalStabilityClassMineIdAndPropertyStability_PropertyStabilityId(
+                            .findByMineGeologicalStabilityClassId_MineGeologicalStabilityClassIdAndPropertyStabilityId_StabilityPropertyId(
                                     classMineId, propId);
 
             if (valId == null) {
-                // Проектировщик очистил выбор — удаляем старую запись, если была
                 existingOpt.ifPresent(mineValueRepository::delete);
                 continue;
             }
