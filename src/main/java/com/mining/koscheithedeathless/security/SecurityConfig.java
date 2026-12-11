@@ -39,11 +39,12 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Аутентификация (логин, регистрация) — открыто
+                        // 1. Аутентификация — открыто
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // 2. Статика (HTML, JS, CSS) — открыто
+                        // 2. Статика — открыто (включая вложенные пути)
                         .requestMatchers("/shared/**", "/css/**", "/js/**", "/*.html").permitAll()
+                        .requestMatchers("/researchdesignorg/**").permitAll()
                         .requestMatchers("/admin/**", "/user/**").permitAll()
 
                         // 3. Справочники для формы регистрации — GET открыт всем
@@ -53,16 +54,19 @@ public class SecurityConfig {
                                 "/api/v1/roles/**"
                         ).permitAll()
 
-                        // 4. Админские эндпоинты
+                        // 4. Конструктор назначений горных выработок — только проектировщик и админ
+                        .requestMatchers("/api/working-purpose/**").hasAnyRole("DESIGNER", "ADMIN")
+
+                        // 5. Админские эндпоинты
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/organizations/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/roles/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/organization-types/**").hasRole("ADMIN")
 
-                        // 5. Любой другой API — только для аутентифицированных
+                        // 6. Любой другой API — только для аутентифицированных
                         .requestMatchers("/api/**").authenticated()
 
-                        // 6. Всё остальное (корень, error) — открыто
+                        // 7. Всё остальное — открыто
                         .anyRequest().permitAll()
                 )
                 .sessionManagement(session -> session
