@@ -9,7 +9,13 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "stability_property_values")
+@Table(
+        name = "stability_property_values",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_spv_property_value",
+                columnNames = {"property_stability_id", "stability_property_value_name_en"}
+        )
+)
 public class StabilityPropertyValue {
 
     @Id
@@ -20,12 +26,12 @@ public class StabilityPropertyValue {
     @JoinColumn(name = "property_stability_id", nullable = false)
     private StabilityProperty stabilityPropertyId;
 
-    @Column(nullable = true)
+    @Column(name = "stability_property_value_name_en", nullable = true)
     private String stabilityPropertyValueNameEn;
 
-    @Column(nullable = false)
+    @Column(name = "stability_property_value_name_ru", nullable = false)
     private String stabilityPropertyValueNameRu;
 
-    @Column(nullable = true)
+    @Column(name = "stability_property_value_description", nullable = true)
     private String stabilityPropertyValueDescription;
 }
