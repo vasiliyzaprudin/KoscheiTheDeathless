@@ -306,3 +306,31 @@ INSERT INTO class_property_stability (geological_stability_class_id, property_st
 (15, 15, false),
 (15, 16, false)
 ON CONFLICT (geological_stability_class_id, property_stability_id) DO NOTHING;
+
+
+-- ==========================================
+-- СПРАВОЧНИК КАТЕГОРИЙ ГОРНЫХ ВЫРАБОТОК
+-- ==========================================
+INSERT INTO working_categories (working_category_name, working_category_description) VALUES
+                                                                                         ('Капитальная',       'Описание категории'),
+                                                                                         ('Подготовительная',  'Описание категории'),
+                                                                                         ('Нарезная',          'Описание категории')
+ON CONFLICT (working_category_name) DO NOTHING;
+
+-- ==========================================
+-- СПРАВОЧНИК НАЗНАЧЕНИЙ ГОРНЫХ ВЫРАБОТОК
+-- ==========================================
+-- FK на категорию, поэтому подтягиваем id по имени через подзапрос
+INSERT INTO working_purposes (working_category_id, working_purpose_name, working_purpose_description)
+SELECT wc.working_category_id, v.purpose_name, v.purpose_description
+FROM (VALUES
+          ('Подготовительная', 'Транспортная',    'Описание назначения'),
+          ('Подготовительная', 'Вентиляционная',  'Описание назначения'),
+          ('Подготовительная', 'Закладочная',     'Описание назначения'),
+          ('Подготовительная', 'Разведочная',     'Описание назначения'),
+          ('Нарезная',         'Вентиляционная',  'Описание назначения'),
+          ('Нарезная',         'Закладочная',     'Описание назначения'),
+          ('Нарезная',         'Буровая',         'Описание назначения')
+     ) AS v(category_name, purpose_name, purpose_description)
+         JOIN working_categories wc ON wc.working_category_name = v.category_name
+ON CONFLICT (working_category_id, working_purpose_name) DO NOTHING;

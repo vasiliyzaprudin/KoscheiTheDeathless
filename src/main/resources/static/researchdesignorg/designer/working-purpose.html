@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Определение назначений горных выработок</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        h1 { color: #1f2d3d; margin-bottom: 20px; font-size: 24px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #1f2d3d; }
+        select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; border: 1px solid #e0e0e0; text-align: left; font-size: 14px; }
+        th { background: #f8f9fa; font-weight: 600; }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .btn-add { background: #2a7ae2; color: #fff; margin-top: 15px; }
+        .btn-save { background: #27ae60; color: #fff; margin-top: 20px; }
+        .btn-remove { background: #e74c3c; color: #fff; padding: 5px 10px; font-size: 12px; }
+        .btn:hover { opacity: 0.9; }
+        .error { color: #e74c3c; margin-top: 10px; }
+        .success { color: #27ae60; margin-top: 10px; }
+        input[type="number"] { width: 80px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Определение назначений горных выработок</h1>
+
+    <div class="form-group">
+        <label for="organizationSelect">Подземный рудник:</label>
+        <select id="organizationSelect">
+            <option value="">-- Выберите рудник --</option>
+        </select>
+    </div>
+
+    <table id="purposeTable">
+        <thead>
+        <tr>
+            <th>Категория выработки</th>
+            <th>Назначение выработки</th>
+            <th>Последовательность</th>
+            <th>Действие</th>
+        </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+
+    <button class="btn btn-add" onclick="addRow()">Добавить строку</button>
+    <button class="btn btn-save" onclick="saveScheme()">Сохранить схему</button>
+
+    <div id="message" class="error"></div>
+</div>
+
+<script>
+    let categories = [];
+    let purposes = [];
+
+    // Загрузка справочников при старте
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadOrganizations();
+        await loadCategoriesAndPurposes();
+    });
+
+    async function loadOrganizations() {
+        try {
+            const res = await fetch('/api/working-purpose/organizations');
+            const data = await res.json();
+            const select = document.getElementById('organizationSelect');
+            data.forEach(org => {
+                const opt = document.createElement('option');
+                opt.value = org.organizationId;
+                opt.textContent = org.organizationName;
+                select.appendChild(opt);
+            });
+        } catch (e) {
+            showError('Ошибка загрузки рудников: ' + e.message);
+        }
+    }
+
+    async function loadCategoriesAndPurposes() {
+        try {
+            const [catRes, purpRes] = await Promise.all([
+                fetch('/api/working-purpose/categories'),
+                fetch('/api/working-purpose/purposes')
+            ]);
+            categories = await catRes.json();
+            purposes = await purpRes.json();
+        } catch (e) {
+            showError('Ошибка загрузки справочников: ' + e.message);
+        }
+    }
+
+    function addRow() {
+        const tbody = document.getElementById('tableBody');
+        const row = document.createElement('tr');
+
+        // Категория
+        const catTd = document.createElement('td');
+        const catSelect = document.createElement('select');
+        catSelect.className = 'category-select';
+        categories.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.workingCategoryId;
+            opt.textContent = c.workingCategoryName;
+            catSelect.appendChild(opt);
+        });
+        catTd.appendChild(catSelect);
+
+        // Назначение (зависит от категории)
+        const purpTd = document.createElement('td');
+        const purpSelect = document.createElement('select');
+        purpSelect.className = 'purpose-select';
+        purpTd.appendChild(purpSelect);
+
+        const updatePurposes = () => {
+            const catId = parseInt(catSelect.value);
+            purpSelect.innerHTML = '';
+            const filtered = purposes.filter(p => p.workingCategory.workingCategoryId === catId);
+            filtered.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.workingPurposeId;
+                opt.textContent = p.workingPurposeName;
+                purpSelect.appendChild(opt);
+            });
+        };
+        catSelect.addEventListener('change', updatePurposes);
+        updatePurposes(); // Первичное заполнение
+
+        // Последовательность
+        const seqTd = document.createElement('td');
+        const seqInput = document.createElement('input');
+        seqInput.type = 'number';
+        seqInput.className = 'sequence-input';
+        seqInput.value = tbody.children.length + 1;
+        seqTd.appendChild(seqInput);
+
+        // Кнопка удаления
+        const actionTd = document.createElement('td');
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'btn btn-remove';
+        removeBtn.textContent = 'Удалить';
+        removeBtn.onclick = () => row.remove();
+        actionTd.appendChild(removeBtn);
+
+        row.appendChild(catTd);
+        row.appendChild(purpTd);
+        row.appendChild(seqTd);
+        row.appendChild(actionTd);
+        tbody.appendChild(row);
+    }
+
+    async function saveScheme() {
+        const orgId = document.getElementById('organizationSelect').value;
+        if (!orgId) {
+            showError('Выберите рудник');
+            return;
+        }
+
+        const rows = document.querySelectorAll('#tableBody tr');
+        if (rows.length === 0) {
+            showError('Добавьте хотя бы одну строку');
+            return;
+        }
+
+        const purposesDto = [];
+        rows.forEach(row => {
+            const catId = row.querySelector('.category-select').value;
+            const purpId = row.querySelector('.purpose-select').value;
+            const seq = row.querySelector('.sequence-input').value;
+            if (catId && purpId && seq) {
+                purposesDto.push({
+                    workingCategoryId: parseInt(catId),
+                    workingPurposeId: parseInt(purpId),
+                    sequenceNumber: parseInt(seq)
+                });
+            }
+        });
+
+        const payload = {
+            organizationId: parseInt(orgId),
+            purposes: purposesDto
+        };
+
+        try {
+            const res = await fetch('/api/working-purpose/scheme', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                showSuccess('Схема успешно сохранена!');
+            } else {
+                const err = await res.text();
+                showError('Ошибка сохранения: ' + err);
+            }
+        } catch (e) {
+            showError('Ошибка сети: ' + e.message);
+        }
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('message');
+        el.className = 'error';
+        el.textContent = msg;
+    }
+
+    function showSuccess(msg) {
+        const el = document.getElementById('message');
+        el.className = 'success';
+        el.textContent = msg;
+    }
+</script>
+</body>
+</html>
