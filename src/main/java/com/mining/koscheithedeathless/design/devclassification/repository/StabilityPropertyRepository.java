@@ -5,4 +5,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface PropertyStabilityRepository extends JpaRepository<StabilityProperty, Long> {}
+public interface StabilityPropertyRepository extends JpaRepository<StabilityProperty, Long> {}

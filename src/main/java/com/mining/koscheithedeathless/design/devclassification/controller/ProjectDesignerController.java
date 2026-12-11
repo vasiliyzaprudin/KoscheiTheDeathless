@@ -21,39 +21,40 @@ public class ProjectDesignerController {
 
     private final ProjectDesignerService designerService;
 
-    // researchdesignorg. Список всех рудников
+    // 1. Список всех рудников (организаций)
     @GetMapping("/mines")
-    public List<MineDto> getMines() {
+    public List<OrganizationDto> getMines() {
         return designerService.getAllMines().stream().map(m -> {
-            MineDto dto = new MineDto();
-            dto.setMineId(m.getOrganizationId());
-            dto.setMineName(m.getOrganizationName());
+            OrganizationDto dto = new OrganizationDto();
+            dto.setOrganizationId(m.getOrganizationId());
+            dto.setOrganizationName(m.getOrganizationName());
             return dto;
         }).toList();
     }
 
-    // 2. Список всех глобальных классов (для выпадающего списка)
+    // 2. Список всех глобальных классов
     @GetMapping("/global-classes")
-    public List<GlobalClassDto> getGlobalClasses() {
+    public List<GeologicalStabilityClassDto> getGlobalClasses() {
         return designerService.getAllGlobalClasses().stream().map(gc -> {
-            GlobalClassDto dto = new GlobalClassDto();
+            GeologicalStabilityClassDto dto = new GeologicalStabilityClassDto();
             dto.setGeologicalStabilityClassId(gc.getGeologicalStabilityClassId());
-            dto.setGeologicalStabilityClassCode(gc.getGeologicalStabilityClassCode());
+            // Если в DTO одно поле кода, берем русский
+            dto.setGeologicalStabilityClassCodeRu(gc.getGeologicalStabilityClassCodeRu());
             return dto;
         }).toList();
     }
 
     // 3. Классы, добавленные на конкретный рудник
     @GetMapping("/mines/{mineId}/classes")
-    public List<ClassMineDto> getClassesForMine(@PathVariable Long mineId) {
+    public List<MineGeologicalStabilityClassDto> getClassesForMine(@PathVariable Long mineId) {
         return designerService.getClassesForMine(mineId).stream().map(cm -> {
-            ClassMineDto dto = new ClassMineDto();
-            dto.setGeologicalStabilityClassMineId(cm.getMineGeologicalStabilityClassId());
-            dto.setGeologicalStabilityClassMineCode(cm.getMineGeologicalStabilityClassCode());
-            dto.setGlobalClassId(cm.getGeologicalStabilityClassId().getGeologicalStabilityClassId());
-            dto.setGlobalClassCode(cm.getGeologicalStabilityClassId().getGeologicalStabilityClassCode());
-            dto.setMineId(cm.getOrganizationId().getOrganizationId());
-            dto.setMineName(cm.getOrganizationId().getOrganizationName());
+            MineGeologicalStabilityClassDto dto = new MineGeologicalStabilityClassDto();
+            dto.setMineGeologicalStabilityClassId(cm.getMineGeologicalStabilityClassId());
+            dto.setMineGeologicalStabilityClassCode(cm.getMineGeologicalStabilityClassCode());
+            dto.setGeologicalStabilityClassId(cm.getGeologicalStabilityClassId().getGeologicalStabilityClassId());
+            dto.setGeologicalStabilityClassCodeRu(cm.getGeologicalStabilityClassId().getGeologicalStabilityClassCodeRu());
+            dto.setOrganizationId(cm.getOrganizationId().getOrganizationId());
+            dto.setOrganizationName(cm.getOrganizationId().getOrganizationName());
             return dto;
         }).toList();
     }
@@ -76,7 +77,7 @@ public class ProjectDesignerController {
 
     // 6. Данные для страницы настройки свойств
     @GetMapping("/classes/{classMineId}/properties")
-    public ClassPropertiesResponse getClassProperties(@PathVariable Long classMineId) {
+    public GeologicalStabilityClassesStabilityPropertyDto getClassProperties(@PathVariable Long classMineId) {
         MineGeologicalStabilityClass classMine = designerService.getClassMineById(classMineId);
         Long globalClassId = classMine.getGeologicalStabilityClassId().getGeologicalStabilityClassId();
 
@@ -90,31 +91,39 @@ public class ProjectDesignerController {
         List<MinePropertyStabilityValues> saved = designerService.getSavedValuesForClassMine(classMineId);
 
         // Доступные значения
-        Map<Long, List<RangeValueDto>> availableValues = properties.stream()
+        Map<Long, List<StabilityPropertyValueDto>> availableValues = properties.stream()
                 .collect(Collectors.toMap(
                         StabilityProperty::getStabilityPropertyId,
                         prop -> designerService.getValuesForProperty(prop.getStabilityPropertyId())
                                 .stream().map(v -> {
-                                    RangeValueDto dto = new RangeValueDto();
-                                    dto.setValuePropertyStabilityId(v.getStabilityPropertyValueId());
-                                    dto.setRangeValuePropertyStabilityNameRu(v.getRangeValuePropertyStabilityNameRu());
+                                    StabilityPropertyValueDto dto = new StabilityPropertyValueDto();
+                                    dto.setStabilityPropertyValueId(v.getStabilityPropertyValueId());
+                                    dto.setStabilityPropertyValueNameRu(v.getStabilityPropertyValueNameRu());
                                     return dto;
                                 }).toList()
                 ));
 
-        ClassPropertiesResponse response = new ClassPropertiesResponse();
-        response.setGeologicalStabilityClassMineId(classMine.getMineGeologicalStabilityClassId());
-        response.setGeologicalStabilityClassMineCode(classMine.getMineGeologicalStabilityClassCode());
-        response.setGlobalClassCode(classMine.getGeologicalStabilityClassId().getGeologicalStabilityClassCode());
-        response.setMineId(classMine.getOrganizationId().getOrganizationId());
+        GeologicalStabilityClassesStabilityPropertyDto response = new GeologicalStabilityClassesStabilityPropertyDto();
+
+        // Заполняем контекст
+        response.setMineGeologicalStabilityClassId(classMine.getMineGeologicalStabilityClassId());
+        response.setMineGeologicalStabilityClassCode(classMine.getMineGeologicalStabilityClassCode());
+        response.setMineGeologicalStabilityClassDescription(classMine.getMineGeologicalStabilityClassDescription());
+        response.setGeologicalStabilityClassId(classMine.getGeologicalStabilityClassId().getGeologicalStabilityClassId());
+        response.setGeologicalStabilityClassCodeRu(classMine.getGeologicalStabilityClassId().getGeologicalStabilityClassCodeRu());
+        response.setOrganizationId(classMine.getOrganizationId().getOrganizationId());
+        response.setOrganizationName(classMine.getOrganizationId().getOrganizationName());
 
         // Собираем PropertyDto с isRequired из связи
+        // ВНИМАНИЕ: В твоем 7-м DTO список называется List<StabilityPropertyDto> properties (если ты оставил его)
+        // Но так как мы решили использовать GeologicalStabilityClassesStabilityPropertyDto как контейнер,
+        // я предполагаю, что там поля свойств называются так:
         response.setProperties(links.stream().map(link -> {
             StabilityProperty p = link.getStabilityPropertyId();
-            PropertyDto dto = new PropertyDto();
-            dto.setPropertyStabilityId(p.getStabilityPropertyId());
-            dto.setPropertyStabilityNameRu(p.getStabilityPropertyDescription());
-            dto.setUnit(p.getUnit());
+            StabilityPropertyDto dto = new StabilityPropertyDto();
+            dto.setStabilityPropertyId(p.getStabilityPropertyId());
+            dto.setStabilityPropertyNameRu(p.getStabilityPropertyNameRu());
+            dto.setStabilityPropertyDescription(p.getStabilityPropertyDescription());
             dto.setRequired(link.isRequired());
             return dto;
         }).toList());
@@ -122,9 +131,9 @@ public class ProjectDesignerController {
         response.setAvailableValues(availableValues);
 
         response.setSavedValues(saved.stream().map(s -> {
-            SavedValueDto dto = new SavedValueDto();
-            dto.setPropertyStabilityId(s.getPropertyStabilityId().getStabilityPropertyId());
-            dto.setValuePropertyStabilityId(s.getPropertyStabilityValueId() != null ?
+            MinePropertyStabilityValuesDto dto = new MinePropertyStabilityValuesDto();
+            dto.setStabilityPropertyId(s.getPropertyStabilityId().getStabilityPropertyId());
+            dto.setStabilityPropertyValueId(s.getPropertyStabilityValueId() != null ?
                     s.getPropertyStabilityValueId().getStabilityPropertyValueId() : null);
             return dto;
         }).toList());
