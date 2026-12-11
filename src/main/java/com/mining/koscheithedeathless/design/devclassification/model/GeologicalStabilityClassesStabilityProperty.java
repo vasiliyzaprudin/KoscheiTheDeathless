@@ -9,7 +9,13 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "geological_stability_classes_stability_properties")
+@Table(
+        name = "geological_stability_classes_stability_properties",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_gscsp_class_property",
+                columnNames = {"geological_stability_class_id", "property_stability_id"}
+        )
+)
 public class GeologicalStabilityClassesStabilityProperty {
 
     @Id
@@ -24,6 +30,6 @@ public class GeologicalStabilityClassesStabilityProperty {
     @JoinColumn(name = "property_stability_id", nullable = false)
     private StabilityProperty stabilityPropertyId;
 
-    @Column(nullable = false)
+    @Column(name = "is_required", nullable = false)
     private boolean isRequired;
 }
