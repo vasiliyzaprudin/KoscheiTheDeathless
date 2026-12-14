@@ -88,6 +88,26 @@
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+
         select:focus, input:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
@@ -251,6 +271,11 @@
             <input type="text" id="schemeCodeInput" placeholder="Например, UB-MAIN-SCHEME" required>
         </div>
 
+        <div class="form-group">
+            <label for="schemeDescriptionInput">Описание схемы</label>
+            <textarea id="schemeDescriptionInput" rows="3" placeholder="Опишите, почему выбрана такая схема назначений..."></textarea>
+        </div>
+
         <table id="modalRows">
             <thead>
             <tr>
@@ -356,18 +381,31 @@
             return;
         }
 
-        schemes.forEach((scheme, idx) => {
+        schemes.forEach((scheme) => {
             const card = document.createElement('div');
             card.className = 'scheme-card';
 
             const header = document.createElement('div');
             header.className = 'scheme-header';
 
+            // Левая часть: код + описание
+            const titleBlock = document.createElement('div');
+            titleBlock.style.flex = '1';
+
             const title = document.createElement('h3');
             title.textContent = scheme.mineWorkingPurposeSchemeCode
                 ? `Схема ${scheme.mineWorkingPurposeSchemeCode}`
                 : 'Схема без кода';
-            header.appendChild(title);
+            titleBlock.appendChild(title);
+
+            if (scheme.mineWorkingPurposeSchemeDescription) {
+                const desc = document.createElement('p');
+                desc.style.cssText = 'margin: 4px 0 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; white-space: pre-wrap;';
+                desc.textContent = scheme.mineWorkingPurposeSchemeDescription;
+                titleBlock.appendChild(desc);
+            }
+
+            header.appendChild(titleBlock);
 
             const actions = document.createElement('div');
             actions.className = 'scheme-actions';
@@ -389,15 +427,15 @@
 
             const table = document.createElement('table');
             table.innerHTML = `
-                <thead>
-                    <tr>
-                        <th>Категория выработки</th>
-                        <th>Назначение выработки</th>
-                        <th style="width: 100px;">Порядок</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            `;
+            <thead>
+                <tr>
+                    <th>Категория выработки</th>
+                    <th>Назначение выработки</th>
+                    <th style="width: 100px;">Порядок</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
             const tbody = table.querySelector('tbody');
 
             const rows = (scheme.purposes || []).slice().sort(
@@ -407,10 +445,10 @@
             rows.forEach(p => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${p.workingCategoryName ?? ''}</td>
-                    <td>${p.workingPurposeName ?? ''}</td>
-                    <td>${p.sequenceNumber}</td>
-                `;
+                <td>${p.workingCategoryName ?? ''}</td>
+                <td>${p.workingPurposeName ?? ''}</td>
+                <td>${p.sequenceNumber}</td>
+            `;
                 tbody.appendChild(tr);
             });
 
@@ -427,6 +465,7 @@
         }
         document.getElementById('modalTitle').textContent = 'Добавить схему';
         document.getElementById('schemeCodeInput').value = '';
+        document.getElementById('schemeDescriptionInput').value = '';
         document.getElementById('editingSchemeId').value = '';
         document.getElementById('modalTableBody').innerHTML = '';
         addModalRow();
@@ -437,6 +476,7 @@
     function openEditSchemeModal(scheme) {
         document.getElementById('modalTitle').textContent = 'Редактировать схему';
         document.getElementById('schemeCodeInput').value = scheme.mineWorkingPurposeSchemeCode || '';
+        document.getElementById('schemeDescriptionInput').value = scheme.mineWorkingPurposeSchemeDescription || '';
         document.getElementById('editingSchemeId').value = scheme.mineWorkingPurposeSchemeId;
         const tbody = document.getElementById('modalTableBody');
         tbody.innerHTML = '';
@@ -549,6 +589,12 @@
             return;
         }
 
+        const schemeDescription = document.getElementById('schemeDescriptionInput').value.trim();
+        if (!schemeDescription) {
+            showError('Введите описание схемы');
+            return;
+        }
+        
         const orgId = document.getElementById('organizationSelect').value;
         if (!orgId) { showError('Выберите рудник'); return; }
 
@@ -588,6 +634,7 @@
         const payload = {
             organizationId: parseInt(orgId),
             mineWorkingPurposeSchemeCode: schemeCode,
+            mineWorkingPurposeSchemeDescription: schemeDescription || null,
             purposes: purposesDto
         };
 

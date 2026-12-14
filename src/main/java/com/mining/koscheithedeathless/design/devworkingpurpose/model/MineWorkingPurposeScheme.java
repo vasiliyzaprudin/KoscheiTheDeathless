@@ -23,6 +23,9 @@ public class MineWorkingPurposeScheme {
     @Column(name = "mine_working_purpose_scheme_code", nullable = false, length = 50)
     private String mineWorkingPurposeSchemeCode;
 
+    @Column(name = "mine_working_purpose_scheme_description", columnDefinition = "TEXT")
+    private String mineWorkingPurposeSchemeDescription;
+
     @OneToMany(mappedBy = "scheme", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MineWorkingPurpose> purposes;
 }

@@ -31,7 +31,8 @@ public class MineWorkingPurposeService {
         return schemes.stream().map(scheme -> {
             MineWorkingPurposeSchemeDto dto = new MineWorkingPurposeSchemeDto();
             dto.setMineWorkingPurposeSchemeId(scheme.getMineWorkingPurposeSchemeId());
-            dto.setMineWorkingPurposeSchemeCode(scheme.getMineWorkingPurposeSchemeCode()); // Теперь код берется из БД
+            dto.setMineWorkingPurposeSchemeCode(scheme.getMineWorkingPurposeSchemeCode());
+            dto.setMineWorkingPurposeSchemeDescription(scheme.getMineWorkingPurposeSchemeDescription());
 
             List<MineWorkingPurposeDto> purposeDtos = scheme.getPurposes().stream()
                     .sorted(Comparator.comparing(MineWorkingPurpose::getSequenceNumber))
@@ -52,13 +53,22 @@ public class MineWorkingPurposeService {
 
     @Transactional
     public void saveScheme(MineWorkingPurposeSchemeDto dto) {
+        if (dto.getMineWorkingPurposeSchemeCode() == null
+                || dto.getMineWorkingPurposeSchemeCode().isBlank()) {
+            throw new RuntimeException("Код схемы обязателен");
+        }
+        if (dto.getMineWorkingPurposeSchemeDescription() == null
+                || dto.getMineWorkingPurposeSchemeDescription().isBlank()) {
+            throw new RuntimeException("Описание схемы обязательно");
+        }
+
         Organization org = organizationRepository.findById(dto.getOrganizationId())
                 .orElseThrow(() -> new RuntimeException("Organization not found"));
 
         MineWorkingPurposeScheme scheme = new MineWorkingPurposeScheme();
         scheme.setOrganization(org);
-        // ИСПРАВЛЕНО: Сохраняем код схемы при создании
         scheme.setMineWorkingPurposeSchemeCode(dto.getMineWorkingPurposeSchemeCode());
+        scheme.setMineWorkingPurposeSchemeDescription(dto.getMineWorkingPurposeSchemeDescription());
 
         List<MineWorkingPurpose> purposes = new ArrayList<>();
         for (MineWorkingPurposeDto pDto : dto.getPurposes()) {
@@ -80,10 +90,21 @@ public class MineWorkingPurposeService {
 
     @Transactional
     public void updateScheme(Long id, MineWorkingPurposeSchemeDto dto) {
+        if (dto.getMineWorkingPurposeSchemeCode() == null
+                || dto.getMineWorkingPurposeSchemeCode().isBlank()) {
+            throw new RuntimeException("Код схемы обязателен");
+        }
+        if (dto.getMineWorkingPurposeSchemeDescription() == null
+                || dto.getMineWorkingPurposeSchemeDescription().isBlank()) {
+            throw new RuntimeException("Описание схемы обязательно");
+        }
+
         MineWorkingPurposeScheme scheme = schemeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Scheme not found"));
-        
+
         scheme.setMineWorkingPurposeSchemeCode(dto.getMineWorkingPurposeSchemeCode());
+        scheme.setMineWorkingPurposeSchemeDescription(dto.getMineWorkingPurposeSchemeDescription());
+
 
         scheme.getPurposes().clear();
 
