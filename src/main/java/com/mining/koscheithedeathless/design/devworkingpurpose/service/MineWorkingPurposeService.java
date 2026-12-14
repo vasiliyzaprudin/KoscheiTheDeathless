@@ -6,12 +6,14 @@ import com.mining.koscheithedeathless.design.devworkingpurpose.model.*;
 import com.mining.koscheithedeathless.design.devworkingpurpose.repository.*;
 import com.mining.koscheithedeathless.organization.model.Organization;
 import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +24,32 @@ public class MineWorkingPurposeService {
     private final WorkingPurposeRepository purposeRepository;
     private final OrganizationRepository organizationRepository;
 
+    @Transactional(readOnly = true)
+    public List<MineWorkingPurposeSchemeDto> getSchemesByOrganization(Long organizationId) {
+        List<MineWorkingPurposeScheme> schemes = schemeRepository.findByOrganizationOrganizationId(organizationId);
+
+        return schemes.stream().map(scheme -> {
+            MineWorkingPurposeSchemeDto dto = new MineWorkingPurposeSchemeDto();
+            dto.setMineWorkingPurposeSchemeId(scheme.getMineWorkingPurposeSchemeId());
+            dto.setMineWorkingPurposeSchemeCode(scheme.getMineWorkingPurposeSchemeCode()); // Теперь код берется из БД
+
+            List<MineWorkingPurposeDto> purposeDtos = scheme.getPurposes().stream()
+                    .sorted(Comparator.comparing(MineWorkingPurpose::getSequenceNumber))
+                    .map(p -> {
+                        MineWorkingPurposeDto pDto = new MineWorkingPurposeDto();
+                        pDto.setWorkingCategoryId(p.getWorkingCategory().getWorkingCategoryId());
+                        pDto.setWorkingCategoryName(p.getWorkingCategory().getWorkingCategoryName());
+                        pDto.setWorkingPurposeId(p.getWorkingPurpose().getWorkingPurposeId());
+                        pDto.setWorkingPurposeName(p.getWorkingPurpose().getWorkingPurposeName());
+                        pDto.setSequenceNumber(p.getSequenceNumber());
+                        return pDto;
+                    }).collect(Collectors.toList());
+
+            dto.setPurposes(purposeDtos);
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
     @Transactional
     public void saveScheme(MineWorkingPurposeSchemeDto dto) {
         Organization org = organizationRepository.findById(dto.getOrganizationId())
@@ -29,6 +57,8 @@ public class MineWorkingPurposeService {
 
         MineWorkingPurposeScheme scheme = new MineWorkingPurposeScheme();
         scheme.setOrganization(org);
+        // ИСПРАВЛЕНО: Сохраняем код схемы при создании
+        scheme.setMineWorkingPurposeSchemeCode(dto.getMineWorkingPurposeSchemeCode());
 
         List<MineWorkingPurpose> purposes = new ArrayList<>();
         for (MineWorkingPurposeDto pDto : dto.getPurposes()) {
@@ -45,6 +75,31 @@ public class MineWorkingPurposeService {
             purposes.add(mwp);
         }
         scheme.setPurposes(purposes);
+        schemeRepository.save(scheme);
+    }
+
+    @Transactional
+    public void updateScheme(Long id, MineWorkingPurposeSchemeDto dto) {
+        MineWorkingPurposeScheme scheme = schemeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Scheme not found"));
+        
+        scheme.setMineWorkingPurposeSchemeCode(dto.getMineWorkingPurposeSchemeCode());
+
+        scheme.getPurposes().clear();
+
+        for (MineWorkingPurposeDto pDto : dto.getPurposes()) {
+            WorkingCategory category = categoryRepository.findById(pDto.getWorkingCategoryId())
+                    .orElseThrow(() -> new RuntimeException("Category not found"));
+            WorkingPurpose purpose = purposeRepository.findById(pDto.getWorkingPurposeId())
+                    .orElseThrow(() -> new RuntimeException("Purpose not found"));
+
+            MineWorkingPurpose mwp = new MineWorkingPurpose();
+            mwp.setScheme(scheme);
+            mwp.setWorkingCategory(category);
+            mwp.setWorkingPurpose(purpose);
+            mwp.setSequenceNumber(pDto.getSequenceNumber());
+            scheme.getPurposes().add(mwp);
+        }
         schemeRepository.save(scheme);
     }
 }

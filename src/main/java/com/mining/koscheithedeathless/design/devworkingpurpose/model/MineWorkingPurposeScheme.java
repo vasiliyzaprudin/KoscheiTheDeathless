@@ -20,6 +20,9 @@ public class MineWorkingPurposeScheme {
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
 
+    @Column(name = "mine_working_purpose_scheme_code", nullable = false, length = 50)
+    private String mineWorkingPurposeSchemeCode;
+
     @OneToMany(mappedBy = "scheme", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MineWorkingPurpose> purposes;
 }

@@ -151,7 +151,7 @@
 
 <script src="/shared/js/api.js"></script>
 <script>
-    // === Показ/скрытие пароля ===
+
     const passwordInput = document.getElementById('password');
     const toggleBtn = document.getElementById('togglePassword');
     const eyeIcon = document.getElementById('eyeIcon');
@@ -177,7 +177,6 @@
         }
     });
 
-    // === Отправка формы ===
     const loginForm = document.getElementById('loginForm');
     const errDiv = document.getElementById('errorMsg');
     const submitBtn = document.getElementById('submitBtn');
@@ -195,13 +194,10 @@
         try {
             const response = await API.post('/api/auth/login', payload);
 
-            // Токен
             if (response.token) {
                 localStorage.setItem('jwt', response.token);
             }
 
-            // Роль: ожидаем roleCode ("ADMIN", "TUNNELER", ...)
-            // Fallback на старое поле response.role, если бэкенд ещё не обновлён
             const roleCode = response.roleCode || response.role;
 
             if (!roleCode) {
