@@ -8,5 +8,6 @@ public class MineWorkingPurposeSchemeDto {
     private Long mineWorkingPurposeSchemeId;
     private Long organizationId;
     private String mineWorkingPurposeSchemeCode;
+    private String mineWorkingPurposeSchemeDescription;
     private List<MineWorkingPurposeDto> purposes;
 }
