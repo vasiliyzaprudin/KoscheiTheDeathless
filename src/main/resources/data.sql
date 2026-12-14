@@ -366,12 +366,12 @@ ON CONFLICT (working_category_name) DO NOTHING;
 -- ==========================================
 -- СПРАВОЧНИК НАЗНАЧЕНИЙ ГОРНЫХ ВЫРАБОТОК
 -- ==========================================
--- ВАЖНО: ON CONFLICT (working_category_id, working_purpose_name) требует
--- составного уникального ключа в таблице working_purposes.
--- Если его нет — замените строку на: ON CONFLICT DO NOTHING;
+
 INSERT INTO working_purposes (working_category_id, working_purpose_name, working_purpose_description)
 SELECT wc.working_category_id, v.purpose_name, v.purpose_description
 FROM (VALUES
+          ('Капитальная', 'Транспортная',    'Описание назначения'),
+          ('Капитальная', 'Вентиляционная',    'Описание назначения'),
           ('Подготовительная', 'Транспортная',    'Описание назначения'),
           ('Подготовительная', 'Вентиляционная',  'Описание назначения'),
           ('Подготовительная', 'Закладочная',     'Описание назначения'),

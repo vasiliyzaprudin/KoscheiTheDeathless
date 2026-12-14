@@ -2,70 +2,305 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Определение назначений горных выработок</title>
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-        h1 { color: #1f2d3d; margin-bottom: 20px; font-size: 24px; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; color: #1f2d3d; }
-        select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 10px; border: 1px solid #e0e0e0; text-align: left; font-size: 14px; }
-        th { background: #f8f9fa; font-weight: 600; }
-        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
-        .btn-add { background: #2a7ae2; color: #fff; margin-top: 15px; }
-        .btn-save { background: #27ae60; color: #fff; margin-top: 20px; }
-        .btn-remove { background: #e74c3c; color: #fff; padding: 5px 10px; font-size: 12px; }
-        .btn:hover { opacity: 0.9; }
-        .error { color: #e74c3c; margin-top: 10px; }
-        .success { color: #27ae60; margin-top: 10px; }
-        input[type="number"] { width: 80px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-soft: #fffbeb;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background:
+                    radial-gradient(1200px 600px at 10% -10%, #e0ecff 0%, transparent 60%),
+                    radial-gradient(900px 500px at 100% 0%, #e6fff6 0%, transparent 55%),
+                    var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #374151; }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { background: #9db8d8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-success { background: var(--success); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); }
+        .btn-success:hover { background: #059669; }
+
+        .btn-danger { background: var(--danger); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25); }
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+            box-shadow: none;
+        }
+        .btn-ghost:hover { background: #f9fafb; }
+
+        .btn-sm { padding: 8px 12px; font-size: 13px; }
+        .btn-xs { padding: 4px 8px; font-size: 12px; }
+
+        /* Таблицы */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border: 1px solid var(--line); text-align: left; font-size: 14px; }
+        th { background: #f8f9fa; font-weight: 600; color: #374151; }
+
+        /* Карточка схемы */
+        .scheme-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .scheme-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .scheme-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
+        .scheme-actions { display: flex; gap: 8px; }
+
+        .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--surface); border-radius: var(--radius); padding: 28px;
+            width: 800px; max-width: 95%; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .modal h2 { margin: 0 0 20px 0; font-size: 20px; font-weight: 700; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+        /* --- НОВЫЕ СТИЛИ ДЛЯ TOAST УВЕДОМЛЕНИЙ --- */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none; /* Чтобы не блокировать клики под контейнером */
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            animation: toastSlideIn 0.3s ease forwards;
+            pointer-events: auto;
+            min-width: 250px;
+            max-width: 400px;
+        }
+
+        .toast-success { background-color: var(--success); }
+        .toast-error { background-color: var(--danger); }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes toastFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .toast.hiding {
+            animation: toastFadeOut 0.3s ease forwards;
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>Определение назначений горных выработок</h1>
-
-    <div class="form-group">
-        <label for="organizationSelect">Подземный рудник:</label>
-        <select id="organizationSelect">
-            <option value="">-- Выберите рудник --</option>
-        </select>
+    <div class="page-header">
+        <h1>Определение назначений горных выработок</h1>
+        <p class="subtitle">Настройка схем назначений для подземных рудников</p>
     </div>
 
-    <table id="purposeTable">
-        <thead>
-        <tr>
-            <th>Категория выработки</th>
-            <th>Назначение выработки</th>
-            <th>Последовательность</th>
-            <th>Действие</th>
-        </tr>
-        </thead>
-        <tbody id="tableBody">
-        </tbody>
-    </table>
+    <div class="panel">
+        <div class="form-group">
+            <label for="organizationSelect">Подземный рудник</label>
+            <select id="organizationSelect">
+                <option value="">— Выберите рудник —</option>
+            </select>
+        </div>
 
-    <button class="btn btn-add" onclick="addRow()">Добавить строку</button>
-    <button class="btn btn-save" onclick="saveScheme()">Сохранить схему</button>
+        <div class="toolbar">
+            <button class="btn" onclick="openAddSchemeModal()">Добавить схему</button>
+        </div>
+        <!-- Блок #message убран отсюда -->
+    </div>
 
-    <div id="message" class="error"></div>
+    <div id="schemesContainer"></div>
+</div>
+
+<!-- Контейнер для всплывающих уведомлений -->
+<div id="toastContainer"></div>
+
+<div class="modal-overlay" id="schemeModal">
+    <div class="modal">
+        <h2 id="modalTitle">Добавить схему</h2>
+        <input type="hidden" id="editingSchemeId" value="">
+
+        <div class="form-group">
+            <label for="schemeCodeInput">Код схемы</label>
+            <input type="text" id="schemeCodeInput" placeholder="Например, UB-MAIN-SCHEME" required>
+        </div>
+
+        <table id="modalRows">
+            <thead>
+            <tr>
+                <th>Категория выработки</th>
+                <th>Назначение выработки</th>
+                <th style="width: 100px;">Порядок</th>
+                <th style="width: 50px;"></th>
+            </tr>
+            </thead>
+            <tbody id="modalTableBody"></tbody>
+        </table>
+
+        <button class="btn btn-ghost btn-sm" style="margin-top:16px;" onclick="addModalRow()">+ Добавить строку</button>
+
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+            <button class="btn btn-success" onclick="saveScheme()">Сохранить</button>
+        </div>
+    </div>
 </div>
 
 <script>
+    const API = '/api/working-purpose';
     let categories = [];
     let purposes = [];
+    let schemes = [];
 
-    // Загрузка справочников при старте
+    async function apiFetch(url, options = {}) {
+        const token = localStorage.getItem('jwt');
+        const headers = {
+            ...(options.headers || {}),
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        };
+        const res = await fetch(url, { ...options, headers });
+
+        if (res.status === 401) throw new Error('Не авторизован. Войдите в систему заново.');
+        if (res.status === 403) throw new Error('Нет прав для выполнения операции.');
+        return res;
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
         await loadOrganizations();
         await loadCategoriesAndPurposes();
+
+        document.getElementById('organizationSelect').addEventListener('change', onOrgChange);
     });
 
     async function loadOrganizations() {
         try {
-            const res = await fetch('/api/working-purpose/organizations');
+            const res = await apiFetch(`${API}/organizations`);
             const data = await res.json();
             const select = document.getElementById('organizationSelect');
             data.forEach(org => {
@@ -82,8 +317,8 @@
     async function loadCategoriesAndPurposes() {
         try {
             const [catRes, purpRes] = await Promise.all([
-                fetch('/api/working-purpose/categories'),
-                fetch('/api/working-purpose/purposes')
+                apiFetch(`${API}/categories`),
+                apiFetch(`${API}/purposes`)
             ]);
             categories = await catRes.json();
             purposes = await purpRes.json();
@@ -92,23 +327,165 @@
         }
     }
 
-    function addRow() {
-        const tbody = document.getElementById('tableBody');
+    async function onOrgChange() {
+        const orgId = document.getElementById('organizationSelect').value;
+        schemes = [];
+        renderSchemes();
+        if (!orgId) return;
+
+        try {
+            const res = await apiFetch(`${API}/schemes?organizationId=${orgId}`);
+            if (res.ok) {
+                schemes = await res.json();
+                renderSchemes();
+            } else {
+                showError('Не удалось загрузить схемы');
+            }
+        } catch (e) {
+            showError('Ошибка загрузки схем: ' + e.message);
+        }
+    }
+
+    // ---------- Рендер списка схем ----------
+    function renderSchemes() {
+        const container = document.getElementById('schemesContainer');
+        container.innerHTML = '';
+
+        if (schemes.length === 0) {
+            container.innerHTML = '<div class="panel"><div class="empty">Схем пока нет. Нажмите «Добавить схему».</div></div>';
+            return;
+        }
+
+        schemes.forEach((scheme, idx) => {
+            const card = document.createElement('div');
+            card.className = 'scheme-card';
+
+            const header = document.createElement('div');
+            header.className = 'scheme-header';
+
+            const title = document.createElement('h3');
+            title.textContent = scheme.mineWorkingPurposeSchemeCode
+                ? `Схема ${scheme.mineWorkingPurposeSchemeCode}`
+                : 'Схема без кода';
+            header.appendChild(title);
+
+            const actions = document.createElement('div');
+            actions.className = 'scheme-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn btn-ghost btn-sm';
+            editBtn.textContent = 'Редактировать';
+            editBtn.onclick = () => openEditSchemeModal(scheme);
+            actions.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Удалить';
+            delBtn.onclick = () => deleteScheme(scheme.mineWorkingPurposeSchemeId);
+            actions.appendChild(delBtn);
+
+            header.appendChild(actions);
+            card.appendChild(header);
+
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Категория выработки</th>
+                        <th>Назначение выработки</th>
+                        <th style="width: 100px;">Порядок</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            const tbody = table.querySelector('tbody');
+
+            const rows = (scheme.purposes || []).slice().sort(
+                (a, b) => a.sequenceNumber - b.sequenceNumber
+            );
+
+            rows.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.workingCategoryName ?? ''}</td>
+                    <td>${p.workingPurposeName ?? ''}</td>
+                    <td>${p.sequenceNumber}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            card.appendChild(table);
+            container.appendChild(card);
+        });
+    }
+
+    // ---------- Модальное окно ----------
+    function openAddSchemeModal() {
+        if (!document.getElementById('organizationSelect').value) {
+            showError('Сначала выберите рудник');
+            return;
+        }
+        document.getElementById('modalTitle').textContent = 'Добавить схему';
+        document.getElementById('schemeCodeInput').value = '';
+        document.getElementById('editingSchemeId').value = '';
+        document.getElementById('modalTableBody').innerHTML = '';
+        addModalRow();
+        document.getElementById('schemeModal').classList.add('active');
+        hideMsg();
+    }
+
+    function openEditSchemeModal(scheme) {
+        document.getElementById('modalTitle').textContent = 'Редактировать схему';
+        document.getElementById('schemeCodeInput').value = scheme.mineWorkingPurposeSchemeCode || '';
+        document.getElementById('editingSchemeId').value = scheme.mineWorkingPurposeSchemeId;
+        const tbody = document.getElementById('modalTableBody');
+        tbody.innerHTML = '';
+
+        const sorted = (scheme.purposes || []).slice().sort(
+            (a, b) => a.sequenceNumber - b.sequenceNumber
+        );
+
+        if (sorted.length === 0) {
+            addModalRow();
+        } else {
+            sorted.forEach(p => addModalRow(p));
+        }
+
+        document.getElementById('schemeModal').classList.add('active');
+        hideMsg();
+    }
+
+    function closeModal() {
+        document.getElementById('schemeModal').classList.remove('active');
+    }
+
+    function addModalRow(data = null) {
+        const tbody = document.getElementById('modalTableBody');
         const row = document.createElement('tr');
 
         // Категория
         const catTd = document.createElement('td');
         const catSelect = document.createElement('select');
         catSelect.className = 'category-select';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = "";
+        defaultOpt.textContent = "— Выберите категорию —";
+        catSelect.appendChild(defaultOpt);
+
         categories.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.workingCategoryId;
             opt.textContent = c.workingCategoryName;
             catSelect.appendChild(opt);
         });
+
+        if (data?.workingCategoryId) {
+            catSelect.value = data.workingCategoryId;
+        }
         catTd.appendChild(catSelect);
 
-        // Назначение (зависит от категории)
+        // Назначение
         const purpTd = document.createElement('td');
         const purpSelect = document.createElement('select');
         purpSelect.className = 'purpose-select';
@@ -117,30 +494,44 @@
         const updatePurposes = () => {
             const catId = parseInt(catSelect.value);
             purpSelect.innerHTML = '';
-            const filtered = purposes.filter(p => p.workingCategory.workingCategoryId === catId);
+
+            const defaultPurpOpt = document.createElement('option');
+            defaultPurpOpt.value = "";
+            defaultPurpOpt.textContent = catId ? "— Выберите назначение —" : "— Сначала выберите категорию —";
+            purpSelect.appendChild(defaultPurpOpt);
+
+            if (!catId) return;
+
+            const filtered = purposes.filter(p => p.workingCategory?.workingCategoryId === catId);
             filtered.forEach(p => {
                 const opt = document.createElement('option');
                 opt.value = p.workingPurposeId;
                 opt.textContent = p.workingPurposeName;
                 purpSelect.appendChild(opt);
             });
-        };
-        catSelect.addEventListener('change', updatePurposes);
-        updatePurposes(); // Первичное заполнение
 
-        // Последовательность
+            if (data?.workingPurposeId && Array.from(purpSelect.options).some(o => +o.value === data.workingPurposeId)) {
+                purpSelect.value = data.workingPurposeId;
+            }
+        };
+
+        catSelect.addEventListener('change', updatePurposes);
+        updatePurposes();
+
+        // Порядок
         const seqTd = document.createElement('td');
         const seqInput = document.createElement('input');
         seqInput.type = 'number';
         seqInput.className = 'sequence-input';
-        seqInput.value = tbody.children.length + 1;
+        seqInput.min = 1;
+        seqInput.value = data?.sequenceNumber ?? (tbody.children.length + 1);
         seqTd.appendChild(seqInput);
 
-        // Кнопка удаления
+        // Удалить строку
         const actionTd = document.createElement('td');
         const removeBtn = document.createElement('button');
-        removeBtn.className = 'btn btn-remove';
-        removeBtn.textContent = 'Удалить';
+        removeBtn.className = 'btn btn-danger btn-xs';
+        removeBtn.textContent = '✕';
         removeBtn.onclick = () => row.remove();
         actionTd.appendChild(removeBtn);
 
@@ -152,24 +543,30 @@
     }
 
     async function saveScheme() {
-        const orgId = document.getElementById('organizationSelect').value;
-        if (!orgId) {
-            showError('Выберите рудник');
+        const schemeCode = document.getElementById('schemeCodeInput').value.trim();
+        if (!schemeCode) {
+            showError('Введите код схемы');
             return;
         }
 
-        const rows = document.querySelectorAll('#tableBody tr');
-        if (rows.length === 0) {
-            showError('Добавьте хотя бы одну строку');
-            return;
-        }
+        const orgId = document.getElementById('organizationSelect').value;
+        if (!orgId) { showError('Выберите рудник'); return; }
+
+        const editingId = document.getElementById('editingSchemeId').value;
+        const rows = document.querySelectorAll('#modalTableBody tr');
+        if (rows.length === 0) { showError('Добавьте хотя бы одну строку'); return; }
 
         const purposesDto = [];
+        let hasError = false;
+
         rows.forEach(row => {
             const catId = row.querySelector('.category-select').value;
             const purpId = row.querySelector('.purpose-select').value;
             const seq = row.querySelector('.sequence-input').value;
-            if (catId && purpId && seq) {
+
+            if (!catId || !purpId || !seq) {
+                hasError = true;
+            } else {
                 purposesDto.push({
                     workingCategoryId: parseInt(catId),
                     workingPurposeId: parseInt(purpId),
@@ -178,39 +575,83 @@
             }
         });
 
+        if (hasError) {
+            showError('Заполните все поля в таблице корректно');
+            return;
+        }
+
+        if (purposesDto.length === 0) {
+            showError('Добавьте хотя бы одну строку');
+            return;
+        }
+
         const payload = {
             organizationId: parseInt(orgId),
+            mineWorkingPurposeSchemeCode: schemeCode,
             purposes: purposesDto
         };
 
+        if (editingId) {
+            payload.mineWorkingPurposeSchemeId = parseInt(editingId);
+        }
+
         try {
-            const res = await fetch('/api/working-purpose/scheme', {
-                method: 'POST',
+            const method = editingId ? 'PUT' : 'POST';
+            const url = editingId
+                ? `${API}/scheme/${editingId}`
+                : `${API}/scheme`;
+            const res = await apiFetch(url, {
+                method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             if (res.ok) {
-                showSuccess('Схема успешно сохранена!');
+                showSuccess('Схема успешно сохранена');
+                closeModal();
+                await onOrgChange();
             } else {
-                const err = await res.text();
-                showError('Ошибка сохранения: ' + err);
+                showError('Ошибка сохранения: ' + await res.text());
             }
         } catch (e) {
             showError('Ошибка сети: ' + e.message);
         }
     }
 
-    function showError(msg) {
-        const el = document.getElementById('message');
-        el.className = 'error';
-        el.textContent = msg;
+    async function deleteScheme(id) {
+        if (!confirm('Вы уверены, что хотите удалить схему?')) return;
+        try {
+            const res = await apiFetch(`${API}/scheme/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showSuccess('Схема удалена');
+                await onOrgChange();
+            } else {
+                showError('Ошибка удаления: ' + await res.text());
+            }
+        } catch (e) {
+            showError('Ошибка сети: ' + e.message);
+        }
     }
 
-    function showSuccess(msg) {
-        const el = document.getElementById('message');
-        el.className = 'success';
-        el.textContent = msg;
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+
+        // Автоматическое скрытие через 4 секунды
+        setTimeout(() => {
+            toast.classList.add('hiding');
+
+            toast.addEventListener('animationend', () => toast.remove());
+        }, 4000);
     }
+
+    function showError(msg) { showToast(msg, 'error'); }
+    function showSuccess(msg) { showToast(msg, 'success'); }
+
+    // Функция hideMsg оставлена пустой, так как тосты скрываются автоматически
+    function hideMsg() { /* no-op */ }
 </script>
 </body>
 </html>
