@@ -1,5 +1,6 @@
 package com.mining.koscheithedeathless.design.devclassification.controller;
 
+import com.mining.koscheithedeathless.organization.dto.OrganizationResponse;
 import com.mining.koscheithedeathless.design.devclassification.dto.*;
 import com.mining.koscheithedeathless.design.devclassification.model.GeologicalStabilityClassesStabilityProperty;
 import com.mining.koscheithedeathless.design.devclassification.model.MineGeologicalStabilityClass;
@@ -23,9 +24,9 @@ public class ProjectDesignerController {
 
     // 1. Список всех рудников (организаций)
     @GetMapping("/mines")
-    public List<OrganizationDto> getMines() {
+    public List<OrganizationResponse> getMines() {
         return designerService.getAllMines().stream().map(m -> {
-            OrganizationDto dto = new OrganizationDto();
+            OrganizationResponse dto = new OrganizationResponse();
             dto.setOrganizationId(m.getOrganizationId());
             dto.setOrganizationName(m.getOrganizationName());
             return dto;

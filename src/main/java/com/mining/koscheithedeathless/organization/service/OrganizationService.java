@@ -3,6 +3,8 @@ package com.mining.koscheithedeathless.organization.service;
 import com.mining.koscheithedeathless.organization.dto.OrganizationRequest;
 import com.mining.koscheithedeathless.organization.model.Organization;
 import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
+import com.mining.koscheithedeathless.organizationtype.model.OrganizationType;
+import com.mining.koscheithedeathless.organizationtype.repository.OrganizationTypeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrganizationService {
     private final OrganizationRepository organizationRepository;
+    private final OrganizationTypeRepository organizationTypeRepository;
 
     @Transactional(readOnly = true)
     public List<Organization> getAllOrganizations() {
@@ -40,6 +43,11 @@ public class OrganizationService {
         organization.setOrganizationName(request.getOrganizationName());
         organization.setOrganizationAddress(request.getOrganizationAddress());
         organization.setOrganizationDescription(request.getOrganizationDescription());
+
+        OrganizationType type = organizationTypeRepository.findById(request.getOrganizationTypeId())
+                .orElseThrow(() -> new RuntimeException("Тип организации не найден: " + request.getOrganizationTypeId()));
+        organization.setOrganizationType(type);
+
         return organizationRepository.save(organization);
     }
 
@@ -52,6 +60,11 @@ public class OrganizationService {
         organization.setOrganizationName(request.getOrganizationName());
         organization.setOrganizationAddress(request.getOrganizationAddress());
         organization.setOrganizationDescription(request.getOrganizationDescription());
+
+        OrganizationType type = organizationTypeRepository.findById(request.getOrganizationTypeId())
+                .orElseThrow(() -> new RuntimeException("Тип организации не найден: " + request.getOrganizationTypeId()));
+        organization.setOrganizationType(type);
+
         return organizationRepository.save(organization);
     }
 
