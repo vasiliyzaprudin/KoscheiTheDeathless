@@ -7,10 +7,10 @@
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input, textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        input, textarea, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
         textarea { resize: vertical; min-height: 70px; }
         .error { color: #c00; font-size: 0.9em; margin-top: 4px; }
-        .has-error input, .has-error textarea { border-color: #c00; }
+        .has-error input, .has-error textarea, .has-error select { border-color: #c00; }
         button { padding: 10px 20px; background: #2a7ae2; color: #fff; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
         .back-link { display: block; margin-top: 15px; text-align: center; text-decoration: none; color: #2a7ae2; }
         .form-error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
@@ -23,22 +23,31 @@
 <div id="loading" class="loading">Загрузка…</div>
 
 <form id="mineForm" novalidate style="display:none;">
-    <div class="form-group" data-field="mineCode">
+    <!-- НОВОЕ ПОЛЕ: выбор типа организации -->
+    <div class="form-group" data-field="organizationTypeId">
+        <label for="organizationTypeId">Тип организации:</label>
+        <select id="organizationTypeId" name="organizationTypeId">
+            <option value="">-- Загрузка... --</option>
+        </select>
+        <div class="error"></div>
+    </div>
+
+    <div class="form-group" data-field="organizationCode">
         <label for="mineCode">Код рудника:</label>
         <input type="text" id="mineCode" name="mineCode" maxlength="50"/>
         <div class="error"></div>
     </div>
-    <div class="form-group" data-field="mineName">
+    <div class="form-group" data-field="organizationName">
         <label for="mineName">Название:</label>
         <input type="text" id="mineName" name="mineName"/>
         <div class="error"></div>
     </div>
-    <div class="form-group" data-field="mineAddress">
+    <div class="form-group" data-field="organizationAddress">
         <label for="mineAddress">Адрес:</label>
         <input type="text" id="mineAddress" name="mineAddress" maxlength="500"/>
         <div class="error"></div>
     </div>
-    <div class="form-group" data-field="mineDescription">
+    <div class="form-group" data-field="organizationDescription">
         <label for="mineDescription">Описание:</label>
         <textarea id="mineDescription" name="mineDescription" maxlength="1000"></textarea>
         <div class="error"></div>
@@ -49,23 +58,47 @@
 <a href="/admin/mines/list.html" class="back-link">← Назад к списку</a>
 <script src="/shared/js/api.js"></script>
 <script>
-    const API_URL = '/api/admin/mines';
+    const API_URL = '/api/v1/organizations';
+    const ORG_TYPES_URL = '/api/v1/organization-types';
     const params = new URLSearchParams(window.location.search);
     const mineId = params.get('id');
 
     if (!mineId) {
         showFormError('Не указан ID рудника в URL (?id=...)');
     } else {
-        loadMine(mineId);
+        init();
+    }
+
+    async function init() {
+        await loadOrganizationTypes();
+        await loadMine(mineId);
+    }
+
+    async function loadOrganizationTypes() {
+        const select = document.getElementById('organizationTypeId');
+        try {
+            const types = await API.get(ORG_TYPES_URL);
+            select.innerHTML = '<option value="">-- Выберите тип --</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.organizationTypeId;
+                option.textContent = type.organizationTypeName;
+                select.appendChild(option);
+            });
+        } catch (e) {
+            showFormError('Не удалось загрузить типы организаций: ' + e.message);
+            select.innerHTML = '<option value="">Ошибка загрузки</option>';
+        }
     }
 
     async function loadMine(id) {
         try {
-            const organization = await API.get(`${API_URL}/${mineId}`);
-            document.getElementById('mineCode').value = organization.mineCode;
-            document.getElementById('mineName').value = organization.mineName;
-            document.getElementById('mineAddress').value = organization.mineAddress || '';
-            document.getElementById('mineDescription').value = organization.mineDescription || '';
+            const organization = await API.get(`${API_URL}/${id}`);
+            document.getElementById('organizationTypeId').value = organization.organizationTypeId ?? '';
+            document.getElementById('mineCode').value = organization.organizationCode ?? organization.mineCode ?? '';
+            document.getElementById('mineName').value = organization.organizationName ?? organization.mineName ?? '';
+            document.getElementById('mineAddress').value = organization.organizationAddress ?? organization.mineAddress ?? '';
+            document.getElementById('mineDescription').value = organization.organizationDescription ?? organization.mineDescription ?? '';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('mineForm').style.display = 'block';
         } catch (e) {
@@ -79,10 +112,13 @@
         clearErrors();
 
         const payload = {
-            mineCode: document.getElementById('mineCode').value.trim(),
-            mineName: document.getElementById('mineName').value.trim(),
-            mineAddress: document.getElementById('mineAddress').value.trim(),
-            mineDescription: document.getElementById('mineDescription').value.trim()
+            organizationTypeId: document.getElementById('organizationTypeId').value
+                ? Number(document.getElementById('organizationTypeId').value)
+                : null,
+            organizationCode: document.getElementById('mineCode').value.trim(),
+            organizationName: document.getElementById('mineName').value.trim(),
+            organizationAddress: document.getElementById('mineAddress').value.trim(),
+            organizationDescription: document.getElementById('mineDescription').value.trim()
         };
 
         try {
