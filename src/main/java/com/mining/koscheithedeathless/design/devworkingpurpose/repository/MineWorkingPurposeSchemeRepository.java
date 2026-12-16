@@ -1,17 +1,14 @@
 package com.mining.koscheithedeathless.design.devworkingpurpose.repository;
 
 import com.mining.koscheithedeathless.design.devworkingpurpose.model.MineWorkingPurposeScheme;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-public interface MineWorkingPurposeSchemeRepository extends JpaRepository<MineWorkingPurposeScheme, Long> {
+@Repository
+public interface MineWorkingPurposeSchemeRepository
+        extends JpaRepository<MineWorkingPurposeScheme, Long> {
 
-    @EntityGraph(attributePaths = {
-            "purposes",
-            "purposes.workingCategory",
-            "purposes.workingPurpose"
-    })
-    List<MineWorkingPurposeScheme> findByOrganizationOrganizationId(Long organizationId);
+    List<MineWorkingPurposeScheme> findByOrganization_OrganizationId(Long organizationId);
 }

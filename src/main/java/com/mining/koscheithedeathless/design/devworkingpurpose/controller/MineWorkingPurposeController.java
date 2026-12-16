@@ -7,7 +7,6 @@ import com.mining.koscheithedeathless.design.devworkingpurpose.repository.MineWo
 import com.mining.koscheithedeathless.design.devworkingpurpose.repository.WorkingCategoryRepository;
 import com.mining.koscheithedeathless.design.devworkingpurpose.repository.WorkingPurposeRepository;
 import com.mining.koscheithedeathless.design.devworkingpurpose.service.MineWorkingPurposeService;
-import com.mining.koscheithedeathless.organization.model.Organization;
 import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -53,8 +52,6 @@ public class MineWorkingPurposeController {
     @Transactional(readOnly = true)
     public List<WorkingPurpose> getPurposes() {
         return purposeRepository.findAll();
-        // ВНИМАНИЕ: Если здесь вылетит LazyInitializationException на workingCategory,
-        // нужно добавить в WorkingPurposeRepository метод findAllWithCategory() c @Query JOIN FETCH
     }
 
     @PostMapping("/scheme")
@@ -72,13 +69,15 @@ public class MineWorkingPurposeController {
         return service.getSchemesByOrganization(organizationId);
     }
 
+    // Удаление схемы назначения — с проверкой ссылок из схем крепи
     @DeleteMapping("/scheme/{id}")
     public ResponseEntity<?> deleteScheme(@PathVariable Long id) {
-        if (!schemeRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+        try {
+            service.deleteScheme(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
-        schemeRepository.deleteById(id);
-        return ResponseEntity.ok().build();
     }
 
     @PutMapping("/scheme/{id}")

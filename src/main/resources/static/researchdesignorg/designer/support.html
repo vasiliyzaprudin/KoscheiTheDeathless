@@ -1,661 +1,1183 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Конструктор крепи</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор крепи горных выработок</title>
     <style>
         :root {
-            --bg: #f6f7fb;
-            --card: #ffffff;
-            --line: #d9dde7;
-            --text: #1f2430;
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --text: #1f2937;
             --muted: #6b7280;
-            --accent: #2f6fed;
-            --accent-soft: #e8efff;
-            --danger: #c62828;
+            --line: #e5e7eb;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-soft: #fffbeb;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
         }
+
         * { box-sizing: border-box; }
+
         body {
             margin: 0;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            background: var(--bg);
+            padding: 32px 20px 64px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background:
+                    radial-gradient(1200px 600px at 10% -10%, #e0ecff 0%, transparent 60%),
+                    radial-gradient(900px 500px at 100% 0%, #e6fff6 0%, transparent 55%),
+                    var(--bg);
             color: var(--text);
-            line-height: 1.4;
-            font-size: 14px; // Размер текста для всего приложения (кроме заголовков)
-        }
-        header {
-            background: var(--card);
-            border-bottom: 1px solid var(--line);
-            padding: 18px 22px;
-        }
-
-        header h1 { margin: 0; font-size: 20px; } // Размер заголовка страницы
-                                                     main {
-                                                         max-width: 1100px;
-                                                         margin: 18px auto 60px;
-                                                         padding: 0 16px;
-                                                         display: grid;
-                                                         gap: 16px;
-                                                     }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 16px;
-        }
-
-        .card h2 {
-            margin: 0 0 10px;
-            font-size: 15px;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            color: var(--muted);
-        }
-        .types-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 8px;
-        }
-        .type-item {
+            line-height: 1.5;
             display: flex;
-            gap: 8px;
-            align-items: flex-start;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 8px 10px;
-            cursor: pointer;
-            transition: .15s;
-            font-size: inherit;
+            justify-content: center;
         }
-        .type-item:hover { border-color: var(--accent); background: var(--accent-soft); }
-        /* Заблокированный чекбокс */
-        .type-item.disabled {
-            opacity: .45;
-            cursor: not-allowed;
-            background: #f1f3f8;
-        }
-        .type-item input { margin-top: 3px; }
-        .variety-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-        /* Название типа слева — обычный текст */
-        .variety-type-name { font-size: inherit; }
-        select, input[type="text"] {
-            width: 100%;
-            padding: 7px 9px;
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            font: inherit;
-            font-size: inherit;
-            background: #fff;
-        }
-        input.invalid, select.invalid { border-color: var(--danger); background: #fff5f5; }
 
-        /* Группировка параметров по видам крепи */
-        .param-group {
+        .container { width: 100%; max-width: 1400px; margin: 0 auto; }
+
+        .page-header { text-align: center; margin-bottom: 24px; }
+        h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+        .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #374151; }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
             border: 1px solid var(--line);
             border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 12px;
-            background: #fbfcff;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .param-group-title {
-            font-weight: 700;
-            font-size: inherit;
-            margin-bottom: 8px;
-            color: var(--accent);
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
-        .param-group .params-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 12px;
-        }
-        .param {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 10px;
-            background: #fff;
-        }
-        /* Название параметра + единица через запятую */
-        .param .param-name {
-            font-size: inherit;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-        /* Поле ввода в параметре */
-        .param input {
-            width: 100%;
-            padding: 7px 9px;
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            font: inherit;
-            font-size: inherit;
-            background: #fff;
-        }
-        .param input.invalid { border-color: var(--danger); background: #fff5f5; }
 
-        .hint { color: var(--muted); font-size: inherit; margin: 4px 0 0; }
-        .empty { color: var(--muted); font-size: inherit; padding: 6px 0; }
+        /* Убираем стрелки прокрутки у числовых полей */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { background: #9db8d8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-success { background: var(--success); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); }
+        .btn-success:hover { background: #059669; }
+
+        .btn-danger { background: var(--danger); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25); }
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: none;
+            border: 1px solid var(--line);
+        }
+        .btn-ghost:hover { background: #f9fafb; }
+
+        .btn-sm { padding: 8px 12px; font-size: 13px; }
+        .btn-xs { padding: 4px 8px; font-size: 12px; }
+
+        .btn-add-scheme {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+        .btn-add-scheme:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            box-shadow: 0 10px 24px rgba(59, 130, 246, 0.45);
+            transform: translateY(-1px);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border: 1px solid var(--line); text-align: left; font-size: 14px; }
+        th { background: #f8f9fa; font-weight: 600; color: #374151; }
+
+        .scheme-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .scheme-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+        .scheme-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
+        .scheme-actions { display: flex; gap: 8px; }
+
+        .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+
+        .tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+        .tile {
+            padding: 12px 14px;
+            border: 1px solid #c7d2fe;
+            background: #eef2ff;
+            border-radius: 10px;
+            cursor: pointer;
+            min-width: 120px;
+            text-align: center;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .tile:hover { border-color: var(--primary); }
+        .tile.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .tile-code { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+        .tile-name { font-size: 12px; opacity: 0.9; }
+
+        .type-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-start;
+            margin-top: 16px;
+        }
+        .type-column {
+            flex: 1 1 260px;
+            min-width: 260px;
+            max-width: 360px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            background: #fafbfc;
+            display: flex;
+            flex-direction: column;
+        }
+        .type-column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: -16px -16px 12px -16px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-radius: 12px 12px 0 0;
+            color: #111827;
+        }
+        .type-column-header h3 {
+            font-size: 15px;
+            margin: 0;
+            color: #111827;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+        .type-column .form-group:last-child { margin-bottom: 0; }
+
+        .sub-block {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line);
+        }
+        .sub-block h4 {
+            font-size: 12px;
+            margin: 0 0 8px 0;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .col { flex: 1; min-width: 320px; }
+
+        .loading { color: var(--muted); font-size: 13px; padding: 12px 0; }
+        .small-text { font-size: 12px; color: var(--muted); }
+        .hidden { display: none !important; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .panel-header h2 { margin: 0; font-size: 16px; }
+
+        .scheme-editor {
+            animation: slideUpFade 0.28s ease;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #toastContainer {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+        .toast {
+            padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
+            color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            animation: toastSlideIn 0.3s ease forwards; pointer-events: auto;
+            min-width: 250px; max-width: 400px;
+        }
+        .toast-success { background-color: var(--success); }
+        .toast-error { background-color: var(--danger); }
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes toastFadeOut { from { opacity: 1; } to { opacity: 0; } }
+        .toast.hiding { animation: toastFadeOut 0.3s ease forwards; }
     </style>
 </head>
 <body>
+<div class="container">
+    <div class="page-header">
+        <h1>Конструктор крепи горных выработок</h1>
+        <p class="subtitle">Настройка схем крепи для подземных рудников</p>
+    </div>
 
-<header>
-    <h1>Конструктор крепи</h1>
-</header>
+    <div class="panel">
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="organizationSelect">Подземный рудник</label>
+            <select id="organizationSelect">
+                <option value="">— Выберите рудник —</option>
+            </select>
+        </div>
+    </div>
 
-<main>
-    <section class="card">
-        <h2>1. Тип крепи</h2>
-        <div id="typesGrid" class="types-grid"></div>
-        <!-- Подсказка «Выбрано типов» убрана -->
-    </section>
+    <div class="row">
+        <div class="col panel">
+            <h2 style="margin:0 0 12px 0; font-size:16px;">Геологический класс устойчивости</h2>
+            <div id="stabilityClassesContainer" class="tiles">
+                <div class="loading">Выберите рудник</div>
+            </div>
+        </div>
+        <div class="col panel">
+            <h2 style="margin:0 0 12px 0; font-size:16px;">Схема назначения горной выработки</h2>
+            <div id="purposeSchemesContainer">
+                <div class="loading">Выберите рудник</div>
+            </div>
+        </div>
+    </div>
 
-    <section class="card" id="varietySection" hidden>
-        <h2>2. Вид крепи</h2>
-        <div id="varietyRows"></div>
-    </section>
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Схемы крепи рудника</h2>
+            <button class="btn btn-sm btn-add-scheme" id="addSchemeBtn"
+                    onclick="startNewSchemeForPair()" style="display:none;">
+                + Добавить схему
+            </button>
+        </div>
+        <div id="schemesContainer">
+            <div class="empty">Выберите рудник</div>
+        </div>
+    </div>
 
-    <section class="card" id="paramsSection" hidden>
-        <h2>3. Параметры крепи</h2>
-        <div id="paramsGrid" class="params-grid"></div>
-    </section>
-</main>
+    <div id="schemeEditor" class="panel scheme-editor hidden">
+        <h2 id="schemeEditorTitle" style="margin:0 0 12px 0; font-size:16px;">Новая схема крепи</h2>
+        <div id="typeButtons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
+        <div id="typeColumns" class="type-columns"></div>
+        <div class="toolbar" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
+            <button class="btn btn-success" id="saveSchemeBtn" onclick="saveScheme()">Сохранить схему</button>
+            <button class="btn btn-ghost" onclick="cancelEdit()">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer"></div>
 
 <script>
-    /* ============================================================
-       СПРАВОЧНИК ТИПОВ КРЕПИ
-       ============================================================ */
-    const SUPPORT_TYPES = [
-        { id: 1, nameRu: 'Анкер' },                         // анкерная
-        { id: 2, nameRu: 'Опорная шайба (плита)' },         // опорная шайба
-        { id: 3, nameRu: 'Сетка' },                         // сетка
-        { id: 4, nameRu: 'Армокаркас' },                    // армокаркас
-        { id: 5, nameRu: 'Подхват' },                       // подхват
-        { id: 6, nameRu: 'Набрызгбетон (торкретбетон)' },   // набрызгетонная
-        { id: 7, nameRu: 'Фибронабрызгбетон' },             // фибронабрызгетонная
-        { id: 8, nameRu: 'Рама' },                          // рамная
-        { id: 9, nameRu: 'Бетон' },                         // бетонная
-    ];
+    const API_BASE = '/api/devsupport/constructor';
+    const ORG_API = '/api/working-purpose';
 
-    /* ============================================================
-       СПРАВОЧНИК ВИДОВ КРЕПИ (support_varieties)
-       ============================================================ */
-    const SUPPORT_VARIETIES = [
-        { id: 1,    supportTypeId: 1, nameRu: 'железобетонный' },
-        { id: 2,    supportTypeId: 1, nameRu: 'сталеполимерный' },
-        { id: 3,    supportTypeId: 1, nameRu: 'сталеминеральный' },
-        { id: 44,   supportTypeId: 1, nameRu: 'гидрораспорный' },
-        { id: 55,   supportTypeId: 1, nameRu: 'фрикционный' },
-        { id: 66,   supportTypeId: 1, nameRu: 'тросовый' },
-        { id: 77,   supportTypeId: 2, nameRu: 'металлическая' },
-        { id: 88,   supportTypeId: 2, nameRu: 'композитная' },
-        { id: 99,   supportTypeId: 3, nameRu: 'металлическая' },
-        { id: 1010, supportTypeId: 3, nameRu: 'композитная' },
-        { id: 1111, supportTypeId: 4, nameRu: 'металлический' },
-        { id: 1212, supportTypeId: 5, nameRu: 'полосовой' },
-        { id: 1313, supportTypeId: 5, nameRu: 'канатный' },
-        { id: 1414, supportTypeId: 6, nameRu: 'мелкозернистый бетон' },
-        { id: 1515, supportTypeId: 7, nameRu: 'мелкозернистый бетон со стальной фиброй' },
-        { id: 1616, supportTypeId: 7, nameRu: 'мелкозернистый бетон с полимерной фиброй' },
-        { id: 1717, supportTypeId: 8, nameRu: 'деревянная' },
-        { id: 1818, supportTypeId: 8, nameRu: 'металлическая податливая СВП' },
-        { id: 1919, supportTypeId: 8, nameRu: 'металлическая податливая СВГП' },
-        { id: 2020, supportTypeId: 8, nameRu: 'металлическая жесткая' },
-        { id: 2121, supportTypeId: 9, nameRu: 'тяжелый бетон' },
-    ];
+    let nextEditorUid = 1;
 
-    /* ============================================================
-       СПРАВОЧНИК ПАРАМЕТРОВ КРЕПИ
-       decimals — количество знаков после запятой
-       min/max  — допустимый диапазон
-       ============================================================ */
-    const SUPPORT_PARAMETERS = [
-        { id: 1,  nameRu: 'шаг в ряду',            unit: 'м',    dataType: 'number', decimals: 2, min: 0.60,  max: 2.00 },
-        { id: 2,  nameRu: 'шаг между рядами',      unit: 'м',    dataType: 'number', decimals: 2, min: 0.60,  max: 2.00 },
-        { id: 3,  nameRu: 'длина анкера',          unit: 'м',    dataType: 'number', decimals: 1, min: 1.2,   max: 12.0 },
-        { id: 4,  nameRu: 'диаметр',               unit: 'мм',   dataType: 'number', decimals: 0, min: 16,    max: 48 },
-        { id: 5,  nameRu: 'длина заделки',         unit: 'м',    dataType: 'number', decimals: 2, min: 0.4,   max: 12.0 },
-        { id: 6,  nameRu: 'несущая способность',   unit: 'кН',   dataType: 'number', decimals: 0, min: 50,    max: 300 },
-        { id: 7,  nameRu: 'размер шайбы',          unit: 'мм',   dataType: 'number', decimals: 0, min: 100,   max: 300 },
-        { id: 8,  nameRu: 'размер ячейки',         unit: 'мм',   dataType: 'number', decimals: 0, min: 30,    max: 250 },
-        { id: 9,  nameRu: 'диаметр прутка',        unit: 'мм',   dataType: 'number', decimals: 0, min: 4,     max: 16 },
-        { id: 10, nameRu: 'тип подхвата',          unit: '-',    dataType: 'text',   example: 'штрипс, швелер...' },
-        { id: 11, nameRu: 'толщина',               unit: 'мм',   dataType: 'number', decimals: 0, min: 20,    max: 250 },
-        { id: 12, nameRu: 'расход фибры',          unit: 'кг/м³',dataType: 'number', decimals: 2, min: 3.50,  max: 15.00 },
-        { id: 13, nameRu: 'диаметр стоек',         unit: 'мм',   dataType: 'number', decimals: 0, min: 180,   max: 350 },
-        { id: 14, nameRu: 'типоразмер рамы',       unit: '-',    dataType: 'text',   example: '17, 19, 22, 27, 33' },
-        { id: 15, nameRu: 'количество секций',     unit: 'шт.',  dataType: 'number', decimals: 0, min: 3,     max: 7 },
-        { id: 16, nameRu: 'тип профиля',           unit: '-',    dataType: 'text',   example: 'двутавр' },
-        { id: 17, nameRu: 'тип забутовки',         unit: '-',    dataType: 'text',   example: 'порода, лес, пена' },
-        { id: 18, nameRu: 'класс бетона',          unit: '-',    dataType: 'text',   example: 'B25' },
-    ];
-
-    /* ============================================================
-       СВЯЗЬ «ВИД КРЕПИ → ПАРАМЕТР» (variety_parameters)
-       ============================================================ */
-    const VARIETY_PARAMETERS = [
-        { varietyId: 1,    parameterId: 1,  isRequired: true },
-        { varietyId: 1,    parameterId: 2,  isRequired: true },
-        { varietyId: 1,    parameterId: 3,  isRequired: true },
-        { varietyId: 1,    parameterId: 4,  isRequired: true },
-        { varietyId: 1,    parameterId: 5,  isRequired: true },
-        { varietyId: 1,    parameterId: 6,  isRequired: true },
-        { varietyId: 2,    parameterId: 1,  isRequired: true },
-        { varietyId: 2,    parameterId: 2,  isRequired: true },
-        { varietyId: 2,    parameterId: 3,  isRequired: true },
-        { varietyId: 2,    parameterId: 4,  isRequired: true },
-        { varietyId: 2,    parameterId: 5,  isRequired: true },
-        { varietyId: 2,    parameterId: 6,  isRequired: true },
-        { varietyId: 3,    parameterId: 1,  isRequired: true },
-        { varietyId: 3,    parameterId: 2,  isRequired: true },
-        { varietyId: 3,    parameterId: 3,  isRequired: true },
-        { varietyId: 3,    parameterId: 4,  isRequired: true },
-        { varietyId: 3,    parameterId: 5,  isRequired: true },
-        { varietyId: 3,    parameterId: 6,  isRequired: true },
-        { varietyId: 44,   parameterId: 1,  isRequired: true },
-        { varietyId: 44,   parameterId: 2,  isRequired: true },
-        { varietyId: 44,   parameterId: 3,  isRequired: true },
-        { varietyId: 44,   parameterId: 4,  isRequired: true },
-        { varietyId: 44,   parameterId: 6,  isRequired: true },
-        { varietyId: 55,   parameterId: 1,  isRequired: true },
-        { varietyId: 55,   parameterId: 2,  isRequired: true },
-        { varietyId: 55,   parameterId: 3,  isRequired: true },
-        { varietyId: 55,   parameterId: 4,  isRequired: true },
-        { varietyId: 55,   parameterId: 6,  isRequired: true },
-        { varietyId: 66,   parameterId: 1,  isRequired: true },
-        { varietyId: 66,   parameterId: 2,  isRequired: true },
-        { varietyId: 66,   parameterId: 3,  isRequired: true },
-        { varietyId: 66,   parameterId: 4,  isRequired: true },
-        { varietyId: 66,   parameterId: 5,  isRequired: true },
-        { varietyId: 66,   parameterId: 6,  isRequired: true },
-        { varietyId: 77,   parameterId: 7,  isRequired: true },
-        { varietyId: 77,   parameterId: 11, isRequired: true },
-        { varietyId: 88,   parameterId: 7,  isRequired: true },
-        { varietyId: 88,   parameterId: 11, isRequired: true },
-        { varietyId: 99,   parameterId: 8,  isRequired: true },
-        { varietyId: 99,   parameterId: 9,  isRequired: true },
-        { varietyId: 1010, parameterId: 8,  isRequired: true },
-        { varietyId: 1010, parameterId: 9,  isRequired: false },
-        { varietyId: 1111, parameterId: 9,  isRequired: true },
-        { varietyId: 1212, parameterId: 10, isRequired: true },
-        { varietyId: 1313, parameterId: 10, isRequired: false },
-        { varietyId: 1414, parameterId: 11, isRequired: true },
-        { varietyId: 1414, parameterId: 18, isRequired: true },
-        { varietyId: 1515, parameterId: 11, isRequired: true },
-        { varietyId: 1515, parameterId: 12, isRequired: true },
-        { varietyId: 1515, parameterId: 18, isRequired: true },
-        { varietyId: 1616, parameterId: 11, isRequired: true },
-        { varietyId: 1616, parameterId: 12, isRequired: true },
-        { varietyId: 1616, parameterId: 18, isRequired: true },
-        { varietyId: 1717, parameterId: 2,  isRequired: true },
-        { varietyId: 1717, parameterId: 13, isRequired: true },
-        { varietyId: 1818, parameterId: 2,  isRequired: true },
-        { varietyId: 1818, parameterId: 14, isRequired: true },
-        { varietyId: 1818, parameterId: 15, isRequired: true },
-        { varietyId: 1818, parameterId: 17, isRequired: true },
-        { varietyId: 1919, parameterId: 2,  isRequired: true },
-        { varietyId: 1919, parameterId: 14, isRequired: true },
-        { varietyId: 1919, parameterId: 15, isRequired: true },
-        { varietyId: 1919, parameterId: 17, isRequired: true },
-        { varietyId: 2020, parameterId: 2,  isRequired: true },
-        { varietyId: 2020, parameterId: 16, isRequired: true },
-        { varietyId: 2020, parameterId: 17, isRequired: true },
-        { varietyId: 2121, parameterId: 11, isRequired: true },
-        { varietyId: 2121, parameterId: 18, isRequired: true },
-    ];
-
-    /* ============================================================
-       ПРАВИЛА СОВМЕСТИМОСТИ
-       1) Анкер автоматически включает шайбу; шайба без анкера — нельзя.
-       2) Сетка / Армокаркас / Подхват — только одно.
-       3) Набрызгбетон / Фибронабрызгбетон — только одно.
-       ============================================================ */
-    const COMPATIBILITY = {
-        autoInclude: { 1: [2] },      // анкер → шайба
-        autoExclude: { 2: 1 },        // шайба без анкера — нельзя
-        exclusiveGroups: [
-            [3, 4, 5],                  // сетка / армокаркас / подхват
-            [6, 7],                     // набрызгбетон / фибронабрызгбетон
-        ],
-        manualOnlyFalse: new Set([2]), // шайба только через анкер
+    const state = {
+        organizationId: null,
+        stabilityClasses: [],
+        workingPurposeSchemes: [],
+        supportTypes: [],
+        schemes: [],
+        selectedStabilityClassId: null,
+        selectedPurposeSchemeId: null,
+        editingSchemeId: null,
+        // Массив редакторов типов: каждый экземпляр имеет uid (уникальный), supportTypeId, sequenceNumber, ...
+        typeEditors: [],
+        varietiesCache: new Map(),
+        bindingCache: new Map()
     };
 
-    /* ============================================================
-       КЛАСС SupportCatalog — доступ к справочникам
-       ============================================================ */
-    class SupportCatalog {
-        constructor() {
-            this.types = SUPPORT_TYPES;
-            this.varieties = SUPPORT_VARIETIES;
-            this.parameters = SUPPORT_PARAMETERS;
-            this.varietyParameters = VARIETY_PARAMETERS;
+    async function apiFetch(url, options = {}) {
+        const token = localStorage.getItem('jwt');
+        const headers = {
+            ...(options.headers || {}),
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        };
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401) throw new Error('Не авторизован. Войдите в систему заново.');
+        if (res.status === 403) throw new Error('Нет прав для выполнения операции.');
+        return res;
+    }
+
+    async function apiJson(url, options = {}) {
+        const res = await apiFetch(url, options);
+        if (!res.ok) {
+            let msg = `Ошибка ${res.status}`;
+            try { const t = await res.text(); if (t) msg = t; } catch (e) {}
+            throw new Error(msg);
         }
+        if (res.status === 204) return null;
+        const text = await res.text();
+        if (!text) return null;
+        try { return JSON.parse(text); } catch (e) { return text; }
+    }
 
-        getTypes() { return this.types; }
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('hiding');
+            toast.addEventListener('animationend', () => toast.remove());
+        }, 4000);
+    }
+    function showError(msg) { showToast(msg, 'error'); }
+    function showSuccess(msg) { showToast(msg, 'success'); }
 
-        getVarietiesByType(typeId) {
-            return this.varieties.filter(v => v.supportTypeId === typeId);
-        }
+    function escapeHtml(s) {
+        if (s == null) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
 
-        getParameterById(parameterId) {
-            return this.parameters.find(p => p.id === parameterId);
-        }
+    // ============================================================
+    // Загрузка рудников
+    // ============================================================
 
-        getVarietyParameters(varietyId) {
-            return this.varietyParameters.filter(vp => vp.varietyId === varietyId);
-        }
-
-        // Параметры одного вида (в порядке из справочника)
-        getParametersForVariety(varietyId) {
-            return this.getVarietyParameters(varietyId)
-                .map(vp => this.getParameterById(vp.parameterId))
-                .filter(Boolean);
+    async function loadOrganizations() {
+        try {
+            const data = await apiJson(`${ORG_API}/organizations`);
+            const select = document.getElementById('organizationSelect');
+            select.innerHTML = '<option value="">— Выберите рудник —</option>';
+            (data || []).forEach(org => {
+                const opt = document.createElement('option');
+                opt.value = org.organizationId;
+                opt.textContent = org.organizationName;
+                select.appendChild(opt);
+            });
+        } catch (e) {
+            showError('Ошибка загрузки рудников: ' + e.message);
         }
     }
 
-    /* ============================================================
-       КЛАСС SupportFormBuilder — форма и правила
-       ============================================================ */
-    class SupportFormBuilder {
-        constructor(catalog) {
-            this.catalog = catalog;
+    // ============================================================
+    // Контекст
+    // ============================================================
 
-            this.state = {
-                selectedTypeIds: new Set(),
-                selectedVarietyIds: new Map(),
-                values: new Map(),
-            };
+    async function loadContext(organizationId) {
+        state.organizationId = organizationId;
+        state.selectedStabilityClassId = null;
+        state.selectedPurposeSchemeId = null;
+        state.editingSchemeId = null;
+        state.typeEditors = [];
+        state.varietiesCache.clear();
+        state.bindingCache.clear();
 
-            this.cache = {
-                typesGrid: document.getElementById('typesGrid'),
-                varietySection: document.getElementById('varietySection'),
-                varietyRows: document.getElementById('varietyRows'),
-                paramsSection: document.getElementById('paramsSection'),
-                paramsGrid: document.getElementById('paramsGrid'),
-            };
+        document.getElementById('stabilityClassesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
+        document.getElementById('purposeSchemesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
+        document.getElementById('schemesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
+        document.getElementById('schemeEditor').classList.add('hidden');
+
+        try {
+            const context = await apiJson(`${API_BASE}/context/${organizationId}`);
+            state.stabilityClasses = context.stabilityClasses || [];
+            state.workingPurposeSchemes = context.workingPurposeSchemes || [];
+            state.supportTypes = context.supportTypes || [];
+            state.schemes = context.schemes || [];
+
+            renderStabilityClasses();
+            renderPurposeSchemes();
+            renderSchemes();
+            updateAddSchemeButton();
+            renderTypeButtons();
+            renderTypeColumns();
+        } catch (e) {
+            showError('Не удалось загрузить контекст: ' + e.message);
+            document.getElementById('stabilityClassesContainer').innerHTML = '<div class="empty">Ошибка загрузки</div>';
+            document.getElementById('purposeSchemesContainer').innerHTML = '<div class="empty">Ошибка загрузки</div>';
+            document.getElementById('schemesContainer').innerHTML = '<div class="empty">Ошибка загрузки</div>';
         }
+    }
 
-        // Проверка, можно ли выбрать тип
-        isTypeAllowed(typeId, selectedIds) {
-            if (selectedIds.has(typeId)) return true;
-            if (COMPATIBILITY.manualOnlyFalse.has(typeId)) return false;
-            for (const group of COMPATIBILITY.exclusiveGroups) {
-                if (!group.includes(typeId)) continue;
-                if (group.find(id => id !== typeId && selectedIds.has(id))) return false;
-            }
-            return true;
+    function renderStabilityClasses() {
+        const container = document.getElementById('stabilityClassesContainer');
+        container.innerHTML = '';
+        if (state.stabilityClasses.length === 0) {
+            container.innerHTML = '<div class="empty">Нет классов устойчивости</div>';
+            return;
         }
+        state.stabilityClasses.forEach(sc => {
+            const tile = document.createElement('div');
+            tile.className = 'tile' + (state.selectedStabilityClassId === sc.mineGeologicalStabilityClassId ? ' active' : '');
+            tile.innerHTML = `
+                <div class="tile-code">${escapeHtml(sc.geologicalStabilityClassCodeRu || sc.mineGeologicalStabilityClassCode || '—')}</div>
+                <div class="tile-name">${escapeHtml(sc.mineGeologicalStabilityClassCode || '')}</div>
+            `;
+            tile.title = sc.mineGeologicalStabilityClassDescription || '';
+            tile.onclick = () => selectStabilityClass(sc.mineGeologicalStabilityClassId);
+            container.appendChild(tile);
+        });
+    }
 
-        // Применение правил анкер ↔ шайба
-        applyCompatibility() {
-            const ids = this.state.selectedTypeIds;
-            for (const [source, targets] of Object.entries(COMPATIBILITY.autoInclude)) {
-                if (ids.has(Number(source))) targets.forEach(t => ids.add(t));
-            }
-            for (const [dependent, required] of Object.entries(COMPATIBILITY.autoExclude)) {
-                if (!ids.has(required)) {
-                    ids.delete(Number(dependent));
-                    this.state.selectedVarietyIds.delete(Number(dependent));
-                }
-            }
+    function selectStabilityClass(id) {
+        closeSchemeEditorIfOpen();
+        state.selectedStabilityClassId = id;
+        renderStabilityClasses();
+        renderSchemes();
+        updateAddSchemeButton();
+    }
+
+    function renderPurposeSchemes() {
+        const container = document.getElementById('purposeSchemesContainer');
+        container.innerHTML = '';
+        if (state.workingPurposeSchemes.length === 0) {
+            container.innerHTML = '<div class="empty">Нет схем назначения</div>';
+            return;
         }
+        const tiles = document.createElement('div');
+        tiles.className = 'tiles';
+        tiles.style.marginBottom = '12px';
+        state.workingPurposeSchemes.forEach(ps => {
+            const tile = document.createElement('div');
+            tile.className = 'tile' + (state.selectedPurposeSchemeId === ps.mineWorkingPurposeSchemeId ? ' active' : '');
+            tile.innerHTML = `
+                <div class="tile-code">${escapeHtml(ps.mineWorkingPurposeSchemeCode || '—')}</div>
+                <div class="tile-name">${escapeHtml(ps.mineWorkingPurposeSchemeDescription || '')}</div>
+            `;
+            tile.onclick = () => selectPurposeScheme(ps.mineWorkingPurposeSchemeId);
+            tiles.appendChild(tile);
+        });
+        container.appendChild(tiles);
 
-        render() {
-            this.renderTypes();
-            this.renderVarieties();
-            this.renderParameters();
-        }
-
-        // ---------- Блок 1 ----------
-        renderTypes() {
-            const grid = this.cache.typesGrid;
-            grid.innerHTML = '';
-
-            this.catalog.getTypes().forEach(type => {
-                const label = document.createElement('label');
-                label.className = 'type-item';
-
-                const input = document.createElement('input');
-                input.type = 'checkbox';
-                input.value = String(type.id);
-                input.checked = this.state.selectedTypeIds.has(type.id);
-
-                const allowed = this.isTypeAllowed(type.id, this.state.selectedTypeIds);
-                if (!allowed && !input.checked) {
-                    input.disabled = true;
-                    label.classList.add('disabled');
-                }
-
-                input.addEventListener('change', () => {
-                    if (input.checked) {
-                        this.state.selectedTypeIds.add(type.id);
-                    } else {
-                        this.state.selectedTypeIds.delete(type.id);
-                        this.state.selectedVarietyIds.delete(type.id);
-                    }
-                    this.applyCompatibility();
-                    this.syncStateFromCatalog();
-                    this.render();
-                });
-
-                const text = document.createElement('span');
-                text.textContent = type.nameRu;
-                label.appendChild(input);
-                label.appendChild(text);
-                grid.appendChild(label);
+        const selected = state.workingPurposeSchemes.find(
+            ps => ps.mineWorkingPurposeSchemeId === state.selectedPurposeSchemeId);
+        if (selected) {
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Категория выработки</th>
+                        <th>Назначение выработки</th>
+                        <th style="width: 90px;">Порядок</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            const tbody = table.querySelector('tbody');
+            const rows = (selected.purposes || []).slice().sort(
+                (a, b) => (a.sequenceNumber || 0) - (b.sequenceNumber || 0));
+            rows.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${escapeHtml(p.workingCategoryName || '')}</td>
+                    <td>${escapeHtml(p.workingPurposeName || '')}</td>
+                    <td>${escapeHtml(p.sequenceNumber ?? '')}</td>
+                `;
+                tbody.appendChild(tr);
             });
-            // Подсказка «Выбрано типов» больше не выводится
+            container.appendChild(table);
+        }
+    }
+
+    function selectPurposeScheme(id) {
+        closeSchemeEditorIfOpen();
+        state.selectedPurposeSchemeId = id;
+        renderPurposeSchemes();
+        renderSchemes();
+        updateAddSchemeButton();
+    }
+
+    // ============================================================
+    // Кнопка «+ Добавить схему» и управление формой
+    // ============================================================
+
+    function updateAddSchemeButton() {
+        const btn = document.getElementById('addSchemeBtn');
+        const hasPair = state.selectedStabilityClassId && state.selectedPurposeSchemeId;
+        const editorHidden = document.getElementById('schemeEditor').classList.contains('hidden');
+        btn.style.display = (hasPair && editorHidden) ? 'inline-flex' : 'none';
+    }
+
+    function openSchemeEditorForNew() {
+        state.editingSchemeId = null;
+        state.typeEditors = [];
+
+        document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
+        const editor = document.getElementById('schemeEditor');
+        editor.classList.remove('hidden');
+        editor.style.animation = 'none';
+        void editor.offsetWidth;
+        editor.style.animation = '';
+
+        renderTypeButtons();
+        renderTypeColumns();
+        updateAddSchemeButton();
+        editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function startNewSchemeForPair() {
+        if (!state.selectedStabilityClassId || !state.selectedPurposeSchemeId) {
+            showError('Сначала выберите класс устойчивости и схему назначения');
+            return;
+        }
+        openSchemeEditorForNew();
+    }
+
+    // ============================================================
+    // ФИЛЬТРАЦИЯ СХЕМ ПО ПАРЕ
+    // ============================================================
+
+    function getFilteredSchemes() {
+        return state.schemes.filter(s => {
+            const classOk = !state.selectedStabilityClassId
+                || s.mineGeologicalStabilityClassId === state.selectedStabilityClassId;
+            const purposeOk = !state.selectedPurposeSchemeId
+                || s.mineWorkingPurposeSchemeId === state.selectedPurposeSchemeId;
+            return classOk && purposeOk;
+        });
+    }
+
+    // ============================================================
+    // Список схем
+    // ============================================================
+
+    function renderSchemes() {
+        const container = document.getElementById('schemesContainer');
+        container.innerHTML = '';
+
+        const filtered = getFilteredSchemes();
+
+        if (filtered.length === 0) {
+            if (!state.selectedStabilityClassId && !state.selectedPurposeSchemeId) {
+                container.innerHTML = '<div class="empty">Выберите класс устойчивости и схему назначения, чтобы увидеть схемы крепи для этой пары.</div>';
+            } else if (!state.selectedStabilityClassId) {
+                container.innerHTML = '<div class="empty">Выберите геологический класс устойчивости.</div>';
+            } else if (!state.selectedPurposeSchemeId) {
+                container.innerHTML = '<div class="empty">Выберите схему назначения горной выработки.</div>';
+            } else {
+                container.innerHTML = '<div class="empty">Для выбранной пары «класс устойчивости + схема назначения» схем крепи пока нет. Нажмите «+ Добавить схему».</div>';
+            }
+            return;
         }
 
-        // ---------- Блок 2 ----------
-        renderVarieties() {
-            const section = this.cache.varietySection;
-            const rows = this.cache.varietyRows;
-            rows.innerHTML = '';
+        filtered.forEach((scheme, index) => {
+            const card = document.createElement('div');
+            card.className = 'scheme-card';
 
-            if (this.state.selectedTypeIds.size === 0) {
-                section.hidden = true;
-                return;
-            }
-            section.hidden = false;
+            const header = document.createElement('div');
+            header.className = 'scheme-header';
 
-            [...this.state.selectedTypeIds].sort((a, b) => a - b).forEach(typeId => {
-                const type = this.catalog.getTypes().find(t => t.id === typeId);
-                const varieties = this.catalog.getVarietiesByType(typeId);
+            const titleBlock = document.createElement('div');
+            titleBlock.style.flex = '1';
 
-                const wrap = document.createElement('div');
-                wrap.className = 'variety-row';
+            const title = document.createElement('h3');
+            title.textContent = `Схема ${index + 1}`;
+            titleBlock.appendChild(title);
 
-                const left = document.createElement('div');
-                left.className = 'variety-type-name';
-                left.textContent = type.nameRu;
+            header.appendChild(titleBlock);
 
-                const right = document.createElement('div');
-                const select = document.createElement('select');
-                const current = this.state.selectedVarietyIds.get(typeId);
+            const actions = document.createElement('div');
+            actions.className = 'scheme-actions';
 
-                const emptyOpt = document.createElement('option');
-                emptyOpt.value = '';
-                emptyOpt.textContent = '— выберите —';
-                select.appendChild(emptyOpt);
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn btn-ghost btn-sm';
+            editBtn.textContent = 'Редактировать';
+            editBtn.onclick = () => openEditScheme(scheme);
+            actions.appendChild(editBtn);
 
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Удалить';
+            delBtn.onclick = () => deleteScheme(scheme.mineSupportSchemeId);
+            actions.appendChild(delBtn);
+
+            header.appendChild(actions);
+            card.appendChild(header);
+            container.appendChild(card);
+        });
+    }
+
+    // ============================================================
+    // Кнопки типов крепи — добавление экземпляра в массив
+    // ============================================================
+
+    function renderTypeButtons() {
+        const container = document.getElementById('typeButtons');
+        container.innerHTML = '';
+        state.supportTypes.forEach(st => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-sm btn-ghost';
+            btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
+            btn.onclick = () => addTypeEditor(st.supportTypeId);
+            container.appendChild(btn);
+        });
+    }
+
+    function addTypeEditor(supportTypeId) {
+        const st = state.supportTypes.find(t => t.supportTypeId === supportTypeId);
+        if (!st) return;
+        const seq = state.typeEditors.length + 1;
+        state.typeEditors.push({
+            uid: nextEditorUid++,
+            supportTypeId,
+            sequenceNumber: seq,
+            varietyId: null,
+            lagDistance: null,
+            lagTime: null,
+            attributeDefs: [],
+            parameterDefs: [],
+            attributeValues: [],
+            parameterValues: []
+        });
+        renderTypeButtons();
+        renderTypeColumns();
+    }
+
+    function removeTypeEditor(uid) {
+        state.typeEditors = state.typeEditors.filter(e => e.uid !== uid);
+        // Перенумеровываем порядок
+        state.typeEditors.forEach((e, i) => { e.sequenceNumber = i + 1; });
+        renderTypeButtons();
+        renderTypeColumns();
+    }
+
+    // ============================================================
+    // Колонки типов — по массиву
+    // ============================================================
+
+    function renderTypeColumns() {
+        const container = document.getElementById('typeColumns');
+        container.innerHTML = '';
+
+        state.typeEditors.forEach((editor) => {
+            const st = state.supportTypes.find(t => t.supportTypeId === editor.supportTypeId);
+            if (!st) return;
+
+            const column = document.createElement('div');
+            column.className = 'type-column';
+
+            const header = document.createElement('div');
+            header.className = 'type-column-header';
+            header.innerHTML = `<h3>${editor.sequenceNumber}. ${escapeHtml(st.supportTypeNameRu || st.supportTypeCodeRu)}</h3>`;
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'btn btn-ghost btn-xs';
+            removeBtn.textContent = '✕';
+            removeBtn.title = 'Убрать тип';
+            removeBtn.onclick = () => removeTypeEditor(editor.uid);
+            header.appendChild(removeBtn);
+            column.appendChild(header);
+
+            // Разновидность
+            const varietyField = document.createElement('div');
+            varietyField.className = 'form-group';
+            varietyField.innerHTML = `<label>Разновидность крепи</label>`;
+            const varietySelect = document.createElement('select');
+            varietySelect.innerHTML = '<option value="">— Выберите разновидность —</option>';
+            varietySelect.onchange = (e) => onVarietyChange(editor.uid, e.target.value);
+            varietyField.appendChild(varietySelect);
+            column.appendChild(varietyField);
+
+            loadVarietiesForType(editor.supportTypeId).then(varieties => {
+                varietySelect.innerHTML = '<option value="">— Выберите разновидность —</option>';
                 varieties.forEach(v => {
                     const opt = document.createElement('option');
-                    opt.value = String(v.id);
-                    opt.textContent = v.nameRu;
-                    if (current === v.id) opt.selected = true;
-                    select.appendChild(opt);
+                    opt.value = v.supportVarietyId;
+                    opt.textContent = `${v.supportVarietyNameRu || v.supportVarietyCodeRu} (${v.supportVarietyCodeEn})`;
+                    if (editor.varietyId === v.supportVarietyId) opt.selected = true;
+                    varietySelect.appendChild(opt);
                 });
-
-                select.addEventListener('change', () => {
-                    const newId = Number(select.value);
-                    if (newId) this.state.selectedVarietyIds.set(typeId, newId);
-                    else this.state.selectedVarietyIds.delete(typeId);
-                    this.syncStateFromCatalog();
-                    this.render();
-                });
-
-                right.appendChild(select);
-                wrap.appendChild(left);
-                wrap.appendChild(right);
-                rows.appendChild(wrap);
             });
+
+            // Характеристики и параметры
+            if (editor.varietyId) {
+                const bindings = state.bindingCache.get(editor.varietyId);
+                if (bindings) {
+                    if (bindings.attributes && bindings.attributes.length > 0) {
+                        column.appendChild(renderAttributesBlock(bindings.attributes, editor));
+                    }
+                    if (bindings.parameters && bindings.parameters.length > 0) {
+                        column.appendChild(renderParametersBlock(bindings.parameters, editor));
+                    }
+                } else {
+                    const loading = document.createElement('div');
+                    loading.className = 'loading';
+                    loading.textContent = 'Загрузка привязок...';
+                    column.appendChild(loading);
+                }
+            }
+
+            // Отставания
+            const lagBlock = document.createElement('div');
+            lagBlock.className = 'sub-block';
+            lagBlock.innerHTML = '<h4>Отставание от забоя</h4>';
+
+            const distField = document.createElement('div');
+            distField.className = 'form-group';
+            distField.innerHTML = `<label>По расстоянию, м</label>`;
+            const distInput = document.createElement('input');
+            distInput.type = 'number';
+            distInput.step = '0.01';
+            distInput.value = editor.lagDistance ?? '';
+            distInput.oninput = (e) => { editor.lagDistance = e.target.value === '' ? null : parseFloat(e.target.value); };
+            distField.appendChild(distInput);
+            lagBlock.appendChild(distField);
+
+            const timeField = document.createElement('div');
+            timeField.className = 'form-group';
+            timeField.innerHTML = `<label>По времени, сутки</label>`;
+            const timeInput = document.createElement('input');
+            timeInput.type = 'number';
+            timeInput.step = '0.01';
+            timeInput.value = editor.lagTime ?? '';
+            timeInput.oninput = (e) => { editor.lagTime = e.target.value === '' ? null : parseFloat(e.target.value); };
+            timeField.appendChild(timeInput);
+            lagBlock.appendChild(timeField);
+
+            column.appendChild(lagBlock);
+            container.appendChild(column);
+        });
+    }
+
+    // ============================================================
+    // Загрузка разновидностей и привязок
+    // ============================================================
+
+    async function loadVarietiesForType(supportTypeId) {
+        if (state.varietiesCache.has(supportTypeId)) return state.varietiesCache.get(supportTypeId);
+        try {
+            const varieties = await apiJson(`${API_BASE}/varieties/by-type/${supportTypeId}`);
+            state.varietiesCache.set(supportTypeId, varieties || []);
+            return varieties || [];
+        } catch (e) {
+            showError('Не удалось загрузить разновидности: ' + e.message);
+            return [];
+        }
+    }
+
+    async function loadBindings(supportVarietyId) {
+        if (state.bindingCache.has(supportVarietyId)) return state.bindingCache.get(supportVarietyId);
+        try {
+            const [attributes, parameters] = await Promise.all([
+                apiJson(`${API_BASE}/varieties/${supportVarietyId}/attributes`),
+                apiJson(`${API_BASE}/varieties/${supportVarietyId}/parameters`)
+            ]);
+            const bindings = { attributes: attributes || [], parameters: parameters || [] };
+            state.bindingCache.set(supportVarietyId, bindings);
+            return bindings;
+        } catch (e) {
+            showError('Не удалось загрузить привязки разновидности: ' + e.message);
+            return { attributes: [], parameters: [] };
+        }
+    }
+
+    async function onVarietyChange(uid, varietyIdStr) {
+        const editor = state.typeEditors.find(e => e.uid === uid);
+        if (!editor) return;
+
+        editor.varietyId = varietyIdStr ? parseInt(varietyIdStr, 10) : null;
+        editor.attributeDefs = [];
+        editor.parameterDefs = [];
+        editor.attributeValues = [];
+        editor.parameterValues = [];
+
+        if (editor.varietyId) {
+            const bindings = await loadBindings(editor.varietyId);
+            editor.attributeDefs = bindings.attributes;
+            editor.parameterDefs = bindings.parameters;
+
+            const byAttr = new Map();
+            bindings.attributes.forEach(a => {
+                if (!byAttr.has(a.supportAttributeId)) {
+                    byAttr.set(a.supportAttributeId, {
+                        supportAttributeId: a.supportAttributeId,
+                        supportAttributeNameRu: a.supportAttributeNameRu,
+                        options: []
+                    });
+                }
+                byAttr.get(a.supportAttributeId).options.push({
+                    supportAttributeValueId: a.supportAttributeValueId,
+                    supportAttributeValueNameRu: a.supportAttributeValueNameRu,
+                    supportAttributeValueCodeEn: a.supportAttributeValueCodeEn
+                });
+            });
+            byAttr.forEach(attr => {
+                editor.attributeValues.push({
+                    supportAttributeId: attr.supportAttributeId,
+                    supportAttributeNameRu: attr.supportAttributeNameRu,
+                    options: attr.options,
+                    selectedValueId: null
+                });
+            });
+
+            editor.parameterValues = bindings.parameters.map(p => ({
+                supportParameterId: p.supportParameterId,
+                parameterNameRu: p.parameterNameRu,
+                unitNameRu: p.unitNameRu,
+                value: null
+            }));
         }
 
-        // ---------- Блок 3: параметры с группировкой по видам ----------
-        renderParameters() {
-            const section = this.cache.paramsSection;
-            const grid = this.cache.paramsGrid;
-            grid.innerHTML = '';
+        renderTypeColumns();
+    }
 
-            const varietyIds = [...this.state.selectedVarietyIds.values()];
-            if (varietyIds.length === 0) {
-                section.hidden = true;
-                return;
+    // ============================================================
+    // Блоки характеристик и параметров
+    // ============================================================
+
+    function renderAttributesBlock(attributeDefs, editor) {
+        const block = document.createElement('div');
+        block.className = 'sub-block';
+        block.innerHTML = '<h4>Характеристики</h4>';
+
+        editor.attributeValues.forEach(av => {
+            const field = document.createElement('div');
+            field.className = 'form-group';
+            field.innerHTML = `<label>${escapeHtml(av.supportAttributeNameRu)}</label>`;
+            const select = document.createElement('select');
+            select.innerHTML = '<option value="">— Выберите значение —</option>';
+            av.options.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt.supportAttributeValueId;
+                o.textContent = opt.supportAttributeValueNameRu || opt.supportAttributeValueCodeEn;
+                if (av.selectedValueId === opt.supportAttributeValueId) o.selected = true;
+                select.appendChild(o);
+            });
+            select.onchange = (e) => { av.selectedValueId = e.target.value ? parseInt(e.target.value, 10) : null; };
+            field.appendChild(select);
+            block.appendChild(field);
+        });
+
+        return block;
+    }
+
+    function renderParametersBlock(parameterDefs, editor) {
+        const block = document.createElement('div');
+        block.className = 'sub-block';
+        block.innerHTML = '<h4>Параметры</h4>';
+
+        editor.parameterValues.forEach(pv => {
+            const field = document.createElement('div');
+            field.className = 'form-group';
+            const labelText = `${escapeHtml(pv.parameterNameRu)}${pv.unitNameRu ? ' (' + escapeHtml(pv.unitNameRu) + ')' : ''}`;
+            field.innerHTML = `<label>${labelText}</label>`;
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = '0.01';
+            input.value = pv.value ?? '';
+            input.oninput = (e) => { pv.value = e.target.value === '' ? null : parseFloat(e.target.value); };
+            field.appendChild(input);
+            block.appendChild(field);
+        });
+
+        return block;
+    }
+
+    // ============================================================
+    // Сохранение
+    // ============================================================
+
+    async function saveScheme() {
+        if (!state.selectedStabilityClassId) { showError('Выберите геологический класс устойчивости'); return; }
+        if (!state.selectedPurposeSchemeId) { showError('Выберите схему назначения горной выработки'); return; }
+        if (state.typeEditors.length === 0) { showError('Добавьте хотя бы один тип крепи'); return; }
+
+        const supportTypes = [];
+        let validationError = null;
+
+        state.typeEditors.forEach((editor) => {
+            if (validationError) return;
+            if (!editor.varietyId) { validationError = 'Не выбрана разновидность для одного из типов крепи'; return; }
+            if (editor.lagDistance === null || editor.lagDistance === undefined ||
+                editor.lagTime === null || editor.lagTime === undefined) {
+                validationError = 'Не заполнены отставания для одного из типов крепи'; return;
             }
-            section.hidden = false;
 
-            // Для каждого выбранного вида — своя группа параметров
-            this.state.selectedVarietyIds.forEach((varietyId, typeId) => {
-                const type = this.catalog.getTypes().find(t => t.id === typeId);
-                const variety = this.catalog.varieties.find(v => v.id === varietyId);
-                if (!type || !variety) return;
+            const attributeValues = [];
+            for (const av of editor.attributeValues) {
+                if (!av.selectedValueId) {
+                    validationError = `Не заполнено значение характеристики «${av.supportAttributeNameRu}»`; return;
+                }
+                attributeValues.push({
+                    supportAttributeId: av.supportAttributeId,
+                    supportAttributeValueId: av.selectedValueId
+                });
+            }
 
-                // Заголовок группы: «Анкер: железобетонный» и т.п.
-                const groupEl = document.createElement('div');
-                groupEl.className = 'param-group';
+            const parameterValues = [];
+            for (const pv of editor.parameterValues) {
+                if (pv.value === null || pv.value === undefined) {
+                    validationError = `Не заполнено значение параметра «${pv.parameterNameRu}»`; return;
+                }
+                parameterValues.push({ supportParameterId: pv.supportParameterId, value: pv.value });
+            }
 
-                const title = document.createElement('div');
-                title.className = 'param-group-title';
-                title.textContent = `${type.nameRu}: ${variety.nameRu}`;
-                groupEl.appendChild(title);
+            supportTypes.push({
+                supportTypeId: editor.supportTypeId,
+                sequenceNumber: editor.sequenceNumber,
+                lagDistance: editor.lagDistance,
+                lagTime: editor.lagTime,
+                variety: {
+                    supportVarietyId: editor.varietyId,
+                    attributeValues: attributeValues.length ? attributeValues : null,
+                    parameterValues: parameterValues.length ? parameterValues : null
+                }
+            });
+        });
 
-                const innerGrid = document.createElement('div');
-                innerGrid.className = 'params-grid';
+        if (validationError) { showError(validationError); return; }
 
-                // Параметры именно этого вида
-                const params = this.catalog.getParametersForVariety(varietyId);
-                if (params.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'empty';
-                    empty.textContent = 'Параметры не заданы.';
-                    innerGrid.appendChild(empty);
+        const request = {
+            organizationId: state.organizationId,
+            mineGeologicalStabilityClassId: state.selectedStabilityClassId,
+            mineWorkingPurposeSchemeId: state.selectedPurposeSchemeId,
+            supportTypes: supportTypes
+        };
+        if (state.editingSchemeId) {
+            request.mineSupportSchemeId = state.editingSchemeId;
+        }
+
+        try {
+            const schemeId = await apiJson(`${API_BASE}/schemes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(request)
+            });
+            showSuccess('Схема сохранена (ID: ' + schemeId + ')');
+            await reloadSchemes();
+            resetEditor();
+        } catch (e) {
+            showError('Ошибка сохранения: ' + e.message);
+        }
+    }
+
+    // ============================================================
+    // Редактирование
+    // ============================================================
+
+    async function openEditScheme(scheme) {
+        try {
+            const detail = await apiJson(`${API_BASE}/schemes/${scheme.mineSupportSchemeId}`);
+            state.editingSchemeId = detail.mineSupportSchemeId;
+            state.selectedStabilityClassId = detail.mineGeologicalStabilityClassId;
+            state.selectedPurposeSchemeId = detail.mineWorkingPurposeSchemeId;
+            state.typeEditors = [];
+
+            const sortedTypes = (detail.supportTypes || []).slice().sort(
+                (a, b) => (a.sequenceNumber || 0) - (b.sequenceNumber || 0));
+
+            for (const typeDetail of sortedTypes) {
+                const editor = {
+                    uid: nextEditorUid++,
+                    supportTypeId: typeDetail.supportTypeId,
+                    sequenceNumber: typeDetail.sequenceNumber || (state.typeEditors.length + 1),
+                    varietyId: typeDetail.supportVarietyId || null,
+                    lagDistance: typeDetail.lagDistance,
+                    lagTime: typeDetail.lagTime,
+                    attributeDefs: [],
+                    parameterDefs: [],
+                    attributeValues: [],
+                    parameterValues: []
+                };
+
+                if (editor.varietyId) {
+                    const bindings = await loadBindings(editor.varietyId);
+                    editor.attributeDefs = bindings.attributes;
+                    editor.parameterDefs = bindings.parameters;
+
+                    const byAttr = new Map();
+                    bindings.attributes.forEach(a => {
+                        if (!byAttr.has(a.supportAttributeId)) {
+                            byAttr.set(a.supportAttributeId, {
+                                supportAttributeId: a.supportAttributeId,
+                                supportAttributeNameRu: a.supportAttributeNameRu,
+                                options: []
+                            });
+                        }
+                        byAttr.get(a.supportAttributeId).options.push({
+                            supportAttributeValueId: a.supportAttributeValueId,
+                            supportAttributeValueNameRu: a.supportAttributeValueNameRu,
+                            supportAttributeValueCodeEn: a.supportAttributeValueCodeEn
+                        });
+                    });
+
+                    const selectedByAttr = new Map();
+                    (typeDetail.attributeValues || []).forEach(av => {
+                        selectedByAttr.set(av.supportAttributeId, av.supportAttributeValueId);
+                    });
+
+                    byAttr.forEach(attr => {
+                        editor.attributeValues.push({
+                            supportAttributeId: attr.supportAttributeId,
+                            supportAttributeNameRu: attr.supportAttributeNameRu,
+                            options: attr.options,
+                            selectedValueId: selectedByAttr.get(attr.supportAttributeId) || null
+                        });
+                    });
+
+                    const selectedParams = new Map();
+                    (typeDetail.parameterValues || []).forEach(pv => {
+                        selectedParams.set(pv.supportParameterId, pv.value);
+                    });
+
+                    editor.parameterValues = bindings.parameters.map(p => ({
+                        supportParameterId: p.supportParameterId,
+                        parameterNameRu: p.parameterNameRu,
+                        unitNameRu: p.unitNameRu,
+                        value: selectedParams.has(p.supportParameterId) ? selectedParams.get(p.supportParameterId) : null
+                    }));
                 }
 
-                params.forEach(parameter => {
-                    const paramEl = document.createElement('div');
-                    paramEl.className = 'param';
+                state.typeEditors.push(editor);
+            }
 
-                    const name = document.createElement('div');
-                    name.className = 'param-name';
-                    name.textContent = `${parameter.nameRu}, ${parameter.unit || '-'}`;
-                    paramEl.appendChild(name);
+            const editorEl = document.getElementById('schemeEditor');
+            editorEl.classList.remove('hidden');
+            editorEl.style.animation = 'none';
+            void editorEl.offsetWidth;
+            editorEl.style.animation = '';
 
-                    const input = document.createElement('input');
-                    input.type = 'text';          // всегда text: контролируем формат сами
-                    input.inputMode = parameter.dataType === 'number' ? 'decimal' : 'text';
-
-                    if (parameter.dataType === 'text' && parameter.example) {
-                        input.placeholder = `например: ${parameter.example}`;
-                    }
-
-                    const stored = this.state.values.get(parameter.id);
-                    if (stored !== undefined && stored !== null) input.value = stored;
-
-                    // Обработка ввода и форматирование
-                    // Для чисел:
-                    //  - точка меняется на запятую;
-                    //  - разрешены только цифры и одна запятая;
-                    //  - при blur — форматирование до нужного количества знаков
-                    //  - стрелки ↑/↓ тоже проходят через blur и пересчёт
-                    const formatNumber = () => {
-                        let raw = input.value.trim();
-                        if (raw === '') {
-                            this.state.values.set(parameter.id, '');
-                            input.classList.add('invalid');
-                            return;
-                        }
-                        raw = raw.replace(',', '.');          // запятая → точка для Number
-                        const num = Number(raw);
-                        if (!isFinite(num)) {
-                            input.classList.add('invalid');
-                            return;
-                        }
-                        // Проверка диапазона
-                        const below = parameter.min !== undefined && num < parameter.min;
-                        const above = parameter.max !== undefined && num > parameter.max;
-                        input.classList.toggle('invalid', below || above);
-                        // Форматирование: запятая как разделитель
-                        const fixed = num.toFixed(parameter.decimals).replace('.', ',');
-                        input.value = fixed;
-                        this.state.values.set(parameter.id, fixed);
-                    };
-
-                    input.addEventListener('input', () => {
-                        if (parameter.dataType !== 'number') {
-                            this.state.values.set(parameter.id, input.value);
-                            return;
-                        }
-                        // Разрешаем ввод: цифры и одна запятая/точка
-                        let v = input.value;
-                        // Точку сразу превращаем в запятую
-                        v = v.replace('.', ',');
-                        // Оставляем только цифры и запятую
-                        v = v.replace(/[^\d,]/g, '');
-                        // Только одна запятая
-                        const parts = v.split(',');
-                        if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
-                        input.value = v;
-                        this.state.values.set(parameter.id, v);
-                    });
-
-                    // blur — приводим к нужному формату (в т.ч. после стрелок ↑/↓)
-                    input.addEventListener('blur', () => {
-                        if (parameter.dataType === 'number') formatNumber();
-                    });
-
-                    paramEl.appendChild(input);
-                    innerGrid.appendChild(paramEl);
-                });
-
-                groupEl.appendChild(innerGrid);
-                grid.appendChild(groupEl);
-            });
-        }
-
-        // Удаляем значения параметров, которых больше нет в выборке
-        syncStateFromCatalog() {
-            const varietyIds = [...this.state.selectedVarietyIds.values()];
-            const validParameterIds = new Set();
-            varietyIds.forEach(vid => {
-                this.catalog.getVarietyParameters(vid).forEach(vp => validParameterIds.add(vp.parameterId));
-            });
-            [...this.state.values.keys()].forEach(pid => {
-                if (!validParameterIds.has(pid)) this.state.values.delete(pid);
-            });
+            document.getElementById('schemeEditorTitle').textContent = 'Редактирование схемы крепи';
+            renderStabilityClasses();
+            renderPurposeSchemes();
+            renderSchemes();
+            updateAddSchemeButton();
+            renderTypeButtons();
+            renderTypeColumns();
+            editorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) {
+            showError('Не удалось загрузить схему: ' + e.message);
         }
     }
 
-    /* ============================================================
-       КЛАСС SupportApp — запуск
-       ============================================================ */
-    class SupportApp {
-        constructor() {
-            this.catalog = new SupportCatalog();
-            this.builder = new SupportFormBuilder(this.catalog);
-        }
-        init() { this.builder.render(); }
+    function cancelEdit() { resetEditor(); }
+
+    function resetEditor() {
+        state.editingSchemeId = null;
+        state.typeEditors = [];
+        document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
+        document.getElementById('schemeEditor').classList.add('hidden');
+        renderTypeButtons();
+        renderTypeColumns();
+        updateAddSchemeButton();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        new SupportApp().init();
+    function closeSchemeEditorIfOpen() {
+        const editorEl = document.getElementById('schemeEditor');
+        const wasOpen = !editorEl.classList.contains('hidden');
+
+        state.editingSchemeId = null;
+        state.typeEditors = [];
+
+        if (wasOpen) {
+            editorEl.classList.add('hidden');
+            document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
+            renderTypeButtons();
+            renderTypeColumns();
+        }
+    }
+
+    // ============================================================
+    // Удаление
+    // ============================================================
+
+    async function deleteScheme(schemeId) {
+        if (!confirm('Вы уверены, что хотите удалить схему крепи?')) return;
+        try {
+            await apiJson(`${API_BASE}/schemes/${schemeId}`, { method: 'DELETE' });
+            showSuccess('Схема удалена');
+
+            if (state.editingSchemeId === schemeId) {
+                resetEditor();
+            }
+
+            await reloadSchemes();
+        } catch (e) {
+            showError('Ошибка удаления: ' + e.message);
+        }
+    }
+
+    async function reloadSchemes() {
+        try {
+            const context = await apiJson(`${API_BASE}/context/${state.organizationId}`);
+            state.schemes = context.schemes || [];
+            renderSchemes();
+            updateAddSchemeButton();
+        } catch (e) {
+            showError('Не удалось обновить список схем: ' + e.message);
+        }
+    }
+
+    // ============================================================
+    // Инициализация
+    // ============================================================
+
+    document.getElementById('organizationSelect').addEventListener('change', (e) => {
+        const id = e.target.value ? parseInt(e.target.value, 10) : null;
+        if (id) {
+            loadContext(id);
+        } else {
+            state.organizationId = null;
+            state.selectedStabilityClassId = null;
+            state.selectedPurposeSchemeId = null;
+            document.getElementById('stabilityClassesContainer').innerHTML = '<div class="loading">Выберите рудник</div>';
+            document.getElementById('purposeSchemesContainer').innerHTML = '<div class="loading">Выберите рудник</div>';
+            document.getElementById('schemesContainer').innerHTML = '<div class="empty">Выберите рудник</div>';
+            document.getElementById('schemeEditor').classList.add('hidden');
+            updateAddSchemeButton();
+        }
     });
+
+    loadOrganizations();
 </script>
 </body>
 </html>
