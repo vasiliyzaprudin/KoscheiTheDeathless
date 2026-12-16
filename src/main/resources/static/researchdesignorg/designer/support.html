@@ -174,6 +174,29 @@
         .tile-code { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
         .tile-name { font-size: 12px; opacity: 0.9; }
 
+        /* Подсказка под заголовком формы */
+        .scheme-editor-hint {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .type-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .type-buttons .btn {
+            flex: 1 1 140px;
+            min-width: 140px;
+            padding: 12px 16px;
+            font-size: 15px;
+            border-radius: 10px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
         .type-columns {
             display: flex;
             flex-wrap: wrap;
@@ -313,8 +336,9 @@
     </div>
 
     <div id="schemeEditor" class="panel scheme-editor hidden">
-        <h2 id="schemeEditorTitle" style="margin:0 0 12px 0; font-size:16px;">Новая схема крепи</h2>
-        <div id="typeButtons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
+        <h2 id="schemeEditorTitle" style="margin:0 0 4px 0; font-size:16px;">Новая схема крепи</h2>
+        <p class="scheme-editor-hint">Выберите типы крепи для схемы</p>
+        <div id="typeButtons" class="type-buttons"></div>
         <div id="typeColumns" class="type-columns"></div>
         <div class="toolbar" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
             <button class="btn btn-success" id="saveSchemeBtn" onclick="saveScheme()">Сохранить схему</button>
@@ -656,7 +680,7 @@
         container.innerHTML = '';
         state.supportTypes.forEach(st => {
             const btn = document.createElement('button');
-            btn.className = 'btn btn-sm btn-ghost';
+            btn.className = 'btn btn-ghost';
             btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
             btn.onclick = () => addTypeEditor(st.supportTypeId);
             container.appendChild(btn);
