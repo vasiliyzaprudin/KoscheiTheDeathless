@@ -69,11 +69,15 @@ public class ProjectDesignerController {
         return ResponseEntity.ok().build();
     }
 
-    // 5. Удалить класс
+    // 5. Удалить класс 
     @DeleteMapping("/classes/{classMineId}")
-    public ResponseEntity<Void> deleteClass(@PathVariable Long classMineId) {
-        designerService.deleteClassMine(classMineId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> deleteClass(@PathVariable Long classMineId) {
+        try {
+            designerService.deleteClassMine(classMineId);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // 6. Данные для страницы настройки свойств

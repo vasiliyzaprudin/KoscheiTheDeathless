@@ -1,5 +1,6 @@
 package com.mining.koscheithedeathless.design.devworkingpurpose.service;
 
+import com.mining.koscheithedeathless.design.devsupport.repository.MineSupportSchemeRepository;
 import com.mining.koscheithedeathless.design.devworkingpurpose.dto.MineWorkingPurposeDto;
 import com.mining.koscheithedeathless.design.devworkingpurpose.dto.MineWorkingPurposeSchemeDto;
 import com.mining.koscheithedeathless.design.devworkingpurpose.model.*;
@@ -23,10 +24,11 @@ public class MineWorkingPurposeService {
     private final WorkingCategoryRepository categoryRepository;
     private final WorkingPurposeRepository purposeRepository;
     private final OrganizationRepository organizationRepository;
+    private final MineSupportSchemeRepository mineSupportSchemeRepository;
 
     @Transactional(readOnly = true)
     public List<MineWorkingPurposeSchemeDto> getSchemesByOrganization(Long organizationId) {
-        List<MineWorkingPurposeScheme> schemes = schemeRepository.findByOrganizationOrganizationId(organizationId);
+        List<MineWorkingPurposeScheme> schemes = schemeRepository.findByOrganization_OrganizationId(organizationId);
 
         return schemes.stream().map(scheme -> {
             MineWorkingPurposeSchemeDto dto = new MineWorkingPurposeSchemeDto();
@@ -122,5 +124,24 @@ public class MineWorkingPurposeService {
             scheme.getPurposes().add(mwp);
         }
         schemeRepository.save(scheme);
+    }
+
+    // Удаляет схему назначения, если на неё нет ссылок из схем крепи рудников
+    @Transactional
+    public void deleteScheme(Long schemeId) {
+        // Проверка существования
+        if (!schemeRepository.existsById(schemeId)) {
+            throw new IllegalArgumentException("Схема назначения не найдена: " + schemeId);
+        }
+
+        // Проверка: есть ли схемы крепи, ссылающиеся на эту схему назначения
+        if (mineSupportSchemeRepository
+                .existsByMineWorkingPurposeScheme_MineWorkingPurposeSchemeId(schemeId)) {
+            throw new IllegalArgumentException(
+                    "Нельзя удалить схему назначения: к ней привязаны схемы крепи. " +
+                            "Сначала удалите все схемы крепи, использующие эту схему назначения.");
+        }
+
+        schemeRepository.deleteById(schemeId);
     }
 }

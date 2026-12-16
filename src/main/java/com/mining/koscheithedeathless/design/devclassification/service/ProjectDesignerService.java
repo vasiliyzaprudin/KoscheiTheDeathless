@@ -4,6 +4,7 @@ import com.mining.koscheithedeathless.design.devclassification.model.*;
 import com.mining.koscheithedeathless.design.devclassification.repository.*;
 import com.mining.koscheithedeathless.organization.model.Organization;
 import com.mining.koscheithedeathless.organization.repository.OrganizationRepository;
+import com.mining.koscheithedeathless.design.devsupport.repository.MineSupportSchemeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class ProjectDesignerService {
 
     private final OrganizationRepository organizationRepository;
+    private final MineSupportSchemeRepository mineSupportSchemeRepository;
     private final MineGeologicalStabilityClassRepository classMineRepository;
     private final GeologicalStabilityClassRepository globalClassRepository;
     private final GeologicalStabilityClassesStabilityPropertyRepository classPropertyRepository;
@@ -64,6 +66,14 @@ public class ProjectDesignerService {
     public void deleteClassMine(Long classMineId) {
         MineGeologicalStabilityClass classMine = classMineRepository.findById(classMineId)
                 .orElseThrow(() -> new RuntimeException("Класс не найден"));
+
+        // Проверка: есть ли схемы крепи, ссылающиеся на этот класс устойчивости
+        if (mineSupportSchemeRepository
+                .existsByMineGeologicalStabilityClass_MineGeologicalStabilityClassId(classMineId)) {
+            throw new IllegalArgumentException(
+                    "Нельзя удалить класс устойчивости: к нему привязаны схемы крепи. " +
+                            "Сначала удалите все схемы крепи, использующие этот класс устойчивости.");
+        }
 
         // Сначала удаляем все значения свойств, привязанные к этому классу
         List<MinePropertyStabilityValues> values =

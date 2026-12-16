@@ -12,7 +12,7 @@ import lombok.Setter;
 @Table(
         name = "support_varieties_attribute_values",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_support_varieties_attribute_values_pair",
+                name = "uk_svav_variety_attribute_value",
                 columnNames = {"support_variety_id", "support_attribute_value_id"}
         )
 )
