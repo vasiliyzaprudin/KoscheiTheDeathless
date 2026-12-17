@@ -126,7 +126,7 @@
     <!-- ================= ФИГУРЫ КЛАССОВ ================= -->
 
     <!-- 1х -->
-    <g id="tile-01" class="class-tile" data-class-id="1" data-code="1b">
+    <g id="tile-01" class="class-tile" data-stability-class-id="1" data-code="1b">
         <polygon class="bg" fill="url(#tex-1x)" points="98.75, 744.3128, 283.75, 744.3128, 191.25, 904.5274, 6.25, 904.5274" stroke="black" stroke-width="1.1" />
         <polyline fill="url(#tex-1x)" stroke="#6BCE2C" stroke-width="1.1" points="69.6,817.2 60.6,845.8 91.9,880.4" />
         <polyline fill="url(#tex-1x)" stroke="#6BCE2C" stroke-width="1.1" points="177.4,755.7 173,769.3 198.3,789.3" />
@@ -135,85 +135,85 @@
     </g>
 
     <!-- 2х -->
-    <g id="tile-02" class="class-tile" data-class-id="2" data-code="2b">
+    <g id="tile-02" class="class-tile" data-stability-class-id="2" data-code="2b">
         <polygon class="bg" fill="url(#tex-2x)" points="293.0, 744.3128, 478.0, 744.3128, 385.5, 904.5274, 200.5, 904.5274" stroke="black" stroke-width="1.1" />
         <text class="label" x="339" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2х</text>
     </g>
 
     <!-- 3х -->
-    <g id="tile-03" class="class-tile" data-class-id="3" data-code="3b">
+    <g id="tile-03" class="class-tile" data-stability-class-id="3" data-code="3b">
         <polygon class="bg" fill="url(#tex-3x)" points="195.875, 576.0874, 380.875, 576.0874, 288.375, 736.302, 103.375, 736.302" stroke="black" stroke-width="1.1" />
         <text class="label" x="242" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3х</text>
     </g>
 
     <!-- 4х -->
-    <g id="tile-04" class="class-tile" data-class-id="4" data-code="4b">
+    <g id="tile-04" class="class-tile" data-stability-class-id="4" data-code="4b">
         <polygon class="bg" fill="url(#tex-4x)" points="486.8124, 744.3128, 561.8124, 744.3128, 654.3124, 904.5274, 394.3124, 904.5274" stroke="black" stroke-width="1.1" />
         <text class="label" x="520" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4х</text>
     </g>
 
     <!-- 5х -->
-    <g id="tile-05" class="class-tile" data-class-id="5" data-code="5b">
+    <g id="tile-05" class="class-tile" data-stability-class-id="5" data-code="5b">
         <polygon class="bg" fill="url(#tex-5x)" points="407.5, 544.4052, 518.75, 608.6354, 518.75, 737.0958, 296.25, 737.0958" stroke="black" stroke-width="1.1" />
         <text class="label" x="410" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5х</text>
     </g>
 
     <!-- 1п -->
-    <g id="tile-06" class="class-tile" data-class-id="6" data-code="1p">
+    <g id="tile-06" class="class-tile" data-stability-class-id="6" data-code="1p">
         <polygon class="bg" fill="url(#tex-1p)" points="330.2812, 343.2888, 422.7812, 503.5036, 385.2812, 568.4554, 200.2812, 568.4554" stroke="black" stroke-width="1.1" />
         <text class="label" x="330" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">1п</text>
     </g>
 
     <!-- 2п -->
-    <g id="tile-07" class="class-tile" data-class-id="7" data-code="2p">
+    <g id="tile-07" class="class-tile" data-stability-class-id="7" data-code="2p">
         <polygon class="bg" fill="url(#tex-2p)" points="524.3124, 342.08, 635.5624, 534.7706, 524.3124, 599.001, 413.0624, 534.7706" stroke="black" stroke-width="1.1" />
         <text class="label" x="524" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2п</text>
     </g>
 
     <!-- 3п -->
-    <g id="tile-08" class="class-tile" data-class-id="8" data-code="3p">
+    <g id="tile-08" class="class-tile" data-stability-class-id="8" data-code="3p">
         <polygon class="bg" fill="url(#tex-3p)" points="427.1874, 175.4424, 519.6874, 335.657, 427.1874, 495.8718, 334.6874, 335.657" stroke="black" stroke-width="1.1" />
         <text class="label" x="427" y="350" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3п</text>
     </g>
 
     <!-- 4п -->
-    <g id="tile-09" class="class-tile" data-class-id="9" data-code="4p">
+    <g id="tile-09" class="class-tile" data-stability-class-id="9" data-code="4p">
         <polygon class="bg" fill="url(#tex-4p)" points="621.4374, 175.4424, 713.9374, 335.657, 621.4374, 495.8718, 528.9374, 335.657" stroke="black" stroke-width="1.1" />
         <text class="label" x="621" y="350" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4п</text>
     </g>
 
     <!-- 5п -->
-    <g id="tile-10" class="class-tile" data-class-id="10" data-code="5p">
+    <g id="tile-10" class="class-tile" data-stability-class-id="10" data-code="5p">
         <polygon class="bg" fill="url(#tex-5p)" points="524.3124, 7.2168, 616.8124, 167.4316, 524.3124, 327.6462, 431.8124, 167.4316" stroke="black" stroke-width="1.1" />
         <text class="label" x="524" y="180" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5п</text>
     </g>
 
     <!-- 1с -->
-    <g id="tile-11" class="class-tile" data-class-id="11" data-code="1s">
+    <g id="tile-11" class="class-tile" data-stability-class-id="11" data-code="1s">
         <polygon class="bg" fill="url(#tex-1s)" points="570.625, 744.3128, 755.625, 744.3128, 848.125, 904.5274, 663.125, 904.5274" stroke="black" stroke-width="1.1" />
         <text class="label" x="709" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">1с</text>
     </g>
 
     <!-- 2с -->
-    <g id="tile-12" class="class-tile" data-class-id="12" data-code="2s">
+    <g id="tile-12" class="class-tile" data-stability-class-id="12" data-code="2s">
         <polygon class="bg" fill="url(#tex-2s)" points="764.875, 744.3128, 949.875, 744.3128, 1042.375, 904.5274, 857.375, 904.5274" stroke="black" stroke-width="1.1" />
         <text class="label" x="900" y="830" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">2с</text>
     </g>
 
     <!-- 3с -->
-    <g id="tile-13" class="class-tile" data-class-id="13" data-code="3s">
+    <g id="tile-13" class="class-tile" data-stability-class-id="13" data-code="3s">
         <polygon class="bg" fill="url(#tex-3s)" points="641.125, 544.4052, 752.375, 737.0958, 529.875, 737.0958, 529.875, 608.6354" stroke="black" stroke-width="1.1" />
         <text class="label" x="640" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">3с</text>
     </g>
 
     <!-- 4с -->
-    <g id="tile-14" class="class-tile" data-class-id="14" data-code="4s">
+    <g id="tile-14" class="class-tile" data-stability-class-id="14" data-code="4s">
         <polygon class="bg" fill="url(#tex-4s)" points="667.75, 576.0874, 852.75, 576.0874, 945.25, 736.302, 760.25, 736.302" stroke="black" stroke-width="1.1" />
         <text class="label" x="806" y="660" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">4с</text>
     </g>
 
     <!-- 5с -->
-    <g id="tile-15" class="class-tile" data-class-id="15" data-code="5s">
+    <g id="tile-15" class="class-tile" data-stability-class-id="15" data-code="5s">
         <polygon class="bg" fill="url(#tex-5s)" points="718.3438, 343.2888, 848.3438, 568.4554, 663.3438, 568.4554, 625.8438, 503.5036" stroke="black" stroke-width="1.1" />
         <text class="label" x="740" y="480" text-anchor="middle" font-family="Segoe UI, Arial" font-size="26" font-weight="700" fill="#1f2d3d">5с</text>
     </g>

@@ -64,8 +64,9 @@ public class ProjectDesignerController {
     @PostMapping("/mines/{mineId}/classes")
     public ResponseEntity<Void> addClassToMine(@PathVariable Long mineId,
                                                @RequestParam Long globalClassId,
-                                               @RequestParam String localCode) {
-        designerService.addClassToMine(mineId, globalClassId, localCode);
+                                               @RequestParam String localCode,
+                                               @RequestParam(required = false) String description) {
+        designerService.addClassToMine(mineId, globalClassId, localCode, description);
         return ResponseEntity.ok().build();
     }
 
