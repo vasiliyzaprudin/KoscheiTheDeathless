@@ -27,9 +27,11 @@ public class ProjectDesignerService {
     private final StabilityPropertyValueRepository valueRepository;
     private final MinePropertyStabilityValuesRepository mineValueRepository;
 
-    // === Организации ===
     public List<Organization> getAllMines() {
-        return organizationRepository.findAll();
+        return organizationRepository.findAll().stream()
+                .filter(o -> o.getOrganizationType() != null
+                        && "UNDERGROUND_MINE".equals(o.getOrganizationType().getOrganizationTypeCode()))
+                .toList();
     }
 
     // === Классы организации ===
@@ -44,7 +46,7 @@ public class ProjectDesignerService {
     }
 
     @Transactional
-    public void addClassToMine(Long organizationId, Long globalClassId, String localCode) {
+    public void addClassToMine(Long organizationId, Long globalClassId, String localCode, String description) {
         Organization organization = organizationRepository.findById(organizationId).orElseThrow();
         GeologicalStabilityClass globalClass = globalClassRepository.findById(globalClassId).orElseThrow();
 
@@ -52,8 +54,13 @@ public class ProjectDesignerService {
         newClassMine.setOrganizationId(organization);
         newClassMine.setGeologicalStabilityClassId(globalClass);
         newClassMine.setMineGeologicalStabilityClassCode(localCode);
-        // Дефолтное описание
-        newClassMine.setMineGeologicalStabilityClassDescription("Класс для " + organization.getOrganizationName());
+
+        // Описание: если передано — используем его, иначе дефолт
+        if (description != null && !description.isBlank()) {
+            newClassMine.setMineGeologicalStabilityClassDescription(description);
+        } else {
+            newClassMine.setMineGeologicalStabilityClassDescription("Класс для " + organization.getOrganizationName());
+        }
 
         classMineRepository.save(newClassMine);
     }
