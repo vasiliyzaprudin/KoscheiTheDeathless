@@ -5,55 +5,215 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход</title>
     <style>
+        :root {
+            --bg-image: url('img/login.jpg');
+
+            /* Нейтральная угольная палитра вокруг rgb(33, 31, 32) */
+            --coal-100: #4A4648;   /* светлый акцент: рамки, фокус, стрелки */
+            --coal-200: #383436;   /* кнопки, hover-фон */
+            --coal-300: #211F20;   /* основной цвет: стекло, кнопки */
+            --coal-400: #1A1819;   /* тёмный фон, disabled */
+            --coal-500: #141213;   /* самый тёмный */
+
+            --text-dark: #2f3a46;
+            --text-muted: #4a5568;
+            --accent: var(--coal-100);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html, body { height: 100%; }
+
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 300;
             min-height: 100vh;
-            background: #f0f1f4;
-            padding: 20px;
+            background: #1f2d3d var(--bg-image) center center / cover no-repeat fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 56px 28px;
+            color: var(--text-dark);
+            position: relative;
         }
 
-        .login-box {
-            background: #fff;
-            padding: 36px 32px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        /* Затемняющая подложка */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                    to bottom,
+                    rgba(33, 31, 32, 0.72) 0%,
+                    rgba(33, 31, 32, 0.62) 45%,
+                    rgba(33, 31, 32, 0.78) 100%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-content {
+            position: relative;
+            z-index: 1;
             width: 100%;
-            max-width: 360px;
+            max-width: 1180px;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 72px;
         }
 
-        h2 { text-align: center; margin-bottom: 24px; color: #1f2d3d; font-size: 22px; font-weight: 600; }
+        /* ---------- Блок описания ---------- */
+        .description {
+            flex: 1 1 0;
+            min-width: 0;
+            text-align: left;
+            color: #ffffff;
+            font-weight: 300;
+            line-height: 1.6;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            padding-top: 4px;
+        }
 
-        .form-group { margin-bottom: 16px; }
+        .description h1 {
+            width: 100%;
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 18px;
+            line-height: 1.3;
+            text-wrap: balance;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
 
-        label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #4a5568; }
+        .description-lead {
+            width: 100%;
+            max-width: none;
+            font-size: 15px;
+            font-weight: 300;
+            color: #ffffff;
+            margin-bottom: 32px;
+            line-height: 1.65;
+            text-align: left;
+            text-wrap: pretty;
+            overflow-wrap: break-word;
+        }
+
+        /* Таблица из двух колонок */
+        .role-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 96px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .role-col {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .role-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(190, 182, 184, 0.35);
+            line-height: 1.35;
+            min-height: 3.4em;
+            display: flex;
+            align-items: flex-end;
+            text-wrap: balance;
+        }
+
+        .role-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .role-list li {
+            font-size: 15px;
+            font-weight: 300;
+            color: #ffffff;
+            margin-bottom: 20px;
+            line-height: 1.65;
+            text-align: left;
+            text-wrap: pretty;
+            overflow-wrap: break-word;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .role-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ---------- Блок формы входа ---------- */
+        .login-box {
+            flex: 0 0 360px;
+            width: 360px;
+            background: rgba(33, 31, 32, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 36px 32px;
+            border-radius: 14px;
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            font-weight: 300;
+            color: #f0ecec;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 26px;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #d6cfd0;
+        }
 
         input {
             width: 100%;
-            padding: 11px 13px;
-            border: 1px solid #d1d9e6;
+            padding: 12px 14px;
+            border: 1px solid rgba(180, 172, 174, 0.24);
             border-radius: 8px;
             font-size: 15px;
-            color: #1f2d3d;
-            background: #fafbfc;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            font-weight: 400;
+            font-family: inherit;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        input::placeholder {
+            color: rgba(220, 214, 215, 0.55);
         }
 
         input:focus {
             outline: none;
-            border-color: #2a7ae2;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(42, 122, 226, 0.12);
+            border-color: var(--coal-100);
+            background: rgba(74, 70, 72, 0.35);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
         }
 
-        /* Обёртка поля пароля */
         .password-wrapper { position: relative; }
-
-        .password-wrapper input { padding-right: 42px; }
+        .password-wrapper input { padding-right: 44px; }
 
         .toggle-password {
             position: absolute;
@@ -67,14 +227,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7a869a;
+            color: rgba(220, 214, 215, 0.65);
             border-radius: 6px;
             transition: color 0.2s, background 0.2s;
         }
 
         .toggle-password:hover {
-            color: #2a7ae2;
-            background: rgba(42, 122, 226, 0.08);
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .toggle-password:active { transform: translateY(-50%) scale(0.95); }
@@ -82,76 +242,573 @@
         .btn {
             display: block;
             width: 100%;
-            padding: 11px 20px;
+            padding: 12px 16px;
             border: none;
             border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
             text-align: center;
             text-decoration: none;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
+            transition: background 0.2s, transform 0.1s, color 0.2s;
         }
 
-        .btn-primary { background: #2a7ae2; color: #fff; }
-        .btn-primary:hover { background: #1e5cb3; }
+        .btn-primary {
+            background: #383436;
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.22);
+        }
+        .btn-primary:hover { background: #4A4648; }
         .btn-primary:active { transform: scale(0.98); }
-        .btn-primary:disabled { background: #9bbcf0; cursor: not-allowed; }
+        .btn-primary:disabled {
+            background: #1A1819;
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
 
         .btn-secondary {
             background: transparent;
-            color: #2a7ae2;
-            border: 1px solid #2a7ae2;
-            margin-top: 12px;
+            color: #cbc3c4;
+            border: 1px solid rgba(180, 172, 174, 0.35);
+            margin-top: 16px;
+            font-weight: 400;
+            white-space: nowrap;
         }
-        .btn-secondary:hover { background: rgba(42, 122, 226, 0.06); }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.55);
+        }
 
         .error {
-            color: #d93025;
-            background: #fdecea;
-            border: 1px solid #f5c6cb;
+            color: #ffb4b4;
+            background: rgba(217, 48, 37, 0.18);
+            border: 1px solid rgba(255, 120, 120, 0.35);
             padding: 10px 14px;
             border-radius: 8px;
             margin-bottom: 16px;
             font-size: 14px;
             text-align: center;
         }
+
+        /* ---------- Модальное окно регистрации ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: rgba(20, 18, 19, 0.60);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-window {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+            background: rgba(33, 31, 32, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(180, 172, 174, 0.20);
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            padding: 32px 30px 28px;
+            color: #f0ecec;
+            animation: modalIn 0.22s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: rgba(220, 214, 215, 0.7);
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+        .modal-close:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-title {
+            margin: 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .modal-subtitle {
+            margin: 8px 0 24px;
+            text-align: center;
+            font-size: 14px;
+            color: #d6cfd0;
+        }
+
+        .modal-divider {
+            border: none;
+            border-top: 1px solid rgba(180, 172, 174, 0.18);
+            margin: 24px 0 18px;
+        }
+
+        .modal-hint {
+            font-size: 14px;
+            color: #d6cfd0;
+            margin: 0 0 16px;
+            line-height: 1.55;
+        }
+
+        .modal-window label {
+            color: #d6cfd0;
+            font-size: 14px;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .modal-window .form-group { margin-bottom: 18px; }
+
+        .modal-window input {
+            width: 100%;
+            padding: 11px 13px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .modal-window input::placeholder {
+            color: rgba(220, 214, 215, 0.55);
+        }
+
+        .modal-window input:focus {
+            border-color: var(--coal-100);
+            background: rgba(74, 70, 72, 0.35);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
+        }
+
+        /* ---------- Кастомный выпадающий список ---------- */
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .custom-select__button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .custom-select__button:hover:not(:disabled) {
+            border-color: rgba(180, 172, 174, 0.45);
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .custom-select__button:focus-visible {
+            outline: none;
+            border-color: var(--coal-100);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
+        }
+
+        .custom-select__button:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(180, 172, 174, 0.12);
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+        }
+
+        .custom-select__value {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .custom-select__value.is-placeholder {
+            color: rgba(220, 214, 215, 0.55);
+        }
+
+        .custom-select__arrow {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            color: #B4ACAE;
+            transition: transform 0.2s;
+        }
+
+        .custom-select.open .custom-select__arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-select__button:disabled .custom-select__arrow {
+            color: rgba(180, 172, 174, 0.35);
+        }
+
+        .custom-select__list {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            z-index: 20;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #211F20;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            padding: 4px;
+            display: none;
+        }
+
+        .custom-select.open .custom-select__list {
+            display: block;
+        }
+
+        .custom-select__option {
+            padding: 9px 11px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #e8e2e3;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .custom-select__option:hover,
+        .custom-select__option.is-active {
+            background: #4A4648;
+            color: #ffffff;
+        }
+
+        .custom-select__option.is-selected {
+            background: #383436;
+            color: #ffffff;
+        }
+
+        .custom-select__option.is-disabled {
+            color: rgba(220, 214, 215, 0.4);
+            cursor: not-allowed;
+        }
+
+        .custom-select__list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-select__list::-webkit-scrollbar-thumb {
+            background: rgba(180, 172, 174, 0.35);
+            border-radius: 4px;
+        }
+        .custom-select__list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 14px;
+        }
+        .form-row .form-group { flex: 1 1 0; min-width: 0; }
+
+        .modal-window .btn-primary {
+            margin-top: 22px;
+            width: 100%;
+            background: #383436;
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.22);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .modal-window .btn-primary:hover { background: #4A4648; }
+        .modal-window .btn-primary:active { transform: scale(0.98); }
+        .modal-window .btn-primary:disabled {
+            background: #1A1819;
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .modal-window .error {
+            color: #ffb4b4;
+            background: rgba(217, 48, 37, 0.18);
+            border: 1px solid rgba(255, 120, 120, 0.35);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* ---------- Мобильная адаптация ---------- */
+        @media (max-width: 1024px) {
+            .page-content {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 40px;
+            }
+            .description h1 {
+                font-size: 24px;
+                letter-spacing: 0.03em;
+            }
+            .role-table {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+            }
+            .login-box {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 420px;
+                align-self: center;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 32px 18px; justify-content: flex-start; }
+            .description h1 { font-size: 20px; letter-spacing: 0.02em; }
+            .description-lead,
+            .role-title,
+            .role-list li { font-size: 14px; }
+            .role-table {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .role-title {
+                min-height: 0;
+                display: block;
+            }
+            .login-box { padding: 28px 22px; }
+            .form-row { flex-direction: column; gap: 0; }
+            .modal-window { padding: 24px 20px 22px; }
+        }
     </style>
 </head>
 <body>
-<div class="login-box">
-    <h2>Вход</h2>
-    <div id="errorMsg" class="error" style="display:none;"></div>
 
-    <form id="loginForm">
-        <div class="form-group">
-            <label for="username">Логин</label>
-            <input type="text" id="username" name="username" placeholder="Введите логин" required autofocus/>
-        </div>
+<div class="page-content">
 
-        <div class="form-group">
-            <label for="password">Пароль</label>
-            <div class="password-wrapper">
-                <input type="password" id="password" name="password" placeholder="Введите пароль" required/>
-                <button type="button" id="togglePassword" class="toggle-password" aria-label="Показать пароль">
-                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                </button>
+    <!-- Блок описания -->
+    <div class="description">
+        <h1>Информационная система проходки горных выработок</h1>
+
+        <p class="description-lead">Единое цифровое пространство, где управляющая компания, производство и проектная организация<br>работают с&nbsp;данными проходки горных выработок в&nbsp;реальном времени.</p>
+
+        <div class="role-table">
+            <div class="role-col">
+                <div class="role-title">Для управляющих компаний и&nbsp;производства</div>
+                <ul class="role-list">
+                    <li>Просматривать планируемые к&nbsp;проходке выработки различного назначения и&nbsp;анализировать фактические темпы их&nbsp;проходки.</li>
+                    <li>Получать информацию о&nbsp;применяемых схемах крепи и&nbsp;параметрах буровзрывных работ в&nbsp;различных горно-геологических условиях.</li>
+                    <li>Анализировать расход крепежных материалов и&nbsp;взрывчатых веществ.</li>
+                    <li>Отслеживать устойчивость горного массива и&nbsp;сохранность крепи, контролировать отклонения фактической площади сечения от&nbsp;проектной.</li>
+                    <li>Управлять разработкой проектов на&nbsp;проходку выработок.</li>
+                </ul>
+            </div>
+
+            <div class="role-col">
+                <div class="role-title">Для проектных организаций</div>
+                <ul class="role-list">
+                    <li>Разрабатывать классификации устойчивости горных пород.</li>
+                    <li>Формировать схемы назначения горных выработок.</li>
+                    <li>Проектировать схемы крепи и&nbsp;параметры буровзрывных работ, анализировать их&nbsp;эффективность и&nbsp;корректировать по&nbsp;данным мониторинга.</li>
+                </ul>
             </div>
         </div>
+    </div>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn">Войти</button>
-    </form>
+    <!-- Блок формы входа -->
+    <div class="login-box">
+        <h2>Вход</h2>
+        <div id="errorMsg" class="error" style="display:none;"></div>
 
-    <a href="/shared/user/registration.html" class="btn btn-secondary">Нет аккаунта? Зарегистрироваться</a>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text" id="username" name="username" placeholder="Введите логин" required autofocus/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Введите пароль" required/>
+                    <button type="button" id="togglePassword" class="toggle-password" aria-label="Показать пароль">
+                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submitBtn">Войти</button>
+        </form>
+
+        <button type="button" class="btn btn-secondary" id="openRegisterBtn">
+            Нет аккаунта? Зарегистрироваться
+        </button>
+    </div>
+
+</div>
+
+<!-- Модальное окно регистрации -->
+<div class="modal-overlay" id="registerModal" aria-hidden="true">
+    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+        <button type="button" class="modal-close" id="closeRegisterBtn" aria-label="Закрыть">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <h2 id="registerTitle" class="modal-title">Регистрация</h2>
+        <p class="modal-subtitle">Создание учётной записи в системе</p>
+
+        <div id="regMsgBox" class="error" style="display:none;"></div>
+
+        <form id="registerForm" novalidate>
+            <div class="form-group">
+                <label for="regUsername">Логин</label>
+                <input type="text" id="regUsername" name="username" required placeholder="Введите логин"/>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="regSurname">Фамилия</label>
+                    <input type="text" id="regSurname" name="surname" required placeholder="Введите фамилию"/>
+                </div>
+                <div class="form-group">
+                    <label for="regName">Имя</label>
+                    <input type="text" id="regName" name="name" required placeholder="Введите имя"/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="regPatronymic">Отчество</label>
+                <input type="text" id="regPatronymic" name="patronymic" placeholder="Введите отчество"/>
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" name="userEmail" required placeholder="name@example.com"/>
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" name="password" required placeholder="Введите пароль"/>
+            </div>
+
+            <hr class="modal-divider">
+            <p class="modal-hint">Выберите тип организации, чтобы отфильтровать доступные организации и роли.</p>
+
+            <div class="form-group">
+                <label for="organizationTypeId">Тип организации</label>
+                <div class="custom-select" data-select="organizationTypeId">
+                    <select id="organizationTypeId" name="organizationTypeId" required>
+                        <option value="">— Выберите тип —</option>
+                    </select>
+                    <button type="button" class="custom-select__button" disabled>
+                        <span class="custom-select__value is-placeholder">— Выберите тип —</span>
+                        <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="custom-select__list" role="listbox"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="organizationId">Организация</label>
+                <div class="custom-select" data-select="organizationId">
+                    <select id="organizationId" name="organizationId" required disabled>
+                        <option value="">— Сначала выберите тип —</option>
+                    </select>
+                    <button type="button" class="custom-select__button" disabled>
+                        <span class="custom-select__value is-placeholder">— Сначала выберите тип —</span>
+                        <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="custom-select__list" role="listbox"></div>
+                </div>
+                <div id="orgHint" class="modal-hint"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="roleId">Должность (роль)</label>
+                <div class="custom-select" data-select="roleId">
+                    <select id="roleId" name="roleId" required disabled>
+                        <option value="">— Сначала выберите тип —</option>
+                    </select>
+                    <button type="button" class="custom-select__button" disabled>
+                        <span class="custom-select__value is-placeholder">— Сначала выберите тип —</span>
+                        <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="custom-select__list" role="listbox"></div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitRegBtn" class="btn btn-primary">Зарегистрироваться</button>
+        </form>
+    </div>
 </div>
 
 <script src="/shared/js/api.js"></script>
 <script>
-
+    /* ================= Переключение видимости пароля входа ================= */
     const passwordInput = document.getElementById('password');
     const toggleBtn = document.getElementById('togglePassword');
     const eyeIcon = document.getElementById('eyeIcon');
@@ -177,6 +834,7 @@
         }
     });
 
+    /* ================= Форма входа ================= */
     const loginForm = document.getElementById('loginForm');
     const errDiv = document.getElementById('errorMsg');
     const submitBtn = document.getElementById('submitBtn');
@@ -204,7 +862,6 @@
                 throw new Error('Сервер не вернул роль пользователя');
             }
 
-            // Сохраняем для последующего использования на страницах
             localStorage.setItem('roleCode', roleCode);
             if (response.roleName) {
                 localStorage.setItem('roleName', response.roleName);
@@ -225,6 +882,292 @@
             submitBtn.disabled = false;
         }
     });
+
+    /* ================= Модалка регистрации ================= */
+    const registerModal = document.getElementById('registerModal');
+    const openRegisterBtn = document.getElementById('openRegisterBtn');
+    const closeRegisterBtn = document.getElementById('closeRegisterBtn');
+    const regMsgBox = document.getElementById('regMsgBox');
+
+    function openRegisterModal() {
+        registerModal.classList.add('open');
+        registerModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        regMsgBox.style.display = 'none';
+    }
+
+    function closeRegisterModal() {
+        registerModal.classList.remove('open');
+        registerModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    openRegisterBtn.addEventListener('click', openRegisterModal);
+    closeRegisterBtn.addEventListener('click', closeRegisterModal);
+
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && registerModal.classList.contains('open')) {
+            closeRegisterModal();
+        }
+    });
+
+    /* ================= Справочники и форма регистрации ================= */
+    let allOrganizationTypes = [];
+    let allOrganizations = [];
+    let allRoles = [];
+
+    const orgTypeSelect = document.getElementById('organizationTypeId');
+    const orgSelect     = document.getElementById('organizationId');
+    const roleSelect    = document.getElementById('roleId');
+    const orgHint       = document.getElementById('orgHint');
+    let dictionariesLoaded = false;
+
+    async function loadDictionaries() {
+        if (dictionariesLoaded) return;
+        try {
+            const [types, organizations, roles] = await Promise.all([
+                API.get('/api/v1/organization-types'),
+                API.get('/api/v1/organizations'),
+                API.get('/api/v1/roles')
+            ]);
+
+            allOrganizationTypes = types;
+            allOrganizations     = organizations;
+            allRoles             = roles;
+
+            types.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.organizationTypeId;
+                opt.textContent = t.organizationTypeName;
+                opt.dataset.code = t.organizationTypeCode;
+                orgTypeSelect.appendChild(opt);
+            });
+
+            dictionariesLoaded = true;
+            refreshCustomSelects();
+        } catch (e) {
+            console.error('Ошибка загрузки справочников', e);
+            showRegError('Не удалось загрузить справочники. Обновите страницу.');
+        }
+    }
+
+    orgTypeSelect.addEventListener('change', () => {
+        const typeId = Number(orgTypeSelect.value);
+        orgSelect.innerHTML = '';
+        roleSelect.innerHTML = '';
+
+        if (!typeId) {
+            resetOrgSelect();
+            resetRoleSelect();
+            refreshCustomSelects();
+            return;
+        }
+
+        const filteredOrgs = allOrganizations.filter(o => o.organizationTypeId === typeId);
+        if (filteredOrgs.length === 0) {
+            orgSelect.disabled = true;
+            orgSelect.innerHTML = '<option value="">— Организация не требуется —</option>';
+            orgHint.textContent = 'Для выбранного типа организации выбор организации не требуется.';
+        } else {
+            orgSelect.disabled = false;
+            orgSelect.innerHTML = '<option value="">— Выберите организацию —</option>';
+            filteredOrgs.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o.organizationId;
+                opt.textContent = o.organizationName;
+                orgSelect.appendChild(opt);
+            });
+            orgHint.textContent = '';
+        }
+
+        const filteredRoles = allRoles.filter(r => r.organizationTypeId === typeId);
+        if (filteredRoles.length === 0) {
+            roleSelect.disabled = true;
+            roleSelect.innerHTML = '<option value="">— Нет доступных ролей —</option>';
+        } else {
+            roleSelect.disabled = false;
+            roleSelect.innerHTML = '<option value="">— Выберите роль —</option>';
+            filteredRoles.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.roleId;
+                opt.textContent = r.roleName;
+                roleSelect.appendChild(opt);
+            });
+        }
+
+        refreshCustomSelects();
+    });
+
+    function resetOrgSelect() {
+        orgSelect.disabled = true;
+        orgSelect.innerHTML = '<option value="">— Сначала выберите тип —</option>';
+        orgHint.textContent = '';
+    }
+
+    function resetRoleSelect() {
+        roleSelect.disabled = true;
+        roleSelect.innerHTML = '<option value="">— Сначала выберите тип —</option>';
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideRegMsg();
+
+        const roleIdRaw = roleSelect.value;
+        if (!roleIdRaw) {
+            showRegError('Выберите должность (роль)');
+            return;
+        }
+
+        const organizationTypeIdRaw = orgTypeSelect.value;
+        if (!organizationTypeIdRaw) {
+            showRegError('Выберите тип организации');
+            return;
+        }
+
+        const organizationIdRaw = orgSelect.value;
+        const orgRequired = !orgSelect.disabled;
+
+        if (orgRequired && !organizationIdRaw) {
+            showRegError('Выберите организацию');
+            return;
+        }
+
+        const payload = {
+            username:        document.getElementById('regUsername').value.trim(),
+            surname:         document.getElementById('regSurname').value.trim(),
+            name:            document.getElementById('regName').value.trim(),
+            patronymic:      document.getElementById('regPatronymic').value.trim(),
+            userEmail:       document.getElementById('regEmail').value.trim(),
+            password:        document.getElementById('regPassword').value,
+            roleId:          Number(roleIdRaw),
+            organizationId:  organizationIdRaw ? Number(organizationIdRaw) : null
+        };
+
+        const submitRegBtn = document.getElementById('submitRegBtn');
+        submitRegBtn.disabled = true;
+
+        try {
+            const res = await API.post('/api/auth/register', payload);
+            showRegSuccess(res.message || 'Регистрация успешна. Ожидайте подтверждения администратора.');
+            document.getElementById('registerForm').reset();
+            resetOrgSelect();
+            resetRoleSelect();
+            refreshCustomSelects();
+        } catch (e) {
+            showRegError(e.data?.message || e.message || 'Ошибка регистрации');
+        } finally {
+            submitRegBtn.disabled = false;
+        }
+    });
+
+    /* ================= Утилиты сообщений регистрации ================= */
+    function showRegSuccess(text) {
+        regMsgBox.className = 'msg-success';
+        regMsgBox.style.cssText = 'display:block;color:#d6cfd0;background:rgba(74,70,72,0.35);border:1px solid rgba(180,172,174,0.40);padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;text-align:center;';
+        regMsgBox.textContent = text;
+    }
+
+    function showRegError(text) {
+        regMsgBox.className = 'error';
+        regMsgBox.style.cssText = '';
+        regMsgBox.textContent = text;
+        regMsgBox.style.display = 'block';
+    }
+
+    function hideRegMsg() {
+        regMsgBox.style.display = 'none';
+    }
+
+    /* ================= Кастомные выпадающие списки ================= */
+    const customSelects = [];
+
+    function initCustomSelects() {
+        document.querySelectorAll('.custom-select').forEach(wrap => {
+            const select = wrap.querySelector('select');
+            const button = wrap.querySelector('.custom-select__button');
+            const valueEl = wrap.querySelector('.custom-select__value');
+            const list = wrap.querySelector('.custom-select__list');
+
+            const api = {
+                wrap, select, button, valueEl, list,
+                renderOptions() {
+                    list.innerHTML = '';
+                    Array.from(select.options).forEach(opt => {
+                        const item = document.createElement('div');
+                        item.className = 'custom-select__option';
+                        item.textContent = opt.textContent;
+                        item.dataset.value = opt.value;
+                        item.setAttribute('role', 'option');
+                        if (opt.disabled) item.classList.add('is-disabled');
+                        if (opt.selected) item.classList.add('is-selected');
+                        item.addEventListener('click', () => {
+                            if (opt.disabled) return;
+                            select.value = opt.value;
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                            api.sync();
+                            api.close();
+                        });
+                        list.appendChild(item);
+                    });
+                },
+                sync() {
+                    const selOpt = select.options[select.selectedIndex];
+                    const text = selOpt ? selOpt.textContent : '';
+                    valueEl.textContent = text;
+                    valueEl.classList.toggle('is-placeholder', !select.value);
+                    button.disabled = select.disabled;
+                    list.querySelectorAll('.custom-select__option').forEach(el => {
+                        el.classList.toggle('is-selected', el.dataset.value === select.value);
+                    });
+                },
+                open() {
+                    if (select.disabled) return;
+                    customSelects.forEach(other => {
+                        if (other !== api) other.close();
+                    });
+                    api.renderOptions();
+                    wrap.classList.add('open');
+                },
+                close() {
+                    wrap.classList.remove('open');
+                }
+            };
+
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (wrap.classList.contains('open')) api.close();
+                else api.open();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target)) api.close();
+            });
+
+            const observer = new MutationObserver(() => {
+                api.renderOptions();
+                api.sync();
+            });
+            observer.observe(select, { childList: true, subtree: true, attributes: true });
+
+            select.addEventListener('change', api.sync);
+
+            api.renderOptions();
+            api.sync();
+            customSelects.push(api);
+        });
+    }
+
+    function refreshCustomSelects() {
+        customSelects.forEach(api => {
+            api.renderOptions();
+            api.sync();
+        });
+    }
+
+    initCustomSelects();
+    loadDictionaries();
 </script>
 </body>
 </html>
