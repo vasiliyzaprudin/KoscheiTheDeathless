@@ -5,10 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Конструктор крепи горных выработок</title>
     <style>
+        /* ============================================================
+         * ПЕРЕМЕННЫЕ ЦВЕТОВ
+         * ============================================================ */
         :root {
             --bg-image: url('img/index.jpg');
 
-            /* Нейтральная угольная палитра вокруг rgb(33, 31, 32) */
+            /* Угольная палитра вокруг rgb(33, 31, 32) */
             --coal-100: #4A4648;
             --coal-200: #383436;
             --coal-300: #211F20;
@@ -19,7 +22,7 @@
             --text-muted: #4a5568;
             --accent: var(--coal-100);
 
-            /* Палитра из изображения */
+            /* Акценты из палитры изображения */
             --p-sage:     #8FA394;
             --p-orange:   #E07A45;
             --p-peach:    #E89B6B;
@@ -31,10 +34,15 @@
             --p-lightgreen:#A8B5A6;
         }
 
+        /* ============================================================
+         * БАЗОВЫЙ СБРОС
+         * ============================================================ */
         * { box-sizing: border-box; margin: 0; padding: 0; }
-
         html, body { height: 100%; }
 
+        /* ============================================================
+         * ФОН И КОНТЕЙНЕР СТРАНИЦЫ
+         * ============================================================ */
         body {
             font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
             font-weight: 300;
@@ -48,7 +56,6 @@
             color: #f0ecec;
             position: relative;
         }
-
         body::before {
             content: '';
             position: fixed;
@@ -62,7 +69,6 @@
             z-index: 0;
             pointer-events: none;
         }
-
         .container {
             position: relative;
             z-index: 1;
@@ -70,7 +76,9 @@
             max-width: 1600px;
         }
 
-        /* ---------- Заголовок ---------- */
+        /* ============================================================
+         * ШАПКА СТРАНИЦЫ (заголовок + кнопка «На главную»)
+         * ============================================================ */
         .page-header {
             display: flex;
             flex-wrap: wrap;
@@ -80,7 +88,6 @@
             margin-bottom: 36px;
             text-align: left;
         }
-
         h1 {
             font-size: 28px;
             font-weight: 400;
@@ -91,7 +98,6 @@
             text-wrap: balance;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
         }
-
         .subtitle {
             margin-top: 8px;
             font-size: 15px;
@@ -100,7 +106,6 @@
             line-height: 1.65;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
         }
-
         .toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -108,7 +113,9 @@
             align-items: center;
         }
 
-        /* ---------- Панели ---------- */
+        /* ============================================================
+         * УНИВЕРСАЛЬНАЯ ПАНЕЛЬ (стекло)
+         * ============================================================ */
         .panel {
             background: rgba(33, 31, 32, 0.55);
             backdrop-filter: blur(12px);
@@ -121,7 +128,6 @@
             overflow: visible;
             position: relative;
         }
-
         .panel-header {
             display: flex;
             justify-content: space-between;
@@ -138,6 +144,9 @@
             color: #ffffff;
         }
 
+        /* ============================================================
+         * ПОЛЯ ФОРМ
+         * ============================================================ */
         .form-group { margin-bottom: 12px; }
         label {
             display: block;
@@ -146,7 +155,6 @@
             font-weight: 400;
             color: #d6cfd0;
         }
-
         input[type="text"], input[type="number"], textarea {
             width: 100%;
             padding: 11px 13px;
@@ -173,7 +181,9 @@
         }
         input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-        /* ---------- Кнопки ---------- */
+        /* ============================================================
+         * КНОПКИ
+         * ============================================================ */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -198,7 +208,6 @@
             cursor: not-allowed;
             opacity: 0.75;
         }
-
         .btn-primary {
             background: #383436;
             color: #f5f1f1;
@@ -217,7 +226,6 @@
             color: #ffffff;
             border-color: rgba(180, 172, 174, 0.55);
         }
-
         .btn-success {
             background: rgba(74, 70, 72, 0.55);
             color: #f5f1f1;
@@ -243,7 +251,6 @@
             color: #ffffff;
             border-color: rgba(180, 172, 174, 0.55);
         }
-
         .btn-edit {
             background: rgba(255, 255, 255, 0.06);
             color: #e8e2e3;
@@ -254,13 +261,14 @@
         .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
         .btn-xs { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
 
-        /* ---------- Раскладка ---------- */
+        /* ============================================================
+         * РАСКЛАДКА: слева большая кнопка, справа контент
+         * ============================================================ */
         .layout {
             display: flex;
             gap: 24px;
             align-items: flex-start;
         }
-
         .panel-actions {
             flex: 0 0 300px;
             display: flex;
@@ -269,7 +277,12 @@
             position: sticky;
             top: 20px;
         }
+        .content-col {
+            flex: 1;
+            min-width: 0;
+        }
 
+        /* Большая карточка-кнопка «Добавить схему крепи» */
         .btn-create {
             position: relative;
             width: 100%;
@@ -323,7 +336,6 @@
         .btn-create:hover::before { opacity: 1; }
         .btn-create:active { transform: translateY(-2px) scale(0.99); }
         .btn-create:disabled { opacity: 0.45; cursor: not-allowed; }
-
         .btn-create .btn-create-title {
             font-size: 18px;
             font-weight: 400;
@@ -337,12 +349,9 @@
             line-height: 1.55;
         }
 
-        .content-col {
-            flex: 1;
-            min-width: 0;
-        }
-
-        /* ---------- Таблицы ---------- */
+        /* ============================================================
+         * ТАБЛИЦЫ (внутри карточек, схемы назначений и т.д.)
+         * ============================================================ */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -366,7 +375,9 @@
         }
         tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
 
-        /* ---------- Карточка схемы ---------- */
+        /* ============================================================
+         * КАРТОЧКА СХЕМЫ КРЕПИ
+         * ============================================================ */
         .scheme-card {
             background: rgba(33, 31, 32, 0.55);
             backdrop-filter: blur(12px);
@@ -394,43 +405,22 @@
         }
         .scheme-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+        /* ============================================================
+         * ПУСТЫЕ СОСТОЯНИЯ / ЗАГРУЗКА
+         * ============================================================ */
         .empty {
             color: #d6cfd0;
             font-style: italic;
             padding: 10px 0;
             text-align: center;
         }
+        .loading { color: #d6cfd0; font-size: 13px; padding: 12px 0; }
+        .hidden { display: none !important; }
 
-        /* ---------- Плитки классов устойчивости ---------- */
-        .tiles { display: flex; flex-wrap: wrap; gap: 10px; }
-        .tile {
-            padding: 12px 14px;
-            border: 1px solid rgba(180, 172, 174, 0.24);
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 10px;
-            cursor: pointer;
-            min-width: 120px;
-            text-align: center;
-            transition: all 0.15s ease;
-            user-select: none;
-            color: #f0ecec;
-        }
-        .tile:hover {
-            border-color: rgba(180, 172, 174, 0.55);
-            background: rgba(255, 255, 255, 0.10);
-        }
-        .tile.active {
-            background: rgba(74, 70, 72, 0.85);
-            color: #ffffff;
-            border-color: rgba(180, 172, 174, 0.60);
-        }
-        .tile-code { font-weight: 500; font-size: 16px; margin-bottom: 4px; color: #ffffff; }
-        .tile-name { font-size: 12px; color: #d6cfd0; }
-        .tile.active .tile-name { color: #e8e2e3; }
-
-        /* ---------- Строки схем назначений ---------- */
+        /* ============================================================
+         * СТРОКИ СХЕМ НАЗНАЧЕНИЙ (раскрываются под собой)
+         * ============================================================ */
         .purpose-list { display: flex; flex-direction: column; gap: 8px; }
-
         .purpose-row {
             border: 1px solid rgba(180, 172, 174, 0.20);
             background: rgba(255, 255, 255, 0.05);
@@ -442,8 +432,6 @@
             border-color: rgba(180, 172, 174, 0.45);
             background: rgba(255, 255, 255, 0.08);
         }
-
-        /* Выбранная схема — плотная заливка и более яркая рамка */
         .purpose-row.active {
             background: rgba(74, 70, 72, 0.95);
             border-color: rgba(180, 172, 174, 0.75);
@@ -452,7 +440,6 @@
             background: rgba(74, 70, 72, 1);
             border-color: rgba(180, 172, 174, 0.90);
         }
-
         .purpose-row-head {
             display: flex;
             align-items: center;
@@ -462,13 +449,10 @@
             cursor: pointer;
             user-select: none;
         }
-
         .purpose-row-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .purpose-row-code { font-size: 15px; font-weight: 500; color: #ffffff; }
         .purpose-row-desc { font-size: 12px; color: #d6cfd0; }
-
         .purpose-row.active .purpose-row-desc { color: #f0ecec; }
-
         .purpose-row-toggle {
             flex: 0 0 auto;
             width: 28px; height: 28px;
@@ -483,15 +467,22 @@
             background: rgba(74, 70, 72, 0.6);
             color: #fff;
         }
-
         .purpose-row-body { display: none; padding: 0 16px 16px; }
         .purpose-row.open .purpose-row-body { display: block; }
 
-        /* ---------- Редактор схемы ---------- */
+        /* ============================================================
+         * РЕДАКТОР СХЕМЫ КРЕПИ (общие элементы)
+         * ============================================================ */
         .scheme-editor-hint { margin: 0 0 12px 0; font-size: 13px; color: #d6cfd0; line-height: 1.55; }
+        .scheme-editor { animation: slideUpFade 0.28s ease; }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
-        /* Кнопки типов крепи — в одну строку, в стиле бейджей админа */
-        /* Кнопки типов крепи — в одну строку, без подъёма и обрезки */
+        /* ============================================================
+         * КНОПКИ ТИПОВ КРЕПИ (одна строка, в стиле бейджей)
+         * ============================================================ */
         .type-buttons {
             display: flex;
             flex-wrap: nowrap;
@@ -515,7 +506,7 @@
         }
         .type-buttons .btn:hover { transform: none; }
 
-        /* Цвета типов крепи — полупрозрачный фон, цветной текст, цветная рамка */
+        /* Цвета типов крепи (9 оттенков палитры) */
         .type-btn-0 { color: #8FA394; border: 1px solid rgba(143, 163, 148, 0.55); background: rgba(143, 163, 148, 0.16); }
         .type-btn-0:hover,
         .type-btn-0.active { background: rgba(143, 163, 148, 0.30); }
@@ -552,7 +543,9 @@
         .type-btn-8:hover,
         .type-btn-8.active { background: rgba(168, 181, 166, 0.32); }
 
-        /* Колонки типов — 3 в ряд */
+        /* ============================================================
+         * КОЛОНКИ ТИПОВ КРЕПИ — 3 в ряд
+         * ============================================================ */
         .type-columns {
             display: flex;
             flex-wrap: wrap;
@@ -560,7 +553,6 @@
             align-items: flex-start;
             margin-top: 16px;
         }
-
         .type-column {
             flex: 0 0 calc(33.333% - 11px);
             min-width: 0;
@@ -591,6 +583,7 @@
         }
         .type-column .form-group:last-child { margin-bottom: 0; }
 
+        /* Подблоки внутри колонок (характеристики/параметры/отставания) */
         .sub-block {
             margin-top: 12px;
             padding-top: 12px;
@@ -604,20 +597,87 @@
             letter-spacing: 0.3px;
         }
 
+        /* ============================================================
+         * ВЕРХНИЙ РЯД ПАНЕЛЕЙ (класс устойчивости + схема назначения)
+         * ============================================================ */
         .row { display: flex; gap: 24px; flex-wrap: wrap; }
         .col { flex: 1; min-width: 320px; }
 
-        .loading { color: #d6cfd0; font-size: 13px; padding: 12px 0; }
-        .small-text { font-size: 12px; color: #d6cfd0; }
-        .hidden { display: none !important; }
+        /* ============================================================
+         * СТРОКИ КЛАССОВ УСТОЙЧИВОСТИ
+         * ============================================================ */
+        .stability-list { display: flex; flex-direction: column; gap: 10px; }
 
-        .scheme-editor { animation: slideUpFade 0.28s ease; }
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
+        .stability-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border: 1px solid rgba(180, 172, 174, 0.20);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .stability-row:hover {
+            border-color: rgba(180, 172, 174, 0.45);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .stability-row.active {
+            background: rgba(74, 70, 72, 0.95);
+            border-color: rgba(180, 172, 174, 0.75);
+        }
+        .stability-row.active:hover {
+            background: rgba(74, 70, 72, 1);
+            border-color: rgba(180, 172, 174, 0.90);
         }
 
-        /* ---------- Кастомный выпадающий список ---------- */
+        /* Код класса слева */
+        .stability-row-code {
+            flex: 0 0 auto;
+            min-width: 56px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Крупная иконка-кнопка класса */
+        .stability-row-icon {
+            flex: 0 0 auto;
+            width: 160px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+        .stability-row-icon img,
+        .stability-row-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Описание класса справа */
+        .stability-row-desc {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-size: 14px;
+            color: #d6cfd0;
+            line-height: 1.5;
+            overflow-wrap: break-word;
+        }
+        .stability-row.active .stability-row-desc { color: #f0ecec; }
+
+        /* ============================================================
+         * КАСТОМНЫЙ ВЫПАДАЮЩИЙ СПИСОК
+         * ============================================================ */
         .custom-select { position: relative; width: 100%; }
         .custom-select select {
             position: absolute; inset: 0; width: 100%; height: 100%;
@@ -678,7 +738,9 @@
         .custom-select__list::-webkit-scrollbar-thumb { background: rgba(180, 172, 174, 0.35); border-radius: 4px; }
         .custom-select__list::-webkit-scrollbar-track { background: transparent; }
 
-        /* ---------- Toast ---------- */
+        /* ============================================================
+         * TOAST-УВЕДОМЛЕНИЯ
+         * ============================================================ */
         #toastContainer {
             position: fixed; bottom: 24px; right: 24px; z-index: 9999;
             display: flex; flex-direction: column; gap: 10px; pointer-events: none;
@@ -706,6 +768,39 @@
         }
         @keyframes toastFadeOut { from { opacity: 1; } to { opacity: 0; } }
         .toast.hiding { animation: toastFadeOut 0.3s ease forwards; }
+
+        /* ============================================================
+         * АДАПТАЦИЯ
+         * ============================================================ */
+        @media (max-width: 1280px) {
+            .type-column { flex: 0 0 calc(50% - 8px); }
+        }
+        @media (max-width: 1024px) {
+            body { padding: 48px 20px 40px; }
+            .container { max-width: 100%; }
+            .layout { flex-direction: column; }
+            .panel-actions {
+                flex: 1 1 auto; width: 100%; position: static; flex-direction: row;
+            }
+            .btn-create { width: 100%; min-height: 0; }
+            .row { gap: 16px; }
+            .type-column { flex: 0 0 calc(50% - 8px); }
+            .type-buttons { flex-wrap: wrap; }
+            .type-buttons .btn { flex: 1 1 140px; }
+            .stability-row-icon { width: 120px; height: 90px; }
+        }
+        @media (max-width: 720px) {
+            body { padding: 32px 14px; }
+            h1 { font-size: 20px; letter-spacing: 0.02em; }
+            .subtitle { font-size: 14px; }
+            .panel { padding: 20px 18px; }
+            .scheme-header { flex-direction: column; align-items: stretch; }
+            .type-columns { flex-direction: column; }
+            .type-column { flex: 1 1 100%; max-width: 100%; }
+            .purpose-row-head { flex-direction: column; align-items: flex-start; }
+            .stability-row { flex-wrap: wrap; }
+            .stability-row-icon { width: 100px; height: 76px; }
+        }
     </style>
 </head>
 <body>
@@ -742,7 +837,7 @@
         <div class="row">
             <div class="col panel">
                 <h2 style="margin:0 0 12px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Геологический класс устойчивости</h2>
-                <div id="stabilityClassesContainer" class="tiles">
+                <div id="stabilityClassesContainer">
                     <div class="loading">Выберите рудник</div>
                 </div>
             </div>
@@ -763,7 +858,7 @@
             </div>
 
             <div class="content-col">
-                <!-- Редактор для НОВОЙ схемы (располагается выше списка) -->
+                <!-- Редактор НОВОЙ схемы (располагается выше списка) -->
                 <div id="schemeEditorTop" class="panel scheme-editor hidden">
                     <h2 id="schemeEditorTopTitle" style="margin:0 0 4px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Новая схема крепи</h2>
                     <p class="scheme-editor-hint">Выберите типы крепи для схемы</p>
@@ -948,7 +1043,6 @@
     /* ============================================================
      * Загрузка рудников
      * ============================================================ */
-
     async function loadOrganizations() {
         try {
             const data = await apiJson(`${ORG_API}/organizations`);
@@ -967,9 +1061,8 @@
     }
 
     /* ============================================================
-     * Контекст
+     * Контекст рудника
      * ============================================================ */
-
     async function loadContext(organizationId) {
         state.organizationId = organizationId;
         state.selectedStabilityClassId = null;
@@ -1007,24 +1100,52 @@
         }
     }
 
+    /* ============================================================
+     * Геологические классы устойчивости — строки
+     * ============================================================ */
     function renderStabilityClasses() {
         const container = document.getElementById('stabilityClassesContainer');
         container.innerHTML = '';
+
         if (state.stabilityClasses.length === 0) {
             container.innerHTML = '<div class="empty">Нет классов устойчивости</div>';
             return;
         }
-        state.stabilityClasses.forEach(sc => {
-            const tile = document.createElement('div');
-            tile.className = 'tile' + (state.selectedStabilityClassId === sc.mineGeologicalStabilityClassId ? ' active' : '');
-            tile.innerHTML = `
-                <div class="tile-code">${escapeHtml(sc.geologicalStabilityClassCodeRu || sc.mineGeologicalStabilityClassCode || '—')}</div>
-                <div class="tile-name">${escapeHtml(sc.mineGeologicalStabilityClassCode || '')}</div>
-            `;
-            tile.title = sc.mineGeologicalStabilityClassDescription || '';
-            tile.onclick = () => selectStabilityClass(sc.mineGeologicalStabilityClassId);
-            container.appendChild(tile);
+
+        const list = document.createElement('div');
+        list.className = 'stability-list';
+
+        state.stabilityClasses.forEach((sc, index) => {
+            const isSelected = state.selectedStabilityClassId === sc.mineGeologicalStabilityClassId;
+            const row = document.createElement('div');
+            row.className = 'stability-row' + (isSelected ? ' active' : '');
+            row.title = sc.mineGeologicalStabilityClassDescription || '';
+
+            // Код класса
+            const codeEl = document.createElement('span');
+            codeEl.className = 'stability-row-code';
+            codeEl.textContent = sc.mineGeologicalStabilityClassCode || '—';
+
+            // Крупная иконка-кнопка
+            const iconEl = document.createElement('span');
+            iconEl.className = 'stability-row-icon';
+            const iconUrl = getStabilityIcon(sc, index);
+            iconEl.innerHTML = `<img src="${escapeHtml(iconUrl)}" alt="">`;
+
+            // Описание справа
+            const descEl = document.createElement('span');
+            descEl.className = 'stability-row-desc';
+            descEl.textContent = sc.mineGeologicalStabilityClassDescription || '';
+
+            row.appendChild(codeEl);
+            row.appendChild(iconEl);
+            row.appendChild(descEl);
+
+            row.onclick = () => selectStabilityClass(sc.mineGeologicalStabilityClassId);
+            list.appendChild(row);
         });
+
+        container.appendChild(list);
     }
 
     function selectStabilityClass(id) {
@@ -1035,10 +1156,15 @@
         updateAddSchemeButton();
     }
 
-    /* ============================================================
-     * Схемы назначений — одинаковые строки, раскрываются под собой
-     * ============================================================ */
+    /* Иконка класса: всегда есть в img/classes/{код}.svg */
+    function getStabilityIcon(sc) {
+        const code = sc.mineGeologicalStabilityClassCode;
+        return code ? `img/classes/${code}.svg` : '';
+    }
 
+    /* ============================================================
+     * Схемы назначений — строки, раскрываются под собой
+     * ============================================================ */
     function renderPurposeSchemes() {
         const container = document.getElementById('purposeSchemesContainer');
         container.innerHTML = '';
@@ -1129,7 +1255,6 @@
     /* ============================================================
      * Кнопка «Добавить схему крепи»
      * ============================================================ */
-
     function updateAddSchemeButton() {
         const btn = document.getElementById('addSchemeBtn');
         const hasPair = state.selectedStabilityClassId && state.selectedPurposeSchemeId;
@@ -1163,7 +1288,6 @@
     /* ============================================================
      * Фильтрация схем по паре
      * ============================================================ */
-
     function getFilteredSchemes() {
         return state.schemes.filter(s => {
             const classOk = !state.selectedStabilityClassId
@@ -1175,9 +1299,8 @@
     }
 
     /* ============================================================
-     * Список схем
+     * Список схем крепи
      * ============================================================ */
-
     function renderSchemes() {
         const container = document.getElementById('schemesContainer');
         container.innerHTML = '';
@@ -1236,11 +1359,24 @@
     }
 
     /* ============================================================
-     * Кнопки типов крепи — в одну строку, в стиле бейджей
+     * Кнопки типов крепи
      * ============================================================ */
-
     function renderTypeButtons() {
         const container = document.getElementById('typeButtonsTop');
+        if (!container) return;
+        container.innerHTML = '';
+        state.supportTypes.forEach((st, idx) => {
+            const btn = document.createElement('button');
+            const used = state.typeEditors.some(e => e.supportTypeId === st.supportTypeId);
+            btn.className = `btn type-btn-${idx % 9}` + (used ? ' active' : '');
+            btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
+            btn.onclick = () => addTypeEditor(st.supportTypeId);
+            container.appendChild(btn);
+        });
+    }
+
+    function renderTypeButtonsInline() {
+        const container = document.getElementById('typeButtonsInline');
         if (!container) return;
         container.innerHTML = '';
         state.supportTypes.forEach((st, idx) => {
@@ -1285,11 +1421,16 @@
     }
 
     /* ============================================================
-     * Колонки типов
+     * Колонки типов крепи
      * ============================================================ */
-
     function renderTypeColumns() {
         const container = document.getElementById('typeColumnsTop');
+        if (!container) return;
+        renderTypeColumnsTo(container);
+    }
+
+    function renderTypeColumnsInline() {
+        const container = document.getElementById('typeColumnsInline');
         if (!container) return;
         renderTypeColumnsTo(container);
     }
@@ -1413,7 +1554,6 @@
     /* ============================================================
      * Загрузка разновидностей и привязок
      * ============================================================ */
-
     async function loadVarietiesForType(supportTypeId) {
         if (state.varietiesCache.has(supportTypeId)) return state.varietiesCache.get(supportTypeId);
         try {
@@ -1496,7 +1636,6 @@
     /* ============================================================
      * Блоки характеристик и параметров
      * ============================================================ */
-
     function renderAttributesBlock(attributeDefs, editor) {
         const block = document.createElement('div');
         block.className = 'sub-block';
@@ -1568,9 +1707,8 @@
     }
 
     /* ============================================================
-     * Сохранение
+     * Сохранение схемы
      * ============================================================ */
-
     async function saveScheme() {
         if (!state.selectedStabilityClassId) { showError('Выберите геологический класс устойчивости'); return; }
         if (!state.selectedPurposeSchemeId) { showError('Выберите схему назначения горной выработки'); return; }
@@ -1646,9 +1784,8 @@
     }
 
     /* ============================================================
-     * Редактирование — разворачиваем редактор под карточкой схемы
+     * Редактирование схемы (inline-редактор под карточкой)
      * ============================================================ */
-
     async function openEditScheme(scheme, cardEl) {
         try {
             const detail = await apiJson(`${API_BASE}/schemes/${scheme.mineSupportSchemeId}`);
@@ -1758,26 +1895,6 @@
         }
     }
 
-    function renderTypeButtonsInline() {
-        const container = document.getElementById('typeButtonsInline');
-        if (!container) return;
-        container.innerHTML = '';
-        state.supportTypes.forEach((st, idx) => {
-            const btn = document.createElement('button');
-            const used = state.typeEditors.some(e => e.supportTypeId === st.supportTypeId);
-            btn.className = `btn type-btn-${idx % 9}` + (used ? ' active' : '');
-            btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
-            btn.onclick = () => addTypeEditor(st.supportTypeId);
-            container.appendChild(btn);
-        });
-    }
-
-    function renderTypeColumnsInline() {
-        const container = document.getElementById('typeColumnsInline');
-        if (!container) return;
-        renderTypeColumnsTo(container);
-    }
-
     function cancelEdit() { resetEditor(); }
 
     function resetEditor() {
@@ -1796,9 +1913,8 @@
     }
 
     /* ============================================================
-     * Удаление
+     * Удаление и обновление схем
      * ============================================================ */
-
     async function deleteScheme(schemeId) {
         if (!confirm('Вы уверены, что хотите удалить схему крепи?')) return;
         try {
@@ -1827,9 +1943,8 @@
     }
 
     /* ============================================================
-     * Инициализация
+     * Инициализация страницы
      * ============================================================ */
-
     document.addEventListener('DOMContentLoaded', async () => {
         initCustomSelects();
         await loadOrganizations();
