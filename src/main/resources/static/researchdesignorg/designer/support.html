@@ -444,14 +444,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 16px;
             padding: 14px 16px;
             cursor: pointer;
             user-select: none;
         }
+
         .purpose-row-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .purpose-row-code { font-size: 15px; font-weight: 500; color: #ffffff; }
-        .purpose-row-desc { font-size: 12px; color: #d6cfd0; }
+        .purpose-row-code {
+            flex: 0 0 auto;
+            min-width: 56px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+        .purpose-row-desc {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-size: 14px;
+            color: #d6cfd0;
+            line-height: 1.5;
+            overflow-wrap: break-word;
+        }
         .purpose-row.active .purpose-row-desc { color: #f0ecec; }
         .purpose-row-toggle {
             flex: 0 0 auto;
@@ -1158,8 +1173,8 @@
 
     /* Иконка класса: всегда есть в img/classes/{код}.svg */
     function getStabilityIcon(sc) {
-        const code = sc.mineGeologicalStabilityClassCode;
-        return code ? `img/classes/${code}.svg` : '';
+        const id = sc.geologicalStabilityClassId;
+        return id ? `img/classes/${id}.svg` : '';
     }
 
     /* ============================================================
@@ -1188,16 +1203,14 @@
             const head = document.createElement('div');
             head.className = 'purpose-row-head';
             head.innerHTML = `
-                <span class="purpose-row-title">
-                    <span class="purpose-row-code">${escapeHtml(ps.mineWorkingPurposeSchemeCode || '—')}</span>
+                <span class="purpose-row-code">${escapeHtml(ps.mineWorkingPurposeSchemeCode || '—')}</span>
                     <span class="purpose-row-desc">${escapeHtml(ps.mineWorkingPurposeSchemeDescription || '')}</span>
+                         <span class="purpose-row-toggle" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                     <polyline points="6 9 12 15 18 9"></polyline>
+                     </svg>
                 </span>
-                <span class="purpose-row-toggle" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                </span>
-            `;
+`;
             head.onclick = () => selectPurposeScheme(ps.mineWorkingPurposeSchemeId, true);
 
             const body = document.createElement('div');
