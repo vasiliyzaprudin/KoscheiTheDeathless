@@ -6,197 +6,553 @@
     <title>Конструктор крепи горных выработок</title>
     <style>
         :root {
-            --bg: #f5f7fb;
-            --surface: #ffffff;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --line: #e5e7eb;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --success: #10b981;
-            --success-soft: #ecfdf5;
-            --warning: #f59e0b;
-            --warning-soft: #fffbeb;
-            --danger: #ef4444;
-            --danger-soft: #fef2f2;
-            --radius: 14px;
-            --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+            --bg-image: url('img/index.jpg');
+
+            /* Нейтральная угольная палитра вокруг rgb(33, 31, 32) */
+            --coal-100: #4A4648;
+            --coal-200: #383436;
+            --coal-300: #211F20;
+            --coal-400: #1A1819;
+            --coal-500: #141213;
+
+            --text-dark: #2f3a46;
+            --text-muted: #4a5568;
+            --accent: var(--coal-100);
+
+            /* Палитра из изображения */
+            --p-sage:     #8FA394;
+            --p-orange:   #E07A45;
+            --p-peach:    #E89B6B;
+            --p-plum:     #6E4E7A;
+            --p-darkplum: #4E3558;
+            --p-soil:     #5A3A1E;
+            --p-umber:    #3E2A14;
+            --p-rose:     #B07A8A;
+            --p-lightgreen:#A8B5A6;
         }
 
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
 
         body {
-            margin: 0;
-            padding: 32px 20px 64px;
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background:
-                    radial-gradient(1200px 600px at 10% -10%, #e0ecff 0%, transparent 60%),
-                    radial-gradient(900px 500px at 100% 0%, #e6fff6 0%, transparent 55%),
-                    var(--bg);
-            color: var(--text);
-            line-height: 1.5;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            background: #1f2d3d var(--bg-image) center center / cover no-repeat fixed;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 72px 40px 56px;
+            color: #f0ecec;
+            position: relative;
         }
 
-        .container { width: 100%; max-width: 1400px; margin: 0 auto; }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                    to bottom,
+                    rgba(33, 31, 32, 0.72) 0%,
+                    rgba(33, 31, 32, 0.62) 45%,
+                    rgba(33, 31, 32, 0.78) 100%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
 
-        .page-header { text-align: center; margin-bottom: 24px; }
-        h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
-        .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1600px;
+        }
 
+        /* ---------- Заголовок ---------- */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 36px;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.3;
+            text-wrap: balance;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 300;
+            color: #ffffff;
+            line-height: 1.65;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* ---------- Панели ---------- */
         .panel {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
+            background: rgba(33, 31, 32, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
             padding: 28px;
             margin-bottom: 24px;
+            overflow: visible;
+            position: relative;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .panel-header h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #ffffff;
         }
 
         .form-group { margin-bottom: 12px; }
-        label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #374151; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #d6cfd0;
+        }
 
-        select, input[type="text"], input[type="number"] {
+        input[type="text"], input[type="number"], textarea {
             width: 100%;
-            padding: 10px 12px;
+            padding: 11px 13px;
             font-size: 14px;
             font-family: inherit;
-            color: var(--text);
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 10px;
+            font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
             outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        select:focus, input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        input::placeholder, textarea::placeholder { color: rgba(220, 214, 215, 0.55); }
+        input:focus, textarea:focus {
+            border-color: var(--coal-100);
+            background: rgba(74, 70, 72, 0.35);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
         }
-
-        /* Убираем стрелки прокрутки у числовых полей */
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
-        input[type="number"] {
-            -moz-appearance: textfield;
-            appearance: textfield;
-        }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-
+        /* ---------- Кнопки ---------- */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 11px 18px;
+            gap: 8px;
+            padding: 12px 16px;
             border: none;
-            border-radius: 10px;
-            background: var(--primary);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 600;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
             font-family: inherit;
-            line-height: 1;
+            text-align: center;
             text-decoration: none;
             cursor: pointer;
-            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+            transition: background 0.2s, transform 0.1s, color 0.2s, border-color 0.2s;
+            white-space: nowrap;
         }
-        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-        .btn:disabled { background: #9db8d8; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled {
+            background: #1A1819;
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
 
-        .btn-success { background: var(--success); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); }
-        .btn-success:hover { background: #059669; }
+        .btn-primary {
+            background: #383436;
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.22);
+        }
+        .btn-primary:hover { background: #4A4648; }
 
-        .btn-danger { background: var(--danger); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25); }
-        .btn-danger:hover { background: #dc2626; }
+        .btn-secondary {
+            background: transparent;
+            color: #cbc3c4;
+            border: 1px solid rgba(180, 172, 174, 0.35);
+            font-weight: 400;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.55);
+        }
+
+        .btn-success {
+            background: rgba(74, 70, 72, 0.55);
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.30);
+        }
+        .btn-success:hover { background: rgba(74, 70, 72, 0.85); }
+
+        .btn-danger {
+            background: rgba(110, 78, 122, 0.35);
+            color: #e8d9ef;
+            border: 1px solid rgba(110, 78, 122, 0.75);
+        }
+        .btn-danger:hover { background: rgba(110, 78, 122, 0.60); }
 
         .btn-ghost {
-            background: var(--surface);
-            color: var(--text);
-            box-shadow: none;
-            border: 1px solid var(--line);
+            background: transparent;
+            color: #cbc3c4;
+            border: 1px solid rgba(180, 172, 174, 0.35);
+            font-weight: 400;
         }
-        .btn-ghost:hover { background: #f9fafb; }
-
-        .btn-sm { padding: 8px 12px; font-size: 13px; }
-        .btn-xs { padding: 4px 8px; font-size: 12px; }
-
-        .btn-add-scheme {
-            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
-            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
-            font-weight: 700;
-            letter-spacing: 0.01em;
-        }
-        .btn-add-scheme:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-            box-shadow: 0 10px 24px rgba(59, 130, 246, 0.45);
-            transform: translateY(-1px);
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.55);
         }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 12px; border: 1px solid var(--line); text-align: left; font-size: 14px; }
-        th { background: #f8f9fa; font-weight: 600; color: #374151; }
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e8e2e3;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+        }
+        .btn-edit:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
 
+        .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
+        .btn-xs { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+
+        /* ---------- Раскладка ---------- */
+        .layout {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .panel-actions {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .btn-create {
+            position: relative;
+            width: 100%;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 30px 28px 26px;
+            text-align: left;
+            white-space: normal;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            color: #f0ecec;
+            background: rgba(56, 52, 54, 0.70);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+            box-shadow 0.25s,
+            background 0.25s,
+            border-color 0.25s;
+        }
+        .btn-create::before {
+            content: '';
+            position: absolute;
+            inset: -40% -20% auto -20%;
+            height: 60%;
+            background: radial-gradient(
+                    ellipse at 50% 0%,
+                    rgba(180, 172, 174, 0.22),
+                    transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .btn-create:hover {
+            transform: translateY(-6px);
+            background: rgba(74, 70, 72, 0.80);
+            border-color: rgba(180, 172, 174, 0.40);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+        }
+        .btn-create:hover::before { opacity: 1; }
+        .btn-create:active { transform: translateY(-2px) scale(0.99); }
+        .btn-create:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-create .btn-create-title {
+            font-size: 18px;
+            font-weight: 400;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+        .btn-create .btn-create-text {
+            font-size: 13px;
+            font-weight: 300;
+            color: #d6cfd0;
+            line-height: 1.55;
+        }
+
+        .content-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ---------- Таблицы ---------- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            text-align: left;
+            font-size: 14px;
+            color: #f0ecec;
+        }
+        th {
+            background: rgba(74, 70, 72, 0.35);
+            font-weight: 500;
+            color: #d6cfd0;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+        /* ---------- Карточка схемы ---------- */
         .scheme-card {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 20px;
+            background: rgba(33, 31, 32, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            padding: 22px;
             margin-bottom: 20px;
         }
-        .scheme-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-        .scheme-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
-        .scheme-actions { display: flex; gap: 8px; }
+        .scheme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .scheme-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+        .scheme-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+        .empty {
+            color: #d6cfd0;
+            font-style: italic;
+            padding: 10px 0;
+            text-align: center;
+        }
 
+        /* ---------- Плитки классов устойчивости ---------- */
         .tiles { display: flex; flex-wrap: wrap; gap: 10px; }
         .tile {
             padding: 12px 14px;
-            border: 1px solid #c7d2fe;
-            background: #eef2ff;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            background: rgba(255, 255, 255, 0.06);
             border-radius: 10px;
             cursor: pointer;
             min-width: 120px;
             text-align: center;
             transition: all 0.15s ease;
             user-select: none;
+            color: #f0ecec;
         }
-        .tile:hover { border-color: var(--primary); }
-        .tile.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .tile-code { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
-        .tile-name { font-size: 12px; opacity: 0.9; }
+        .tile:hover {
+            border-color: rgba(180, 172, 174, 0.55);
+            background: rgba(255, 255, 255, 0.10);
+        }
+        .tile.active {
+            background: rgba(74, 70, 72, 0.85);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.60);
+        }
+        .tile-code { font-weight: 500; font-size: 16px; margin-bottom: 4px; color: #ffffff; }
+        .tile-name { font-size: 12px; color: #d6cfd0; }
+        .tile.active .tile-name { color: #e8e2e3; }
 
-        /* Подсказка под заголовком формы */
-        .scheme-editor-hint {
-            margin: 0 0 12px 0;
-            font-size: 13px;
-            color: var(--muted);
+        /* ---------- Строки схем назначений ---------- */
+        .purpose-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .purpose-row {
+            border: 1px solid rgba(180, 172, 174, 0.20);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .purpose-row:hover {
+            border-color: rgba(180, 172, 174, 0.45);
+            background: rgba(255, 255, 255, 0.08);
         }
 
+        /* Выбранная схема — плотная заливка и более яркая рамка */
+        .purpose-row.active {
+            background: rgba(74, 70, 72, 0.95);
+            border-color: rgba(180, 172, 174, 0.75);
+        }
+        .purpose-row.active:hover {
+            background: rgba(74, 70, 72, 1);
+            border-color: rgba(180, 172, 174, 0.90);
+        }
+
+        .purpose-row-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .purpose-row-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .purpose-row-code { font-size: 15px; font-weight: 500; color: #ffffff; }
+        .purpose-row-desc { font-size: 12px; color: #d6cfd0; }
+
+        .purpose-row.active .purpose-row-desc { color: #f0ecec; }
+
+        .purpose-row-toggle {
+            flex: 0 0 auto;
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(180, 172, 174, 0.30);
+            color: #cbc3c4;
+            transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .purpose-row.open .purpose-row-toggle {
+            transform: rotate(180deg);
+            background: rgba(74, 70, 72, 0.6);
+            color: #fff;
+        }
+
+        .purpose-row-body { display: none; padding: 0 16px 16px; }
+        .purpose-row.open .purpose-row-body { display: block; }
+
+        /* ---------- Редактор схемы ---------- */
+        .scheme-editor-hint { margin: 0 0 12px 0; font-size: 13px; color: #d6cfd0; line-height: 1.55; }
+
+        /* Кнопки типов крепи — в одну строку, в стиле бейджей админа */
+        /* Кнопки типов крепи — в одну строку, без подъёма и обрезки */
         .type-buttons {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 10px;
             margin-bottom: 16px;
+            overflow: visible;
+            padding-bottom: 4px;
         }
         .type-buttons .btn {
-            flex: 1 1 140px;
-            min-width: 140px;
-            padding: 12px 16px;
-            font-size: 15px;
-            border-radius: 10px;
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            border-radius: 999px;
             text-align: center;
             white-space: nowrap;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            background: transparent;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
         }
+        .type-buttons .btn:hover { transform: none; }
 
+        /* Цвета типов крепи — полупрозрачный фон, цветной текст, цветная рамка */
+        .type-btn-0 { color: #8FA394; border: 1px solid rgba(143, 163, 148, 0.55); background: rgba(143, 163, 148, 0.16); }
+        .type-btn-0:hover,
+        .type-btn-0.active { background: rgba(143, 163, 148, 0.30); }
+
+        .type-btn-1 { color: #E07A45; border: 1px solid rgba(224, 122, 69, 0.55); background: rgba(224, 122, 69, 0.16); }
+        .type-btn-1:hover,
+        .type-btn-1.active { background: rgba(224, 122, 69, 0.30); }
+
+        .type-btn-2 { color: #E89B6B; border: 1px solid rgba(232, 155, 107, 0.55); background: rgba(232, 155, 107, 0.16); }
+        .type-btn-2:hover,
+        .type-btn-2.active { background: rgba(232, 155, 107, 0.30); }
+
+        .type-btn-3 { color: #b59ac0; border: 1px solid rgba(110, 78, 122, 0.85); background: rgba(110, 78, 122, 0.28); }
+        .type-btn-3:hover,
+        .type-btn-3.active { background: rgba(110, 78, 122, 0.48); }
+
+        .type-btn-4 { color: #c0a8c9; border: 1px solid rgba(78, 53, 88, 0.95); background: rgba(78, 53, 88, 0.35); }
+        .type-btn-4:hover,
+        .type-btn-4.active { background: rgba(78, 53, 88, 0.55); }
+
+        .type-btn-5 { color: #d6b48a; border: 1px solid rgba(90, 58, 30, 0.95); background: rgba(90, 58, 30, 0.35); }
+        .type-btn-5:hover,
+        .type-btn-5.active { background: rgba(90, 58, 30, 0.55); }
+
+        .type-btn-6 { color: #d9c1a0; border: 1px solid rgba(62, 42, 20, 0.95); background: rgba(62, 42, 20, 0.40); }
+        .type-btn-6:hover,
+        .type-btn-6.active { background: rgba(62, 42, 20, 0.60); }
+
+        .type-btn-7 { color: #d8a5b2; border: 1px solid rgba(176, 122, 138, 0.65); background: rgba(176, 122, 138, 0.18); }
+        .type-btn-7:hover,
+        .type-btn-7.active { background: rgba(176, 122, 138, 0.32); }
+
+        .type-btn-8 { color: #c3d0c0; border: 1px solid rgba(168, 181, 166, 0.65); background: rgba(168, 181, 166, 0.18); }
+        .type-btn-8:hover,
+        .type-btn-8.active { background: rgba(168, 181, 166, 0.32); }
+
+        /* Колонки типов — 3 в ряд */
         .type-columns {
             display: flex;
             flex-wrap: wrap;
@@ -204,14 +560,15 @@
             align-items: flex-start;
             margin-top: 16px;
         }
+
         .type-column {
-            flex: 1 1 260px;
-            min-width: 260px;
-            max-width: 360px;
-            border: 1px solid var(--line);
+            flex: 0 0 calc(33.333% - 11px);
+            min-width: 0;
+            max-width: none;
+            border: 1px solid rgba(180, 172, 174, 0.18);
             border-radius: 12px;
             padding: 16px;
-            background: #fafbfc;
+            background: rgba(255, 255, 255, 0.04);
             display: flex;
             flex-direction: column;
         }
@@ -221,71 +578,131 @@
             align-items: center;
             margin: -16px -16px 12px -16px;
             padding: 12px 16px;
-            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            background: rgba(74, 70, 72, 0.55);
             border-radius: 12px 12px 0 0;
-            color: #111827;
+            color: #ffffff;
         }
         .type-column-header h3 {
             font-size: 15px;
             margin: 0;
-            color: #111827;
-            font-weight: 700;
-            letter-spacing: 0.01em;
+            color: #ffffff;
+            font-weight: 400;
+            letter-spacing: 0.02em;
         }
         .type-column .form-group:last-child { margin-bottom: 0; }
 
         .sub-block {
             margin-top: 12px;
             padding-top: 12px;
-            border-top: 1px dashed var(--line);
+            border-top: 1px dashed rgba(180, 172, 174, 0.24);
         }
         .sub-block h4 {
             font-size: 12px;
             margin: 0 0 8px 0;
-            color: var(--muted);
+            color: #d6cfd0;
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
 
-        .row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .row { display: flex; gap: 24px; flex-wrap: wrap; }
         .col { flex: 1; min-width: 320px; }
 
-        .loading { color: var(--muted); font-size: 13px; padding: 12px 0; }
-        .small-text { font-size: 12px; color: var(--muted); }
+        .loading { color: #d6cfd0; font-size: 13px; padding: 12px 0; }
+        .small-text { font-size: 12px; color: #d6cfd0; }
         .hidden { display: none !important; }
 
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .panel-header h2 { margin: 0; font-size: 16px; }
-
-        .scheme-editor {
-            animation: slideUpFade 0.28s ease;
-        }
+        .scheme-editor { animation: slideUpFade 0.28s ease; }
         @keyframes slideUpFade {
             from { opacity: 0; transform: translateY(16px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
+        /* ---------- Кастомный выпадающий список ---------- */
+        .custom-select { position: relative; width: 100%; }
+        .custom-select select {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            opacity: 0; pointer-events: none;
+        }
+        .custom-select__button {
+            width: 100%;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 11px 13px;
+            font-size: 14px; font-family: inherit; font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            cursor: pointer; text-align: left;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .custom-select__button:hover:not(:disabled) {
+            border-color: rgba(180, 172, 174, 0.45);
+            background: rgba(255, 255, 255, 0.10);
+        }
+        .custom-select__button:focus-visible {
+            outline: none;
+            border-color: var(--coal-100);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
+        }
+        .custom-select__button:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(180, 172, 174, 0.12);
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+        }
+        .custom-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .custom-select__value.is-placeholder { color: rgba(220, 214, 215, 0.55); }
+        .custom-select__arrow { flex: 0 0 auto; width: 16px; height: 16px; color: #B4ACAE; transition: transform 0.2s; }
+        .custom-select.open .custom-select__arrow { transform: rotate(180deg); }
+        .custom-select__list {
+            position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+            z-index: 50; max-height: 320px; overflow-y: auto;
+            background: #211F20;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            padding: 4px; display: none;
+        }
+        .custom-select.open .custom-select__list { display: block; }
+        .custom-select__option {
+            padding: 9px 11px; font-size: 14px; font-weight: 400;
+            color: #e8e2e3; border-radius: 6px; cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .custom-select__option:hover,
+        .custom-select__option.is-active { background: #4A4648; color: #ffffff; }
+        .custom-select__option.is-selected { background: #383436; color: #ffffff; }
+        .custom-select__option.is-disabled { color: rgba(220, 214, 215, 0.4); cursor: not-allowed; }
+        .custom-select__list::-webkit-scrollbar { width: 8px; }
+        .custom-select__list::-webkit-scrollbar-thumb { background: rgba(180, 172, 174, 0.35); border-radius: 4px; }
+        .custom-select__list::-webkit-scrollbar-track { background: transparent; }
+
+        /* ---------- Toast ---------- */
         #toastContainer {
             position: fixed; bottom: 24px; right: 24px; z-index: 9999;
             display: flex; flex-direction: column; gap: 10px; pointer-events: none;
         }
         .toast {
-            padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
-            color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 400;
+            color: #ffffff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
             animation: toastSlideIn 0.3s ease forwards; pointer-events: auto;
             min-width: 250px; max-width: 400px;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         }
-        .toast-success { background-color: var(--success); }
-        .toast-error { background-color: var(--danger); }
+        .toast-success {
+            background: rgba(143, 163, 148, 0.25);
+            border: 1px solid rgba(143, 163, 148, 0.55);
+            color: #cfe0d3;
+        }
+        .toast-error {
+            background: rgba(224, 122, 69, 0.20);
+            border: 1px solid rgba(224, 122, 69, 0.55);
+            color: #ffd1b8;
+        }
         @keyframes toastSlideIn {
             from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+            to   { transform: translateX(0); opacity: 1; }
         }
         @keyframes toastFadeOut { from { opacity: 1; } to { opacity: 0; } }
         .toast.hiding { animation: toastFadeOut 0.3s ease forwards; }
@@ -294,55 +711,79 @@
 <body>
 <div class="container">
     <div class="page-header">
-        <h1>Конструктор крепи горных выработок</h1>
-        <p class="subtitle">Настройка схем крепи для подземных рудников</p>
+        <div>
+            <h1>Конструктор крепи горных выработок</h1>
+            <p class="subtitle">Настройка схем крепи для подземных рудников</p>
+        </div>
+        <div class="toolbar">
+            <a href="/researchdesignorg/designer/index.html" class="btn btn-secondary">На главную</a>
+        </div>
     </div>
 
     <div class="panel">
         <div class="form-group" style="margin-bottom:0;">
             <label for="organizationSelect">Подземный рудник</label>
-            <select id="organizationSelect">
-                <option value="">— Выберите рудник —</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col panel">
-            <h2 style="margin:0 0 12px 0; font-size:16px;">Геологический класс устойчивости</h2>
-            <div id="stabilityClassesContainer" class="tiles">
-                <div class="loading">Выберите рудник</div>
-            </div>
-        </div>
-        <div class="col panel">
-            <h2 style="margin:0 0 12px 0; font-size:16px;">Схема назначения горной выработки</h2>
-            <div id="purposeSchemesContainer">
-                <div class="loading">Выберите рудник</div>
+            <div class="custom-select" data-select="organizationSelect">
+                <select id="organizationSelect">
+                    <option value="">— Выберите рудник —</option>
+                </select>
+                <button type="button" class="custom-select__button">
+                    <span class="custom-select__value is-placeholder">— Выберите рудник —</span>
+                    <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="custom-select__list" role="listbox"></div>
             </div>
         </div>
     </div>
 
-    <div class="panel">
-        <div class="panel-header">
-            <h2>Схемы крепи рудника</h2>
-            <button class="btn btn-sm btn-add-scheme" id="addSchemeBtn"
-                    onclick="startNewSchemeForPair()" style="display:none;">
-                + Добавить схему
-            </button>
+    <div id="workspace" class="hidden">
+        <div class="row">
+            <div class="col panel">
+                <h2 style="margin:0 0 12px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Геологический класс устойчивости</h2>
+                <div id="stabilityClassesContainer" class="tiles">
+                    <div class="loading">Выберите рудник</div>
+                </div>
+            </div>
+            <div class="col panel">
+                <h2 style="margin:0 0 12px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Схема назначения горной выработки</h2>
+                <div id="purposeSchemesContainer">
+                    <div class="loading">Выберите рудник</div>
+                </div>
+            </div>
         </div>
-        <div id="schemesContainer">
-            <div class="empty">Выберите рудник</div>
-        </div>
-    </div>
 
-    <div id="schemeEditor" class="panel scheme-editor hidden">
-        <h2 id="schemeEditorTitle" style="margin:0 0 4px 0; font-size:16px;">Новая схема крепи</h2>
-        <p class="scheme-editor-hint">Выберите типы крепи для схемы</p>
-        <div id="typeButtons" class="type-buttons"></div>
-        <div id="typeColumns" class="type-columns"></div>
-        <div class="toolbar" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
-            <button class="btn btn-success" id="saveSchemeBtn" onclick="saveScheme()">Сохранить схему</button>
-            <button class="btn btn-ghost" onclick="cancelEdit()">Отмена</button>
+        <div class="layout">
+            <div class="panel-actions">
+                <button class="btn-create" id="addSchemeBtn" onclick="startNewSchemeForPair()" disabled>
+                    <span class="btn-create-title">Добавить схему крепи</span>
+                    <span class="btn-create-text">Выберите класс устойчивости и схему назначения, чтобы создать схему</span>
+                </button>
+            </div>
+
+            <div class="content-col">
+                <!-- Редактор для НОВОЙ схемы (располагается выше списка) -->
+                <div id="schemeEditorTop" class="panel scheme-editor hidden">
+                    <h2 id="schemeEditorTopTitle" style="margin:0 0 4px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Новая схема крепи</h2>
+                    <p class="scheme-editor-hint">Выберите типы крепи для схемы</p>
+                    <div id="typeButtonsTop" class="type-buttons"></div>
+                    <div id="typeColumnsTop" class="type-columns"></div>
+                    <div class="toolbar" style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(180, 172, 174, 0.18);">
+                        <button class="btn btn-success" onclick="saveScheme()">Сохранить</button>
+                        <button class="btn btn-secondary" onclick="cancelEdit()">Отмена</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Схемы крепи рудника</h2>
+                    </div>
+                    <div id="schemesContainer">
+                        <div class="empty">Выберите рудник</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -364,10 +805,10 @@
         selectedStabilityClassId: null,
         selectedPurposeSchemeId: null,
         editingSchemeId: null,
-        // Массив редакторов типов: каждый экземпляр имеет uid (уникальный), supportTypeId, sequenceNumber, ...
         typeEditors: [],
         varietiesCache: new Map(),
-        bindingCache: new Map()
+        bindingCache: new Map(),
+        openPurposeId: null
     };
 
     async function apiFetch(url, options = {}) {
@@ -414,9 +855,99 @@
         return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // ============================================================
-    // Загрузка рудников
-    // ============================================================
+    /* ================= Кастомные выпадающие списки ================= */
+    const customSelects = [];
+
+    function initCustomSelects() {
+        document.querySelectorAll('.custom-select').forEach(wrap => {
+            const select = wrap.querySelector('select');
+            const button = wrap.querySelector('.custom-select__button');
+            const valueEl = wrap.querySelector('.custom-select__value');
+            const list = wrap.querySelector('.custom-select__list');
+            attachCustomSelect(wrap, select, button, valueEl, list);
+        });
+    }
+
+    function refreshCustomSelects() {
+        customSelects.forEach(api => {
+            api.renderOptions();
+            api.sync();
+        });
+    }
+
+    function attachCustomSelect(wrap, select, button, valueEl, list) {
+        const api = {
+            wrap, select, button, valueEl, list,
+            renderOptions() {
+                list.innerHTML = '';
+                Array.from(select.options).forEach(opt => {
+                    const item = document.createElement('div');
+                    item.className = 'custom-select__option';
+                    item.textContent = opt.textContent;
+                    item.dataset.value = opt.value;
+                    item.setAttribute('role', 'option');
+                    if (opt.disabled) item.classList.add('is-disabled');
+                    if (opt.selected) item.classList.add('is-selected');
+                    item.addEventListener('click', () => {
+                        if (opt.disabled) return;
+                        select.value = opt.value;
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                        api.sync();
+                        api.close();
+                    });
+                    list.appendChild(item);
+                });
+            },
+            sync() {
+                const selOpt = select.options[select.selectedIndex];
+                const text = selOpt ? selOpt.textContent : '';
+                valueEl.textContent = text;
+                valueEl.classList.toggle('is-placeholder', !select.value);
+                button.disabled = select.disabled;
+                list.querySelectorAll('.custom-select__option').forEach(el => {
+                    el.classList.toggle('is-selected', el.dataset.value === select.value);
+                });
+            },
+            open() {
+                if (select.disabled) return;
+                customSelects.forEach(other => {
+                    if (other !== api) other.close();
+                });
+                api.renderOptions();
+                wrap.classList.add('open');
+            },
+            close() {
+                wrap.classList.remove('open');
+            }
+        };
+
+        button.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (wrap.classList.contains('open')) api.close();
+            else api.open();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) api.close();
+        });
+
+        const observer = new MutationObserver(() => {
+            api.renderOptions();
+            api.sync();
+        });
+        observer.observe(select, { childList: true, subtree: true, attributes: true });
+
+        select.addEventListener('change', api.sync);
+
+        api.renderOptions();
+        api.sync();
+        customSelects.push(api);
+        return api;
+    }
+
+    /* ============================================================
+     * Загрузка рудников
+     * ============================================================ */
 
     async function loadOrganizations() {
         try {
@@ -429,14 +960,15 @@
                 opt.textContent = org.organizationName;
                 select.appendChild(opt);
             });
+            refreshCustomSelects();
         } catch (e) {
             showError('Ошибка загрузки рудников: ' + e.message);
         }
     }
 
-    // ============================================================
-    // Контекст
-    // ============================================================
+    /* ============================================================
+     * Контекст
+     * ============================================================ */
 
     async function loadContext(organizationId) {
         state.organizationId = organizationId;
@@ -444,13 +976,15 @@
         state.selectedPurposeSchemeId = null;
         state.editingSchemeId = null;
         state.typeEditors = [];
+        state.openPurposeId = null;
         state.varietiesCache.clear();
         state.bindingCache.clear();
 
+        document.getElementById('workspace').classList.remove('hidden');
         document.getElementById('stabilityClassesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
         document.getElementById('purposeSchemesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
         document.getElementById('schemesContainer').innerHTML = '<div class="loading">Загрузка...</div>';
-        document.getElementById('schemeEditor').classList.add('hidden');
+        document.getElementById('schemeEditorTop').classList.add('hidden');
 
         try {
             const context = await apiJson(`${API_BASE}/context/${organizationId}`);
@@ -501,83 +1035,113 @@
         updateAddSchemeButton();
     }
 
+    /* ============================================================
+     * Схемы назначений — одинаковые строки, раскрываются под собой
+     * ============================================================ */
+
     function renderPurposeSchemes() {
         const container = document.getElementById('purposeSchemesContainer');
         container.innerHTML = '';
+
         if (state.workingPurposeSchemes.length === 0) {
             container.innerHTML = '<div class="empty">Нет схем назначения</div>';
             return;
         }
-        const tiles = document.createElement('div');
-        tiles.className = 'tiles';
-        tiles.style.marginBottom = '12px';
-        state.workingPurposeSchemes.forEach(ps => {
-            const tile = document.createElement('div');
-            tile.className = 'tile' + (state.selectedPurposeSchemeId === ps.mineWorkingPurposeSchemeId ? ' active' : '');
-            tile.innerHTML = `
-                <div class="tile-code">${escapeHtml(ps.mineWorkingPurposeSchemeCode || '—')}</div>
-                <div class="tile-name">${escapeHtml(ps.mineWorkingPurposeSchemeDescription || '')}</div>
-            `;
-            tile.onclick = () => selectPurposeScheme(ps.mineWorkingPurposeSchemeId);
-            tiles.appendChild(tile);
-        });
-        container.appendChild(tiles);
 
-        const selected = state.workingPurposeSchemes.find(
-            ps => ps.mineWorkingPurposeSchemeId === state.selectedPurposeSchemeId);
-        if (selected) {
-            const table = document.createElement('table');
-            table.innerHTML = `
-                <thead>
-                    <tr>
-                        <th>Категория выработки</th>
-                        <th>Назначение выработки</th>
-                        <th style="width: 90px;">Порядок</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
+        const list = document.createElement('div');
+        list.className = 'purpose-list';
+
+        state.workingPurposeSchemes.forEach(ps => {
+            const isOpen = state.openPurposeId === ps.mineWorkingPurposeSchemeId;
+            const isSelected = state.selectedPurposeSchemeId === ps.mineWorkingPurposeSchemeId;
+            const row = document.createElement('div');
+            row.className = 'purpose-row'
+                + (isOpen ? ' open' : '')
+                + (isSelected ? ' active' : '');
+
+            const head = document.createElement('div');
+            head.className = 'purpose-row-head';
+            head.innerHTML = `
+                <span class="purpose-row-title">
+                    <span class="purpose-row-code">${escapeHtml(ps.mineWorkingPurposeSchemeCode || '—')}</span>
+                    <span class="purpose-row-desc">${escapeHtml(ps.mineWorkingPurposeSchemeDescription || '')}</span>
+                </span>
+                <span class="purpose-row-toggle" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </span>
             `;
-            const tbody = table.querySelector('tbody');
-            const rows = (selected.purposes || []).slice().sort(
+            head.onclick = () => selectPurposeScheme(ps.mineWorkingPurposeSchemeId, true);
+
+            const body = document.createElement('div');
+            body.className = 'purpose-row-body';
+
+            const rows = (ps.purposes || []).slice().sort(
                 (a, b) => (a.sequenceNumber || 0) - (b.sequenceNumber || 0));
-            rows.forEach(p => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${escapeHtml(p.workingCategoryName || '')}</td>
-                    <td>${escapeHtml(p.workingPurposeName || '')}</td>
-                    <td>${escapeHtml(p.sequenceNumber ?? '')}</td>
+
+            if (rows.length === 0) {
+                body.innerHTML = '<div class="empty">Нет данных</div>';
+            } else {
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>Категория выработки</th>
+                            <th>Назначение выработки</th>
+                            <th style="width: 90px;">Порядок</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
                 `;
-                tbody.appendChild(tr);
-            });
-            container.appendChild(table);
-        }
+                const tbody = table.querySelector('tbody');
+                rows.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${escapeHtml(p.workingCategoryName || '')}</td>
+                        <td>${escapeHtml(p.workingPurposeName || '')}</td>
+                        <td>${escapeHtml(p.sequenceNumber ?? '')}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                body.appendChild(table);
+            }
+
+            row.appendChild(head);
+            row.appendChild(body);
+            list.appendChild(row);
+        });
+
+        container.appendChild(list);
     }
 
-    function selectPurposeScheme(id) {
+    function selectPurposeScheme(id, toggleOpen) {
         closeSchemeEditorIfOpen();
         state.selectedPurposeSchemeId = id;
+        if (toggleOpen) {
+            state.openPurposeId = (state.openPurposeId === id) ? null : id;
+        }
         renderPurposeSchemes();
         renderSchemes();
         updateAddSchemeButton();
     }
 
-    // ============================================================
-    // Кнопка «+ Добавить схему» и управление формой
-    // ============================================================
+    /* ============================================================
+     * Кнопка «Добавить схему крепи»
+     * ============================================================ */
 
     function updateAddSchemeButton() {
         const btn = document.getElementById('addSchemeBtn');
         const hasPair = state.selectedStabilityClassId && state.selectedPurposeSchemeId;
-        const editorHidden = document.getElementById('schemeEditor').classList.contains('hidden');
-        btn.style.display = (hasPair && editorHidden) ? 'inline-flex' : 'none';
+        btn.disabled = !hasPair;
     }
 
     function openSchemeEditorForNew() {
         state.editingSchemeId = null;
         state.typeEditors = [];
 
-        document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
-        const editor = document.getElementById('schemeEditor');
+        document.getElementById('schemeEditorTopTitle').textContent = 'Новая схема крепи';
+        const editor = document.getElementById('schemeEditorTop');
         editor.classList.remove('hidden');
         editor.style.animation = 'none';
         void editor.offsetWidth;
@@ -585,7 +1149,6 @@
 
         renderTypeButtons();
         renderTypeColumns();
-        updateAddSchemeButton();
         editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -597,9 +1160,9 @@
         openSchemeEditorForNew();
     }
 
-    // ============================================================
-    // ФИЛЬТРАЦИЯ СХЕМ ПО ПАРЕ
-    // ============================================================
+    /* ============================================================
+     * Фильтрация схем по паре
+     * ============================================================ */
 
     function getFilteredSchemes() {
         return state.schemes.filter(s => {
@@ -611,9 +1174,9 @@
         });
     }
 
-    // ============================================================
-    // Список схем
-    // ============================================================
+    /* ============================================================
+     * Список схем
+     * ============================================================ */
 
     function renderSchemes() {
         const container = document.getElementById('schemesContainer');
@@ -629,7 +1192,7 @@
             } else if (!state.selectedPurposeSchemeId) {
                 container.innerHTML = '<div class="empty">Выберите схему назначения горной выработки.</div>';
             } else {
-                container.innerHTML = '<div class="empty">Для выбранной пары «класс устойчивости + схема назначения» схем крепи пока нет. Нажмите «+ Добавить схему».</div>';
+                container.innerHTML = '<div class="empty">Для выбранной пары «класс устойчивости + схема назначения» схем крепи пока нет. Нажмите «Добавить схему крепи».</div>';
             }
             return;
         }
@@ -637,6 +1200,7 @@
         filtered.forEach((scheme, index) => {
             const card = document.createElement('div');
             card.className = 'scheme-card';
+            card.dataset.schemeId = scheme.mineSupportSchemeId;
 
             const header = document.createElement('div');
             header.className = 'scheme-header';
@@ -654,9 +1218,9 @@
             actions.className = 'scheme-actions';
 
             const editBtn = document.createElement('button');
-            editBtn.className = 'btn btn-ghost btn-sm';
+            editBtn.className = 'btn btn-edit btn-sm';
             editBtn.textContent = 'Редактировать';
-            editBtn.onclick = () => openEditScheme(scheme);
+            editBtn.onclick = () => openEditScheme(scheme, card);
             actions.appendChild(editBtn);
 
             const delBtn = document.createElement('button');
@@ -671,16 +1235,18 @@
         });
     }
 
-    // ============================================================
-    // Кнопки типов крепи — добавление экземпляра в массив
-    // ============================================================
+    /* ============================================================
+     * Кнопки типов крепи — в одну строку, в стиле бейджей
+     * ============================================================ */
 
     function renderTypeButtons() {
-        const container = document.getElementById('typeButtons');
+        const container = document.getElementById('typeButtonsTop');
+        if (!container) return;
         container.innerHTML = '';
-        state.supportTypes.forEach(st => {
+        state.supportTypes.forEach((st, idx) => {
             const btn = document.createElement('button');
-            btn.className = 'btn btn-ghost';
+            const used = state.typeEditors.some(e => e.supportTypeId === st.supportTypeId);
+            btn.className = `btn type-btn-${idx % 9}` + (used ? ' active' : '');
             btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
             btn.onclick = () => addTypeEditor(st.supportTypeId);
             container.appendChild(btn);
@@ -704,23 +1270,31 @@
             parameterValues: []
         });
         renderTypeButtons();
+        renderTypeButtonsInline();
         renderTypeColumns();
+        renderTypeColumnsInline();
     }
 
     function removeTypeEditor(uid) {
         state.typeEditors = state.typeEditors.filter(e => e.uid !== uid);
-        // Перенумеровываем порядок
         state.typeEditors.forEach((e, i) => { e.sequenceNumber = i + 1; });
         renderTypeButtons();
+        renderTypeButtonsInline();
         renderTypeColumns();
+        renderTypeColumnsInline();
     }
 
-    // ============================================================
-    // Колонки типов — по массиву
-    // ============================================================
+    /* ============================================================
+     * Колонки типов
+     * ============================================================ */
 
     function renderTypeColumns() {
-        const container = document.getElementById('typeColumns');
+        const container = document.getElementById('typeColumnsTop');
+        if (!container) return;
+        renderTypeColumnsTo(container);
+    }
+
+    function renderTypeColumnsTo(container) {
         container.innerHTML = '';
 
         state.typeEditors.forEach((editor) => {
@@ -745,11 +1319,33 @@
             const varietyField = document.createElement('div');
             varietyField.className = 'form-group';
             varietyField.innerHTML = `<label>Разновидность крепи</label>`;
+
+            const varietyWrap = document.createElement('div');
+            varietyWrap.className = 'custom-select';
             const varietySelect = document.createElement('select');
             varietySelect.innerHTML = '<option value="">— Выберите разновидность —</option>';
             varietySelect.onchange = (e) => onVarietyChange(editor.uid, e.target.value);
-            varietyField.appendChild(varietySelect);
+
+            const varietyButton = document.createElement('button');
+            varietyButton.type = 'button';
+            varietyButton.className = 'custom-select__button';
+            varietyButton.innerHTML = `
+                <span class="custom-select__value is-placeholder"></span>
+                <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>`;
+            const varietyValue = varietyButton.querySelector('.custom-select__value');
+            const varietyList = document.createElement('div');
+            varietyList.className = 'custom-select__list';
+            varietyList.setAttribute('role', 'listbox');
+
+            varietyWrap.appendChild(varietySelect);
+            varietyWrap.appendChild(varietyButton);
+            varietyWrap.appendChild(varietyList);
+            varietyField.appendChild(varietyWrap);
             column.appendChild(varietyField);
+
+            const varietyApi = attachCustomSelect(varietyWrap, varietySelect, varietyButton, varietyValue, varietyList);
 
             loadVarietiesForType(editor.supportTypeId).then(varieties => {
                 varietySelect.innerHTML = '<option value="">— Выберите разновидность —</option>';
@@ -760,6 +1356,8 @@
                     if (editor.varietyId === v.supportVarietyId) opt.selected = true;
                     varietySelect.appendChild(opt);
                 });
+                varietyApi.renderOptions();
+                varietyApi.sync();
             });
 
             // Характеристики и параметры
@@ -812,9 +1410,9 @@
         });
     }
 
-    // ============================================================
-    // Загрузка разновидностей и привязок
-    // ============================================================
+    /* ============================================================
+     * Загрузка разновидностей и привязок
+     * ============================================================ */
 
     async function loadVarietiesForType(supportTypeId) {
         if (state.varietiesCache.has(supportTypeId)) return state.varietiesCache.get(supportTypeId);
@@ -892,11 +1490,12 @@
         }
 
         renderTypeColumns();
+        renderTypeColumnsInline();
     }
 
-    // ============================================================
-    // Блоки характеристик и параметров
-    // ============================================================
+    /* ============================================================
+     * Блоки характеристик и параметров
+     * ============================================================ */
 
     function renderAttributesBlock(attributeDefs, editor) {
         const block = document.createElement('div');
@@ -907,6 +1506,9 @@
             const field = document.createElement('div');
             field.className = 'form-group';
             field.innerHTML = `<label>${escapeHtml(av.supportAttributeNameRu)}</label>`;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'custom-select';
             const select = document.createElement('select');
             select.innerHTML = '<option value="">— Выберите значение —</option>';
             av.options.forEach(opt => {
@@ -917,8 +1519,27 @@
                 select.appendChild(o);
             });
             select.onchange = (e) => { av.selectedValueId = e.target.value ? parseInt(e.target.value, 10) : null; };
-            field.appendChild(select);
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'custom-select__button';
+            button.innerHTML = `
+                <span class="custom-select__value is-placeholder"></span>
+                <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>`;
+            const valueEl = button.querySelector('.custom-select__value');
+            const list = document.createElement('div');
+            list.className = 'custom-select__list';
+            list.setAttribute('role', 'listbox');
+
+            wrap.appendChild(select);
+            wrap.appendChild(button);
+            wrap.appendChild(list);
+            field.appendChild(wrap);
             block.appendChild(field);
+
+            attachCustomSelect(wrap, select, button, valueEl, list);
         });
 
         return block;
@@ -946,9 +1567,9 @@
         return block;
     }
 
-    // ============================================================
-    // Сохранение
-    // ============================================================
+    /* ============================================================
+     * Сохранение
+     * ============================================================ */
 
     async function saveScheme() {
         if (!state.selectedStabilityClassId) { showError('Выберите геологический класс устойчивости'); return; }
@@ -1024,11 +1645,11 @@
         }
     }
 
-    // ============================================================
-    // Редактирование
-    // ============================================================
+    /* ============================================================
+     * Редактирование — разворачиваем редактор под карточкой схемы
+     * ============================================================ */
 
-    async function openEditScheme(scheme) {
+    async function openEditScheme(scheme, cardEl) {
         try {
             const detail = await apiJson(`${API_BASE}/schemes/${scheme.mineSupportSchemeId}`);
             state.editingSchemeId = detail.mineSupportSchemeId;
@@ -1104,23 +1725,57 @@
                 state.typeEditors.push(editor);
             }
 
-            const editorEl = document.getElementById('schemeEditor');
-            editorEl.classList.remove('hidden');
-            editorEl.style.animation = 'none';
-            void editorEl.offsetWidth;
-            editorEl.style.animation = '';
+            document.getElementById('schemeEditorTop').classList.add('hidden');
+            document.querySelectorAll('.inline-scheme-editor').forEach(el => el.remove());
 
-            document.getElementById('schemeEditorTitle').textContent = 'Редактирование схемы крепи';
-            renderStabilityClasses();
-            renderPurposeSchemes();
-            renderSchemes();
-            updateAddSchemeButton();
-            renderTypeButtons();
-            renderTypeColumns();
-            editorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const inlineEditor = document.createElement('div');
+            inlineEditor.className = 'panel scheme-editor inline-scheme-editor';
+            inlineEditor.style.marginTop = '16px';
+            inlineEditor.innerHTML = `
+                <h2 style="margin:0 0 4px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Редактирование схемы крепи</h2>
+                <p class="scheme-editor-hint">Измените типы крепи и параметры схемы</p>
+                <div id="typeButtonsInline" class="type-buttons"></div>
+                <div id="typeColumnsInline" class="type-columns"></div>
+                <div class="toolbar" style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(180, 172, 174, 0.18);">
+                    <button class="btn btn-success" onclick="saveScheme()">Сохранить</button>
+                    <button class="btn btn-secondary" onclick="cancelEdit()">Отмена</button>
+                </div>
+            `;
+
+            const header = cardEl.querySelector('.scheme-header');
+            if (header && header.nextSibling) {
+                cardEl.insertBefore(inlineEditor, header.nextSibling);
+            } else {
+                cardEl.appendChild(inlineEditor);
+            }
+
+            renderTypeButtonsInline();
+            renderTypeColumnsInline();
+
+            inlineEditor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (e) {
             showError('Не удалось загрузить схему: ' + e.message);
         }
+    }
+
+    function renderTypeButtonsInline() {
+        const container = document.getElementById('typeButtonsInline');
+        if (!container) return;
+        container.innerHTML = '';
+        state.supportTypes.forEach((st, idx) => {
+            const btn = document.createElement('button');
+            const used = state.typeEditors.some(e => e.supportTypeId === st.supportTypeId);
+            btn.className = `btn type-btn-${idx % 9}` + (used ? ' active' : '');
+            btn.textContent = st.supportTypeNameRu || st.supportTypeCodeRu || st.supportTypeCodeEn;
+            btn.onclick = () => addTypeEditor(st.supportTypeId);
+            container.appendChild(btn);
+        });
+    }
+
+    function renderTypeColumnsInline() {
+        const container = document.getElementById('typeColumnsInline');
+        if (!container) return;
+        renderTypeColumnsTo(container);
     }
 
     function cancelEdit() { resetEditor(); }
@@ -1128,31 +1783,21 @@
     function resetEditor() {
         state.editingSchemeId = null;
         state.typeEditors = [];
-        document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
-        document.getElementById('schemeEditor').classList.add('hidden');
-        renderTypeButtons();
-        renderTypeColumns();
+        document.getElementById('schemeEditorTop').classList.add('hidden');
+        document.querySelectorAll('.inline-scheme-editor').forEach(el => el.remove());
         updateAddSchemeButton();
     }
 
     function closeSchemeEditorIfOpen() {
-        const editorEl = document.getElementById('schemeEditor');
-        const wasOpen = !editorEl.classList.contains('hidden');
-
         state.editingSchemeId = null;
         state.typeEditors = [];
-
-        if (wasOpen) {
-            editorEl.classList.add('hidden');
-            document.getElementById('schemeEditorTitle').textContent = 'Новая схема крепи';
-            renderTypeButtons();
-            renderTypeColumns();
-        }
+        document.getElementById('schemeEditorTop').classList.add('hidden');
+        document.querySelectorAll('.inline-scheme-editor').forEach(el => el.remove());
     }
 
-    // ============================================================
-    // Удаление
-    // ============================================================
+    /* ============================================================
+     * Удаление
+     * ============================================================ */
 
     async function deleteScheme(schemeId) {
         if (!confirm('Вы уверены, что хотите удалить схему крепи?')) return;
@@ -1181,27 +1826,30 @@
         }
     }
 
-    // ============================================================
-    // Инициализация
-    // ============================================================
+    /* ============================================================
+     * Инициализация
+     * ============================================================ */
 
-    document.getElementById('organizationSelect').addEventListener('change', (e) => {
-        const id = e.target.value ? parseInt(e.target.value, 10) : null;
-        if (id) {
-            loadContext(id);
-        } else {
-            state.organizationId = null;
-            state.selectedStabilityClassId = null;
-            state.selectedPurposeSchemeId = null;
-            document.getElementById('stabilityClassesContainer').innerHTML = '<div class="loading">Выберите рудник</div>';
-            document.getElementById('purposeSchemesContainer').innerHTML = '<div class="loading">Выберите рудник</div>';
-            document.getElementById('schemesContainer').innerHTML = '<div class="empty">Выберите рудник</div>';
-            document.getElementById('schemeEditor').classList.add('hidden');
-            updateAddSchemeButton();
-        }
+    document.addEventListener('DOMContentLoaded', async () => {
+        initCustomSelects();
+        await loadOrganizations();
+
+        document.getElementById('organizationSelect').addEventListener('change', (e) => {
+            const id = e.target.value ? parseInt(e.target.value, 10) : null;
+            const workspace = document.getElementById('workspace');
+
+            if (id) {
+                loadContext(id);
+            } else {
+                state.organizationId = null;
+                state.selectedStabilityClassId = null;
+                state.selectedPurposeSchemeId = null;
+                workspace.classList.add('hidden');
+                document.getElementById('schemeEditorTop').classList.add('hidden');
+                updateAddSchemeButton();
+            }
+        });
     });
-
-    loadOrganizations();
 </script>
 </body>
 </html>

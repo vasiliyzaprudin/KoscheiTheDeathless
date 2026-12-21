@@ -5,85 +5,231 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель администратора</title>
     <style>
+        :root {
+            --bg-image: url('index.jpg');
+
+            /* Нейтральная угольная палитра вокруг rgb(33, 31, 32) */
+            --coal-100: #4A4648;   /* светлый акцент: рамки, фокус, стрелки */
+            --coal-200: #383436;   /* кнопки, hover-фон */
+            --coal-300: #211F20;   /* основной цвет: стекло, кнопки */
+            --coal-400: #1A1819;   /* тёмный фон, disabled */
+            --coal-500: #141213;   /* самый тёмный */
+
+            --text-dark: #2f3a46;
+            --text-muted: #4a5568;
+            --accent: var(--coal-100);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f0f2f5;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 300;
             min-height: 100vh;
+            background: #1f2d3d var(--bg-image) center center / cover no-repeat fixed;
             display: flex;
             flex-direction: column;
-        }
-        header {
-            background: #2a7ae2;
-            color: #fff;
-            padding: 15px 25px;
-            display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: flex-start;
+            padding: 72px 28px 56px;
+            color: var(--text-dark);
+            position: relative;
         }
-        header h1 { font-size: 20px; font-weight: normal; }
-        header a {
-            color: #fff;
-            text-decoration: none;
-            background: rgba(255,255,255,0.2);
-            padding: 8px 14px;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        header a:hover { background: rgba(255,255,255,0.35); }
 
-        main {
-            flex: 1;
+        /* Затемняющая подложка */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                    to bottom,
+                    rgba(33, 31, 32, 0.72) 0%,
+                    rgba(33, 31, 32, 0.62) 45%,
+                    rgba(33, 31, 32, 0.78) 100%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ---------- Заголовок ---------- */
+        .page-title {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1180px;
+            text-align: left;
+            margin-bottom: 48px;
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.3;
+            text-wrap: balance;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ---------- Верхняя строка: карточки + маленькая кнопка выхода ---------- */
+        .topbar {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1180px;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 30px;
+            margin-bottom: 40px;
         }
 
         .menu {
             display: flex;
             gap: 30px;
             flex-wrap: wrap;
-            justify-content: center;
+            align-items: flex-start;
         }
 
+        /* ---------- Большие карточки ---------- */
         .menu-card {
-            width: 280px;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            padding: 30px 25px;
-            text-align: center;
+            position: relative;
+            width: 320px;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 30px 28px 26px;
             text-decoration: none;
-            color: #333;
-            transition: transform 0.15s, box-shadow 0.15s;
-            border: 1px solid #e0e0e0;
+            color: #f0ecec;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+            box-shadow 0.25s,
+            background 0.25s,
+            border-color 0.25s;
         }
+
+        /* Разные цвета из палитры */
+        .menu-card--users {
+            background: rgba(56, 52, 54, 0.70); /* --coal-200 */
+        }
+        .menu-card--mines {
+            background: rgba(74, 70, 72, 0.62); /* --coal-100 */
+        }
+
+        /* Мягкое свечение при наведении */
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            inset: -40% -20% auto -20%;
+            height: 60%;
+            background: radial-gradient(
+                    ellipse at 50% 0%,
+                    rgba(180, 172, 174, 0.22),
+                    transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
         .menu-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            transform: translateY(-6px);
+            border-color: rgba(180, 172, 174, 0.40);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
         }
-        .menu-card .icon {
-            font-size: 48px;
-            margin-bottom: 15px;
-            display: block;
+        .menu-card--users:hover { background: rgba(74, 70, 72, 0.80); }  /* --coal-100 */
+        .menu-card--mines:hover { background: rgba(56, 52, 54, 0.85); }  /* --coal-200 */
+        .menu-card:hover::before { opacity: 1; }
+
+        .menu-card:active { transform: translateY(-2px) scale(0.99); }
+
+        .menu-card .content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
         }
+
         .menu-card h2 {
             font-size: 18px;
-            margin-bottom: 8px;
-            color: #2a7ae2;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            color: #ffffff;
+            line-height: 1.3;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
         }
+
         .menu-card p {
             font-size: 13px;
-            color: #777;
+            font-weight: 300;
+            color: #d6cfd0;
+            line-height: 1.55;
+            text-wrap: pretty;
+            overflow-wrap: break-word;
         }
+
+        /* ---------- Кнопка выхода ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 400;
+            font-family: inherit;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, color 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #cbc3c4;
+            border: 1px solid rgba(180, 172, 174, 0.35);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.55);
+        }
+        .btn-secondary:active { transform: scale(0.98); }
+
     </style>
 </head>
 <body>
 
-<header>
-    <h1>Панель администратора</h1>
-    <a href="#" onclick="logout(); return false;">Выйти</a>
+<h1 class="page-title">Панель администратора</h1>
+
+<div class="topbar">
+    <div class="menu">
+        <a href="/admin/user/management.html" class="menu-card menu-card--users">
+            <span class="content">
+                <h2>Управление пользователями</h2>
+                <p>Создание, редактирование, блокировка и утверждение пользователей</p>
+            </span>
+        </a>
+
+        <a href="/admin/mines/management.html" class="menu-card menu-card--mines">
+            <span class="content">
+                <h2>Управление организациями</h2>
+                <p>Просмотр и редактирование списка организаций</p>
+            </span>
+        </a>
+    </div>
+
+    <a href="#" class="btn btn-secondary" onclick="logout(); return false;">Выйти</a>
 
     <script>
         function logout() {
@@ -91,23 +237,7 @@
             window.location.href = '/shared/user/login.html';
         }
     </script>
-</header>
-
-<main>
-    <div class="menu">
-        <a href="/admin/user/management.html" class="menu-card">
-            <span class="icon">👥</span>
-            <h2>Управление пользователями</h2>
-            <p>Создание, редактирование, блокировка и утверждение пользователей</p>
-        </a>
-
-        <a href="/admin/mines/list.html" class="menu-card">
-            <span class="icon">⛏️</span>
-            <h2>Управление рудниками</h2>
-            <p>Просмотр и редактирование списка рудников и организаций</p>
-        </a>
-    </div>
-</main>
+</div>
 
 </body>
 </html>

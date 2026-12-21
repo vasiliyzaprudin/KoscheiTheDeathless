@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление рудниками</title>
+    <style>
+        :root {
+            --bg-image: url('management.jpg');
+
+            /* Нейтральная угольная палитра вокруг rgb(33, 31, 32) */
+            --coal-100: #4A4648;   /* светлый акцент: рамки, фокус, стрелки */
+            --coal-200: #383436;   /* кнопки, hover-фон */
+            --coal-300: #211F20;   /* основной цвет: стекло, кнопки */
+            --coal-400: #1A1819;   /* тёмный фон, disabled */
+            --coal-500: #141213;   /* самый тёмный */
+
+            --text-dark: #2f3a46;
+            --text-muted: #4a5568;
+            --accent: var(--coal-100);
+
+            /* Акценты из изображения */
+            --status-pending: #E07A45;  /* тёплый оранжевый */
+            --status-active:  #8FA394;  /* шалфейно-зелёный */
+            --status-blocked: #6E4E7A;  /* фиолетово-сливовый */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            background: #1f2d3d var(--bg-image) center center / cover no-repeat fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 72px 28px 56px;
+            color: #f0ecec;
+            position: relative;
+        }
+
+        /* Затемняющая подложка */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                    to bottom,
+                    rgba(33, 31, 32, 0.72) 0%,
+                    rgba(33, 31, 32, 0.62) 45%,
+                    rgba(33, 31, 32, 0.78) 100%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1180px;
+        }
+
+        /* ---------- Заголовок ---------- */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.3;
+            text-wrap: balance;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 300;
+            color: #ffffff;
+            line-height: 1.65;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* ---------- Кнопки ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, color 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: #383436;
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.22);
+        }
+        .btn-primary:hover { background: #4A4648; }
+        .btn-primary:disabled {
+            background: #1A1819;
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #cbc3c4;
+            border: 1px solid rgba(180, 172, 174, 0.35);
+            font-weight: 400;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            border-color: rgba(180, 172, 174, 0.55);
+        }
+
+        .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
+
+        .btn-success {
+            background: rgba(74, 70, 72, 0.55);
+            color: #f5f1f1;
+            border: 1px solid rgba(180, 172, 174, 0.30);
+        }
+        .btn-success:hover { background: rgba(74, 70, 72, 0.85); }
+
+        .btn-danger {
+            background: rgba(110, 78, 122, 0.35);
+            color: #e8d9ef;
+            border: 1px solid rgba(110, 78, 122, 0.75);
+        }
+        .btn-danger:hover { background: rgba(110, 78, 122, 0.60); }
+
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e8e2e3;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+        }
+        .btn-edit:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+
+        /* ---------- Раскладка ---------- */
+        .layout {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .panel-actions {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Большая кнопка «Создать рудник» — как карточки на главной */
+        .btn-create {
+            position: relative;
+            width: 100%;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 30px 28px 26px;
+            text-align: left;
+            white-space: normal;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            color: #f0ecec;
+            background: rgba(56, 52, 54, 0.70); /* --coal-200 */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+            box-shadow 0.25s,
+            background 0.25s,
+            border-color 0.25s;
+        }
+
+        .btn-create::before {
+            content: '';
+            position: absolute;
+            inset: -40% -20% auto -20%;
+            height: 60%;
+            background: radial-gradient(
+                    ellipse at 50% 0%,
+                    rgba(180, 172, 174, 0.22),
+                    transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-6px);
+            background: rgba(74, 70, 72, 0.80); /* --coal-100 */
+            border-color: rgba(180, 172, 174, 0.40);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+        }
+        .btn-create:hover::before { opacity: 1; }
+        .btn-create:active { transform: translateY(-2px) scale(0.99); }
+
+        .btn-create .btn-create-title {
+            font-size: 18px;
+            font-weight: 400;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-create .btn-create-text {
+            font-size: 13px;
+            font-weight: 300;
+            color: #d6cfd0;
+            line-height: 1.55;
+        }
+
+        .panel-list {
+            flex: 1;
+            min-width: 0;
+            background: rgba(33, 31, 32, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(180, 172, 174, 0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        .panel-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(180, 172, 174, 0.18);
+        }
+        .panel-list-header h2 {
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+
+        thead th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #d6cfd0;
+            background: rgba(74, 70, 72, 0.35);
+            border-bottom: 1px solid rgba(180, 172, 174, 0.18);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tbody td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(180, 172, 174, 0.12);
+            font-size: 14px;
+            vertical-align: middle;
+            color: #f0ecec;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+        .cell-id { color: #d6cfd0; font-variant-numeric: tabular-nums; }
+        .cell-code { font-weight: 400; color: #ffffff; }
+
+        /* ---------- Статусы ---------- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+
+        .status-active {
+            background: rgba(143, 163, 148, 0.20);
+            color: #8FA394;
+            border: 1px solid rgba(143, 163, 148, 0.55);
+        }
+
+        .status-pending {
+            background: rgba(224, 122, 69, 0.18);
+            color: #E07A45;
+            border: 1px solid rgba(224, 122, 69, 0.55);
+        }
+
+        .status-blocked {
+            background: rgba(110, 78, 122, 0.30);
+            color: #c9a9d6;
+            border: 1px solid rgba(110, 78, 122, 0.80);
+        }
+
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .empty {
+            margin: 28px 0 4px;
+            text-align: center;
+            color: #d6cfd0;
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        /* ---------- Модальное окно ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: rgba(20, 18, 19, 0.60);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+            background: rgba(33, 31, 32, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(180, 172, 174, 0.20);
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            padding: 32px 30px 28px;
+            color: #f0ecec;
+            animation: modalIn 0.22s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .btn-close {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: rgba(220, 214, 215, 0.7);
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+        .btn-close:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #d6cfd0;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        input::placeholder { color: rgba(220, 214, 215, 0.55); }
+        input:focus, textarea:focus {
+            border-color: var(--coal-100);
+            background: rgba(74, 70, 72, 0.35);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
+        }
+
+        /* ---------- Кастомный выпадающий список (как в login.html) ---------- */
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .custom-select__button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .custom-select__button:hover:not(:disabled) {
+            border-color: rgba(180, 172, 174, 0.45);
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .custom-select__button:focus-visible {
+            outline: none;
+            border-color: var(--coal-100);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 3px rgba(74, 70, 72, 0.45);
+        }
+
+        .custom-select__button:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(180, 172, 174, 0.12);
+            color: rgba(220, 214, 215, 0.45);
+            cursor: not-allowed;
+        }
+
+        .custom-select__value {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .custom-select__value.is-placeholder {
+            color: rgba(220, 214, 215, 0.55);
+        }
+
+        .custom-select__arrow {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            color: #B4ACAE;
+            transition: transform 0.2s;
+        }
+
+        .custom-select.open .custom-select__arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-select__button:disabled .custom-select__arrow {
+            color: rgba(180, 172, 174, 0.35);
+        }
+
+        .custom-select__list {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            z-index: 20;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #211F20;
+            border: 1px solid rgba(180, 172, 174, 0.24);
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            padding: 4px;
+            display: none;
+        }
+
+        .custom-select.open .custom-select__list {
+            display: block;
+        }
+
+        .custom-select__option {
+            padding: 9px 11px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #e8e2e3;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .custom-select__option:hover,
+        .custom-select__option.is-active {
+            background: #4A4648;
+            color: #ffffff;
+        }
+
+        .custom-select__option.is-selected {
+            background: #383436;
+            color: #ffffff;
+        }
+
+        .custom-select__option.is-disabled {
+            color: rgba(220, 214, 215, 0.4);
+            cursor: not-allowed;
+        }
+
+        .custom-select__list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-select__list::-webkit-scrollbar-thumb {
+            background: rgba(180, 172, 174, 0.35);
+            border-radius: 4px;
+        }
+        .custom-select__list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .error { color: #ffb4b4; font-size: 12px; margin-top: 4px; display: none; }
+        .has-error input, .has-error textarea {
+            border-color: #ffb4b4;
+            box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.18);
+        }
+        .has-error .error { display: block; }
+
+        .msg-box {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            font-size: 13px;
+            text-align: center;
+        }
+        .msg-success {
+            color: #d6cfd0;
+            background: rgba(74, 70, 72, 0.35);
+            border: 1px solid rgba(180, 172, 174, 0.40);
+        }
+        .msg-error {
+            color: #ffb4b4;
+            background: rgba(217, 48, 37, 0.18);
+            border: 1px solid rgba(255, 120, 120, 0.35);
+        }
+
+        .empty-row { text-align: center; color: #d6cfd0; font-style: italic; }
+
+        /* ---------- Мобильная адаптация ---------- */
+        @media (max-width: 1024px) {
+            .layout { flex-direction: column; }
+            .panel-actions {
+                flex: 1 1 auto;
+                width: 100%;
+                position: static;
+                flex-direction: row;
+            }
+            .btn-create { width: 100%; min-height: 0; }
+        }
+        @media (max-width: 720px) {
+            body { padding: 32px 18px; }
+            h1 { font-size: 20px; letter-spacing: 0.02em; }
+            .subtitle { font-size: 14px; }
+            .page-header { flex-direction: column; align-items: stretch; }
+            .toolbar { width: 100%; }
+            .toolbar .btn { flex: 1; }
+            .panel-list-header { padding: 16px; }
+            .modal-content { padding: 24px 20px 22px; }
+            .btn-create { padding: 24px 22px; }
+            .btn-create .btn-create-title { font-size: 16px; }
+            .btn-create .btn-create-text { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1>Управление организациями</h1>
+            <p class="subtitle">Список организаций, их статус и действия</p>
+        </div>
+        <div class="toolbar">
+            <a href="/admin/index.html" class="btn btn-secondary">На главную</a>
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="panel-actions">
+            <button class="btn-create" onclick="openModal()">
+                <span class="btn-create-title">Создать организацию</span>
+                <span class="btn-create-text">Добавить новую организацию в систему</span>
+            </button>
+        </div>
+
+        <div class="panel-list">
+            <div class="panel-list-header">
+                <h2>Рудники</h2>
+            </div>
+            <div class="table-wrap">
+                <table id="organizationsTable" style="display:none;">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Код</th>
+                        <th>Название</th>
+                        <th>Адрес</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="organizationsBody"></tbody>
+                </table>
+                <p class="empty" id="emptyMessage" style="display:none;">Организаций пока нет. Создайте первую.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно создания/редактирования организации -->
+<div class="modal-overlay" id="mineModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="formTitle">Новый рудник</h2>
+            <button class="btn-close" onclick="closeModal()">&times;</button>
+        </div>
+
+        <div id="msgBox" class="msg-box"></div>
+
+        <form id="mineForm" novalidate>
+            <input type="hidden" id="mineId" value="">
+
+            <div class="form-group" data-field="organizationTypeId">
+                <label for="organizationTypeId">Тип организации</label>
+                <div class="custom-select" data-select="organizationTypeId">
+                    <select id="organizationTypeId" name="organizationTypeId">
+                        <option value="">— Загрузка... —</option>
+                    </select>
+                    <button type="button" class="custom-select__button">
+                        <span class="custom-select__value is-placeholder">— Загрузка... —</span>
+                        <svg class="custom-select__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="custom-select__list" role="listbox"></div>
+                </div>
+                <div class="error"></div>
+            </div>
+
+            <div class="form-group" data-field="organizationCode">
+                <label for="mineCode">Код рудника</label>
+                <input type="text" id="mineCode" name="mineCode" maxlength="50" placeholder="MINE-01">
+                <div class="error"></div>
+            </div>
+
+            <div class="form-group" data-field="organizationName">
+                <label for="mineName">Название</label>
+                <input type="text" id="mineName" name="mineName" placeholder="Рудник «Северный»">
+                <div class="error"></div>
+            </div>
+
+            <div class="form-group" data-field="organizationAddress">
+                <label for="mineAddress">Адрес</label>
+                <input type="text" id="mineAddress" name="mineAddress" maxlength="500">
+                <div class="error"></div>
+            </div>
+
+            <div class="form-group" data-field="organizationDescription">
+                <label for="mineDescription">Описание</label>
+                <textarea id="mineDescription" name="mineDescription" maxlength="1000"></textarea>
+                <div class="error"></div>
+            </div>
+
+            <div class="form-actions" style="display: flex; gap: 10px; margin-top: 24px;">
+                <button type="submit" id="submitBtn" class="btn btn-success" style="flex: 1;">Сохранить</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/shared/js/api.js"></script>
+<script>
+    const API_URL = '/api/v1/organizations';
+    const ORG_TYPES_URL = '/api/v1/organization-types';
+
+    let isEditMode = false;
+
+    const ICONS = {
+        edit: ``,
+        lock: ``,
+        unlock: ``
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        initCustomSelects();
+        await loadOrganizationTypes();
+        await loadOrganizations();
+    });
+
+    /* ================= Кастомные выпадающие списки ================= */
+    const customSelects = [];
+
+    function initCustomSelects() {
+        document.querySelectorAll('.custom-select').forEach(wrap => {
+            const select = wrap.querySelector('select');
+            const button = wrap.querySelector('.custom-select__button');
+            const valueEl = wrap.querySelector('.custom-select__value');
+            const list = wrap.querySelector('.custom-select__list');
+
+            const api = {
+                wrap, select, button, valueEl, list,
+                renderOptions() {
+                    list.innerHTML = '';
+                    Array.from(select.options).forEach(opt => {
+                        const item = document.createElement('div');
+                        item.className = 'custom-select__option';
+                        item.textContent = opt.textContent;
+                        item.dataset.value = opt.value;
+                        item.setAttribute('role', 'option');
+                        if (opt.disabled) item.classList.add('is-disabled');
+                        if (opt.selected) item.classList.add('is-selected');
+                        item.addEventListener('click', () => {
+                            if (opt.disabled) return;
+                            select.value = opt.value;
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                            api.sync();
+                            api.close();
+                        });
+                        list.appendChild(item);
+                    });
+                },
+                sync() {
+                    const selOpt = select.options[select.selectedIndex];
+                    const text = selOpt ? selOpt.textContent : '';
+                    valueEl.textContent = text;
+                    valueEl.classList.toggle('is-placeholder', !select.value);
+                    button.disabled = select.disabled;
+                    list.querySelectorAll('.custom-select__option').forEach(el => {
+                        el.classList.toggle('is-selected', el.dataset.value === select.value);
+                    });
+                },
+                open() {
+                    if (select.disabled) return;
+                    customSelects.forEach(other => {
+                        if (other !== api) other.close();
+                    });
+                    api.renderOptions();
+                    wrap.classList.add('open');
+                },
+                close() {
+                    wrap.classList.remove('open');
+                }
+            };
+
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (wrap.classList.contains('open')) api.close();
+                else api.open();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target)) api.close();
+            });
+
+            const observer = new MutationObserver(() => {
+                api.renderOptions();
+                api.sync();
+            });
+            observer.observe(select, { childList: true, subtree: true, attributes: true });
+
+            select.addEventListener('change', api.sync);
+
+            api.renderOptions();
+            api.sync();
+            customSelects.push(api);
+        });
+    }
+
+    function refreshCustomSelects() {
+        customSelects.forEach(api => {
+            api.renderOptions();
+            api.sync();
+        });
+    }
+
+    /* ================= Справочник типов организаций ================= */
+    async function loadOrganizationTypes() {
+        const select = document.getElementById('organizationTypeId');
+        try {
+            const types = await API.get(ORG_TYPES_URL);
+            select.innerHTML = '<option value="">— Выберите тип —</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.organizationTypeId;
+                option.textContent = type.organizationTypeName;
+                if (type.organizationTypeCode === 'UNDERGROUND_MINE') {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+            refreshCustomSelects();
+        } catch (e) {
+            showMsg('Не удалось загрузить типы организаций: ' + e.message, true);
+            select.innerHTML = '<option value="">Ошибка загрузки</option>';
+            refreshCustomSelects();
+        }
+    }
+
+    /* ================= Список рудников ================= */
+    async function loadOrganizations() {
+        const table = document.getElementById('organizationsTable');
+        const body = document.getElementById('organizationsBody');
+        const empty = document.getElementById('emptyMessage');
+
+        try {
+            const organizations = await API.get(API_URL);
+            body.innerHTML = '';
+
+            if (!organizations.length) {
+                table.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+            table.style.display = 'table';
+            empty.style.display = 'none';
+
+            for (const m of organizations) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="cell-id">${m.organizationId}</td>
+                    <td class="cell-code">${escapeHtml(m.organizationCode)}</td>
+                    <td>${escapeHtml(m.organizationName)}</td>
+                    <td>${escapeHtml(m.organizationAddress || '')}</td>
+                    <td>
+                        <span class="badge ${m.organizationEnabled ? 'status-active' : 'status-blocked'}">
+                            ${m.organizationEnabled ? 'Активен' : 'Заблокирован'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-sm btn-edit" onclick="editMine(${m.organizationId})">Редактировать</button>
+                            <button class="btn btn-sm ${m.organizationEnabled ? 'btn-danger' : 'btn-success'}"
+                                    data-id="${m.organizationId}">
+                                ${m.organizationEnabled ? 'Блокировать' : 'Разблокировать'}
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tr.querySelector('button[data-id]').addEventListener('click', () => toggleStatus(m.organizationId, m.organizationEnabled));
+                body.appendChild(tr);
+            }
+        } catch (e) {
+            showMsg('Не удалось загрузить список: ' + e.message, true);
+        }
+    }
+
+    /* ================= Модальное окно ================= */
+    function openModal() {
+        isEditMode = false;
+        document.getElementById('mineForm').reset();
+        document.getElementById('mineId').value = '';
+        document.getElementById('formTitle').textContent = 'Новый рудник';
+
+        // Сброс выбора на тип "Подземный рудник" по умолчанию
+        const typeSelect = document.getElementById('organizationTypeId');
+        const defaultOpt = Array.from(typeSelect.options).find(o => o.textContent && o.selected);
+        if (defaultOpt) typeSelect.value = defaultOpt.value;
+
+        clearErrors();
+        document.getElementById('msgBox').style.display = 'none';
+        refreshCustomSelects();
+        document.getElementById('mineModal').classList.add('active');
+    }
+
+    function closeModal() {
+        customSelects.forEach(api => api.close());
+        document.getElementById('mineModal').classList.remove('active');
+    }
+
+    async function editMine(id) {
+        try {
+            const organization = await API.get(`${API_URL}/${id}`);
+            isEditMode = true;
+
+            document.getElementById('mineId').value = organization.organizationId ?? id;
+            document.getElementById('organizationTypeId').value = organization.organizationTypeId ?? '';
+            document.getElementById('mineCode').value = organization.organizationCode ?? organization.mineCode ?? '';
+            document.getElementById('mineName').value = organization.organizationName ?? organization.mineName ?? '';
+            document.getElementById('mineAddress').value = organization.organizationAddress ?? organization.mineAddress ?? '';
+            document.getElementById('mineDescription').value = organization.organizationDescription ?? organization.mineDescription ?? '';
+
+            document.getElementById('formTitle').textContent = 'Редактировать: ' + (organization.organizationName ?? '');
+            clearErrors();
+            document.getElementById('msgBox').style.display = 'none';
+            refreshCustomSelects();
+            document.getElementById('mineModal').classList.add('active');
+        } catch (e) {
+            alert('Ошибка загрузки: ' + e.message);
+        }
+    }
+
+    /* ================= Отправка формы ================= */
+    document.getElementById('mineForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const id = document.getElementById('mineId').value;
+        const payload = {
+            organizationTypeId: document.getElementById('organizationTypeId').value
+                ? Number(document.getElementById('organizationTypeId').value)
+                : null,
+            organizationCode: document.getElementById('mineCode').value.trim(),
+            organizationName: document.getElementById('mineName').value.trim(),
+            organizationAddress: document.getElementById('mineAddress').value.trim(),
+            organizationDescription: document.getElementById('mineDescription').value.trim()
+        };
+
+        try {
+            if (isEditMode) {
+                await API.put(`${API_URL}/${id}`, payload);
+                showMsg('Рудник обновлён!');
+            } else {
+                await API.post(API_URL, payload);
+                showMsg('Рудник создан!');
+            }
+
+            setTimeout(() => {
+                closeModal();
+                loadOrganizations();
+            }, 1000);
+
+        } catch (e) {
+            if (e.status === 400 && e.data && e.data.errors) {
+                showFieldErrors(e.data.errors);
+            } else if (e.status === 404) {
+                showMsg('Рудник не найден', true);
+            } else {
+                showMsg(e.message, true);
+            }
+        }
+    });
+
+    /* ================= Переключение статуса ================= */
+    async function toggleStatus(id, currentlyEnabled) {
+        const action = currentlyEnabled ? 'заблокировать' : 'разблокировать';
+        if (!confirm(`Вы уверены, что хотите ${action} этот рудник?`)) return;
+        try {
+            await API.post(`${API_URL}/${id}/toggle`, {});
+            await loadOrganizations();
+        } catch (e) {
+            alert('Ошибка: ' + e.message);
+        }
+    }
+
+    /* ================= Утилиты ================= */
+    function clearErrors() {
+        document.querySelectorAll('.form-group').forEach(g => {
+            g.classList.remove('has-error');
+            const err = g.querySelector('.error');
+            if (err) err.textContent = '';
+        });
+    }
+
+    function showFieldErrors(errors) {
+        Object.entries(errors).forEach(([field, message]) => {
+            const group = document.querySelector(`.form-group[data-field="${field}"]`);
+            if (group) {
+                group.classList.add('has-error');
+                group.querySelector('.error').textContent = message;
+            }
+        });
+    }
+
+    function showMsg(text, isError = false) {
+        const box = document.getElementById('msgBox');
+        box.textContent = text;
+        box.className = 'msg-box ' + (isError ? 'msg-error' : 'msg-success');
+        box.style.display = 'block';
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+</script>
+</body>
+</html>
