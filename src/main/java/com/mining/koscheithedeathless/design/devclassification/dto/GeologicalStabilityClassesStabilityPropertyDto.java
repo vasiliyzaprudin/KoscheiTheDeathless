@@ -15,6 +15,7 @@ public class GeologicalStabilityClassesStabilityPropertyDto {
 
     private Long geologicalStabilityClassId;
     private String geologicalStabilityClassCodeRu;
+    private String geologicalStabilityClassCodeDescription;
 
     private List<StabilityPropertyDto> properties;
     private Map<Long, List<StabilityPropertyValueDto>> availableValues; // ключ — propertyStabilityId
