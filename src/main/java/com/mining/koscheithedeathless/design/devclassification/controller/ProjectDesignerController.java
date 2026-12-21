@@ -56,6 +56,7 @@ public class ProjectDesignerController {
             dto.setGeologicalStabilityClassCodeRu(cm.getGeologicalStabilityClassId().getGeologicalStabilityClassCodeRu());
             dto.setOrganizationId(cm.getOrganizationId().getOrganizationId());
             dto.setOrganizationName(cm.getOrganizationId().getOrganizationName());
+            dto.setMineGeologicalStabilityClassDescription(cm.getMineGeologicalStabilityClassDescription());
             return dto;
         }).toList();
     }
@@ -155,6 +156,63 @@ public class ProjectDesignerController {
         List<Long> valueIds = payload.get("valueIds");
         if (propertyIds != null && valueIds != null) {
             designerService.saveValuesForClassMine(classMineId, propertyIds, valueIds);
+        }
+        return ResponseEntity.ok().build();
+    }
+    // 8. Свойства глобального класса (для предпросмотра при создании класса рудника)
+    @GetMapping("/global-classes/{globalClassId}/properties")
+    public GeologicalStabilityClassesStabilityPropertyDto getGlobalClassProperties(@PathVariable Long globalClassId) {
+        // Получаем связи класса и свойств
+        List<GeologicalStabilityClassesStabilityProperty> links = designerService.getPropertyLinksForClass(globalClassId);
+
+        List<StabilityProperty> properties = links.stream()
+                .map(GeologicalStabilityClassesStabilityProperty::getStabilityPropertyId)
+                .toList();
+
+        // Доступные значения
+        Map<Long, List<StabilityPropertyValueDto>> availableValues = properties.stream()
+                .collect(Collectors.toMap(
+                        StabilityProperty::getStabilityPropertyId,
+                        prop -> designerService.getValuesForProperty(prop.getStabilityPropertyId())
+                                .stream().map(v -> {
+                                    StabilityPropertyValueDto dto = new StabilityPropertyValueDto();
+                                    dto.setStabilityPropertyValueId(v.getStabilityPropertyValueId());
+                                    dto.setStabilityPropertyValueNameRu(v.getStabilityPropertyValueNameRu());
+                                    dto.setStabilityPropertyValueDescription(v.getStabilityPropertyValueDescription());
+                                    return dto;
+                                }).toList()
+                ));
+
+        GeologicalStabilityClassesStabilityPropertyDto response = new GeologicalStabilityClassesStabilityPropertyDto();
+
+        response.setGeologicalStabilityClassId(globalClassId);
+        // Получаем код и описание глобального класса
+        designerService.getGlobalClassById(globalClassId).ifPresent(gc -> {
+            response.setGeologicalStabilityClassCodeRu(gc.getGeologicalStabilityClassCodeRu());
+            response.setGeologicalStabilityClassCodeDescription(gc.getGeologicalStabilityClassCodeDescription());
+        });
+
+        response.setProperties(links.stream().map(link -> {
+            StabilityProperty p = link.getStabilityPropertyId();
+            StabilityPropertyDto dto = new StabilityPropertyDto();
+            dto.setStabilityPropertyId(p.getStabilityPropertyId());
+            dto.setStabilityPropertyNameRu(p.getStabilityPropertyNameRu());
+            dto.setStabilityPropertyDescription(p.getStabilityPropertyDescription());
+            dto.setRequired(link.isRequired());
+            return dto;
+        }).toList());
+
+        response.setAvailableValues(availableValues);
+        response.setSavedValues(List.of()); // при создании сохранённых значений нет
+
+        return response;
+    }
+    @PutMapping("/classes/{classMineId}/properties/description")
+    public ResponseEntity<Void> saveDescription(@PathVariable Long classMineId,
+                                                @RequestBody Map<String, String> payload) {
+        String description = payload.get("description");
+        if (description != null) {
+            designerService.saveDescription(classMineId, description);
         }
         return ResponseEntity.ok().build();
     }

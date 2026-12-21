@@ -145,4 +145,13 @@ public class ProjectDesignerService {
             }
         }
     }
+    public Optional<GeologicalStabilityClass> getGlobalClassById(Long id) {
+        return globalClassRepository.findById(id);
+    }
+    @Transactional
+    public void saveDescription(Long classMineId, String description) {
+        MineGeologicalStabilityClass classMine = classMineRepository.findById(classMineId).orElseThrow();
+        classMine.setMineGeologicalStabilityClassDescription(description);
+        classMineRepository.save(classMine);
+    }
 }

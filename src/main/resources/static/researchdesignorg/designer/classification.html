@@ -622,24 +622,15 @@
             selectables.forEach(el => {
                 el.classList.add('selectable');
                 el.style.cursor = 'pointer';
-                el.setAttribute('pointer-events', 'all');
-
-                // Вложенные элементы не должны перехватывать клик
-                el.querySelectorAll('polygon, text, polyline, path, rect, circle, line').forEach(child => {
-                    child.setAttribute('pointer-events', 'none');
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const editingId = document.getElementById('editingClassId').value;
+                    if (editingId) return; // в режиме редактирования клики игнорируем
+                    const raw = el.getAttribute('data-stability-class-id') ?? el.getAttribute('data-class-id');
+                    const id = parseInt(raw, 10);
+                    if (!isNaN(id)) selectStabilityClassById(id);
                 });
             });
-
-            // Делегирование: один обработчик на контейнер
-            picker.onclick = (e) => {
-                const g = e.target.closest('[data-stability-class-id], [data-class-id]');
-                if (!g) return;
-                const raw = g.getAttribute('data-stability-class-id')
-                    ?? g.getAttribute('data-class-id');
-                const id = parseInt(raw, 10);
-                console.log('Клик по классу:', id);
-                if (!isNaN(id)) selectStabilityClassById(id);
-            };
 
             svgLoaded = true;
 
@@ -689,15 +680,18 @@
         currentRequiredProperties = [];
         currentAdditionalProperties = [];
 
-        // Свойства доступны только для уже созданного класса рудника.
         const editingId = document.getElementById('editingClassId').value;
-        if (!editingId) {
-            section.style.display = 'none';
-            return;
+        let url;
+        if (editingId) {
+            // Редактирование существующего класса рудника
+            url = `${API}/classes/${editingId}/properties`;
+        } else {
+            // Создание нового — свойства по глобальному классу
+            url = `${API}/global-classes/${stabilityClassId}/properties`;
         }
 
         try {
-            const res = await apiFetch(`${API}/classes/${editingId}/properties`);
+            const res = await apiFetch(url);
             if (!res.ok) throw new Error('Ошибка загрузки свойств: ' + res.status);
 
             const data = await res.json();
@@ -716,7 +710,6 @@
             const toRender = allProps.map(p => ({
                 propertyId: p.stabilityPropertyId,
                 propertyName: p.stabilityPropertyNameRu || ('Свойство #' + p.stabilityPropertyId),
-                // Lombok для boolean isRequired может отдавать "required" или "isRequired"
                 required: p.required === true || p.isRequired === true,
                 values: (available[p.stabilityPropertyId] || available[String(p.stabilityPropertyId)] || [])
                     .map(v => ({
@@ -822,11 +815,15 @@
         await loadSvgSchema();
 
         if (selectedStabilityClassId) {
-            selectStabilityClassById(selectedStabilityClassId);
+            highlightSelectedInSvg();
+            const sc = stabilityClasses.find(s => s.geologicalStabilityClassId === selectedStabilityClassId);
+            document.getElementById('selectedClassLabel').innerHTML = sc
+                ? `Выбран общий класс: <strong>${sc.geologicalStabilityClassCodeRu || ('#' + selectedStabilityClassId)}</strong>`
+                : `Выбран общий класс: <strong>#${selectedStabilityClassId}</strong>`;
+            await loadPropertiesForClass(selectedStabilityClassId);
         } else {
             document.getElementById('selectedClassLabel').textContent = 'Класс не выбран';
             document.getElementById('propertiesSection').style.display = 'none';
-            highlightSelectedInSvg();
         }
 
         document.getElementById('classModal').classList.add('active');
@@ -870,9 +867,21 @@
                 closeModal();
                 await onOrgChange();
             } else {
-                // Редактирование: PUT нет, меняем только свойства
+                // Редактирование: сохраняем свойства и описание
                 await savePropertiesForClass(parseInt(editingId, 10));
-                showSuccess('Свойства класса сохранены');
+
+                // Сохраняем описание
+                const descRes = await apiFetch(`${API}/classes/${editingId}/properties/description`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description })
+                });
+                if (!descRes.ok) {
+                    showError('Ошибка сохранения описания: ' + await descRes.text());
+                    return;
+                }
+
+                showSuccess('Свойства и описание класса сохранены');
                 closeModal();
                 await onOrgChange();
             }
