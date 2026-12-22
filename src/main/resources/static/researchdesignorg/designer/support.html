@@ -144,6 +144,19 @@
             color: #ffffff;
         }
 
+        /* Панель выбора рудника — выше остальных блоков */
+        #orgPanel {
+            position: relative;
+            z-index: 100;
+        }
+        #orgPanel .custom-select {
+            position: relative;
+            z-index: 150;
+        }
+        #orgPanel .custom-select__list {
+            z-index: 200;
+        }
+
         /* ============================================================
          * ПОЛЯ ФОРМ
          * ============================================================ */
@@ -830,7 +843,7 @@
         </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="orgPanel">
         <div class="form-group" style="margin-bottom:0;">
             <label for="organizationSelect">Подземный рудник</label>
             <div class="custom-select" data-select="organizationSelect">
@@ -873,7 +886,6 @@
             </div>
 
             <div class="content-col">
-                <!-- Редактор НОВОЙ схемы (располагается выше списка) -->
                 <div id="schemeEditorTop" class="panel scheme-editor hidden">
                     <h2 id="schemeEditorTopTitle" style="margin:0 0 4px 0; font-size:16px; font-weight:400; letter-spacing:0.04em; color:#ffffff;">Новая схема крепи</h2>
                     <p class="scheme-editor-hint">Выберите типы крепи для схемы</p>
