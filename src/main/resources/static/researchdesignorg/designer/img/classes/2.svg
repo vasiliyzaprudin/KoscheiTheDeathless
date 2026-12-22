@@ -75,8 +75,9 @@
 
         <!-- Мягкий градиент заливки -->
         <linearGradient id="fill-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#A9795F"/>
-            <stop offset="1" stop-color="#7E5D4B"/>
+            <stop offset="0" stop-color="#C4B3C4"/>
+            <stop offset="0.45" stop-color="#B5A1B5"/>
+            <stop offset="1" stop-color="#A691A6"/>
         </linearGradient>
 
         <!-- Верхний блик, как у стеклянных карточек -->

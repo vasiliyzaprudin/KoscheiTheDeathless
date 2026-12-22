@@ -486,7 +486,7 @@
             align-items: flex-start;
         }
         .modal-left {
-            flex: 0 0 700px;
+            flex: 0 0 860px;
             min-width: 0;
         }
         /* Правая колонка: резервируем высоту под 6 доп. свойств,
@@ -519,10 +519,10 @@
             border: 1px solid rgba(180, 172, 174, 0.24);
             border-radius: 10px;
             background: rgba(255, 255, 255, 0.04);
-            padding: 12px;
+            padding: 15px;
             text-align: center;
             overflow: hidden;
-            height: 700px;
+            height: 820px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -552,25 +552,20 @@
             transition: none;           /* никаких анимаций размеров */
         }
 
-        /* Выделение выбранного класса: обесцвечивание + яркий контур */
-        .svg-picker .selectable {
-            cursor: pointer;
-            pointer-events: all;
-            transition: opacity 0.15s ease, filter 0.15s ease;
+        /* Когда что-то выбрано — все selectable становятся светло-серыми */
+        .svg-picker.has-selection .selectable {
+            filter: grayscale(1) brightness(1.25);
+            opacity: 0.8;
+            transition: filter 0.2s ease, opacity 0.2s ease;
         }
 
-        .svg-picker .selectable:hover {
-            opacity: 0.9;
-        }
-
-        /* Выделение выбранного класса: цветное мягкое свечение */
-        .svg-picker .selectable.selected {
+        /* Выбранный — оригинальный цвет + яркая рамка */
+        .svg-picker.has-selection .selectable.selected {
             filter:
-                    brightness(0.85)
-                    drop-shadow(0 0 2px rgba(224, 122, 69, 0.9))     /* тонкий тёплый контур */
-                    drop-shadow(0 0 5px rgba(224, 122, 69, 0.55));    /* мягкое цветное свечение */
-            outline: none;
-            transform: none;
+                    drop-shadow(0 0 0.5px rgb(255 255 255 / 1))
+                    drop-shadow(0 0 1px rgb(255 255 255 / 1))
+                    drop-shadow(0 0 1.5px rgb(255 255 255 / 0.9));
+            opacity: 1;
         }
 
         /* ============================================================
@@ -1160,10 +1155,34 @@
                     e.stopPropagation();
                     const editingId = document.getElementById('editingClassId').value;
                     if (editingId) return;
-                    const raw = el.getAttribute('data-stability-class-id') ?? el.getAttribute('data-class-id');
+
+                    const raw = el.getAttribute('data-stability-class-id')
+                        ?? el.getAttribute('data-class-id');
                     const id = parseInt(raw, 10);
-                    if (!isNaN(id)) selectStabilityClassById(id);
+                    if (isNaN(id)) return;
+
+                    // Повторный клик по уже выбранному — снимаем выделение
+                    if (selectedStabilityClassId === id) {
+                        clearSelection();
+                        return;
+                    }
+
+                    selectStabilityClassById(id);
                 });
+            });
+
+            // Клик по пустому месту схемы — снимаем выделение
+            const pickerWrap = picker.closest('.svg-picker') || picker;
+            pickerWrap.addEventListener('click', (e) => {
+                // Клик по кликабельной группе обрабатывается её собственным обработчиком
+                if (e.target.closest('.selectable')) return;
+
+                const editingId = document.getElementById('editingClassId').value;
+                if (editingId) return;
+
+                if (selectedStabilityClassId == null) return;
+
+                clearSelection();
             });
 
             svgLoaded = true;
@@ -1176,17 +1195,29 @@
         }
     }
 
+    function clearSelection() {
+        selectedStabilityClassId = null;
+        highlightSelectedInSvg();
+
+        document.getElementById('propertiesColumns').style.display = 'none';
+        document.getElementById('requiredPropertiesContainer').innerHTML = '';
+        document.getElementById('additionalPropertiesContainer').innerHTML = '';
+        currentRequiredProperties = [];
+        currentAdditionalProperties = [];
+    }
+
     function highlightSelectedInSvg() {
         const picker = document.getElementById('svgPicker');
+        const wrapper = picker.closest('.svg-picker');
+
+        const hasSelection = selectedStabilityClassId != null;
+        wrapper.classList.toggle('has-selection', hasSelection);
+
         picker.querySelectorAll('[data-stability-class-id], [data-class-id]').forEach(el => {
             const raw = el.getAttribute('data-stability-class-id')
                 ?? el.getAttribute('data-class-id');
             const id = parseInt(raw, 10);
-            if (id === selectedStabilityClassId) {
-                el.classList.add('selected');
-            } else {
-                el.classList.remove('selected');
-            }
+            el.classList.toggle('selected', id === selectedStabilityClassId);
         });
     }
 
