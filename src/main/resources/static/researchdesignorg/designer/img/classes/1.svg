@@ -73,12 +73,11 @@
       "/>
         </clipPath>
 
-        <!-- Мягкий градиент заливки: шалфейно-зелёный -->
         <linearGradient id="fill-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#7F9583"/>
-            <stop offset="1" stop-color="#5F7265"/>
+            <stop offset="0" stop-color="#C2B5CB"/>
+            <stop offset="0.45" stop-color="#AD9BBB"/>
+            <stop offset="1" stop-color="#9E8DA8"/>
         </linearGradient>
-
         <!-- Верхний блик, как у стеклянных карточек -->
         <linearGradient id="gloss-grad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
